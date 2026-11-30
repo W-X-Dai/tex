@@ -108,7 +108,6 @@ Check: $ad-bc=\frac78+\frac18=1$, and $(-2,2)\mapsto(-4,0)$, $(-2,-2)\mapsto(-3,
 \[
 \boxed{\{a,b,c,d\}=\Big\{\tfrac74,\;-\tfrac14,\;\tfrac12,\;\tfrac12\Big\}}
 \]
-Note: since the original WDF is a square centered at the origin, it is unchanged after a $90^\circ$ rotation (FT). Thus matching the corners in other orders also gives valid answers: $\{\frac14,\frac74,-\frac12,\frac12\}$, $\{-\frac74,\frac14,-\frac12,-\frac12\}$, and $\{-\frac14,-\frac74,\frac12,-\frac12\}$, all satisfying $ad-bc=1$.
 
 %=====================================================================
 \item Let $g(t)=x(dt+e)$ and $y(t)=e^{j\phi(t)}g(t)$, where $\phi(t)=at^3+bt^2+ct$.
@@ -145,26 +144,23 @@ Therefore,
 \[
 \boxed{a=\tfrac{8\pi}{243}\approx0.1034,\quad b=-\tfrac{44\pi}{81}\approx-1.7065,\quad c=\tfrac{242\pi}{81}\approx9.3860,\quad d=\tfrac13,\quad e=-\tfrac13}
 \]
-Note 1: since $\phi(t)$ has a $t^3$ term, the generalized shearing of the WDF is only an approximation, so the location of the WDF is described by the instantaneous frequency $\phi'(t)/2\pi$.
-
-Note 2: if $d<0$, then $d=-\frac13$, $e=\frac{10}3$, and $f-\phi'(t)/2\pi\in[-1,0]$. The lower boundary becomes $\phi'(t)/2\pi-1$, which gives the same $a,b$ and $c=\frac{242\pi}{81}+2\pi=\frac{404\pi}{81}$. This is also a valid answer.
 
 %=====================================================================
 \item
 \begin{enumerate}[label=(\alph*)]
   \item \textbf{FRFT vs.\ FT for filter design.}
-  \begin{itemize}
-    \item Using the FT can only filter the noises that do not overlap with the signals \textbf{in the frequency domain (1-D)}, i.e., the cutoff lines must be horizontal. In contrast, using the FRFT can filter the noises that do not overlap with the signals \textbf{on the time-frequency plane (2-D)}.
-    \item The FRFT rotates the time-frequency distribution by an angle $\phi$, so cutoff lines with \textbf{any slope} can be used (the order of the FRFT is determined by the slope). It is suitable for removing chirp noises $e^{j(n_2t^2+n_1t)}$, which overlap with the signal in the frequency domain and cannot be removed by the FT.
-    \item The FRFT has a fast algorithm with complexity $O(N\log N)$, the same order as the FT.
-  \end{itemize}
+  \begin{enumerate}
+    \item \textbf{2-D separation instead of 1-D.} Using the FT can only filter the noises that do not overlap with the signals in the frequency domain (1-D), i.e., the cutoff lines must be horizontal. In contrast, using the FRFT can filter the noises that do not overlap with the signals on the time-frequency plane (2-D).
+    \item \textbf{Cutoff lines with any slope.} The FRFT rotates the time-frequency distribution by an angle $\phi$, so the cutoff line can be placed in any direction, and the order of the FRFT is determined by the slope. Thus it is suitable for removing chirp noises $e^{j(n_2t^2+n_1t)}$, which overlap with the signal in the frequency domain and cannot be removed by the FT.
+    \item \textbf{Low computational cost.} The FRFT has a fast algorithm with complexity $O(N\log N)$, the same order as the FT.
+  \end{enumerate}
 
   \item \textbf{Generalized modulation for filter design.} Multiplying the signal by $e^{-j\phi(t)}$, where $\phi(t)=\sum_k a_kt^k$ is an arbitrary (higher-order) polynomial, shifts the time-frequency distribution along the $f$-axis by $-\phi'(t)/2\pi$ (generalized shearing). Therefore:
-  \begin{itemize}
-    \item A \textbf{curved} signal or noise component can be flattened to a horizontal one, and then separated by a conventional lowpass/bandpass filter. Finally, multiply back by $e^{j\phi(t)}$.
-    \item The FRFT can only handle straight cutoff lines (chirps), while the generalized modulation can handle \textbf{non-linear cutoff curves}. Thus it can remove noises with higher-order phases $e^{j(n_kt^k+\cdots+n_1t)}$, e.g., denoising vocal signals whose pitch varies with time.
-    \item It only needs a multiplication by a phase function plus conventional FT filtering, so the implementation is simple and the cost is low.
-  \end{itemize}
+  \begin{enumerate}
+    \item \textbf{Curved components can be flattened.} By choosing $\phi'(t)/2\pi$ to match the instantaneous frequency of a curved signal or noise component, the component becomes horizontal and can be separated by a conventional lowpass/bandpass filter. Finally, the result is multiplied back by $e^{j\phi(t)}$.
+    \item \textbf{Non-linear cutoff curves.} The FRFT can only handle straight cutoff lines (chirps), while the generalized modulation can handle non-linear cutoff curves. Thus it can remove noises with higher-order phases $e^{j(n_kt^k+\cdots+n_1t)}$, e.g., denoising vocal signals whose pitch varies with time.
+    \item \textbf{Simple implementation.} It only needs a multiplication by a phase function plus conventional FT filtering, so the implementation is simple and the cost is low.
+  \end{enumerate}
 \end{enumerate}
 
 %=====================================================================

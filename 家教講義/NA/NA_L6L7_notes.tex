@@ -1,0 +1,1113 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=2cm]{geometry}
+\usepackage{xeCJK}
+\usepackage{fontspec}
+\setCJKmainfont{Noto Serif CJK TC}[Script=CJK]
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{fancyhdr}
+\setlength{\headheight}{14.5pt}
+\addtolength{\topmargin}{-2.5pt}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{indentfirst}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{float}
+\setlength{\parindent}{2em}
+\pagestyle{fancy}
+\fancyhf{}
+\cfoot{\thepage}
+\linespread{1.3}
+
+\newcommand{\step}[1]{\par\noindent\textbf{#1}\quad}
+\newcommand{\similar}{\par\medskip\noindent\textbf{類題}\quad}
+
+\title{Numerical Analysis Lecture 6--7\\習題詳解與類題}
+\author{Tai, Wei-Hsuan}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\lhead{數值分析 L6--L7 習題詳解}
+\rhead{Tai, Wei-Hsuan}
+
+\tableofcontents
+\newpage
+
+%=====================================================================
+\section{總公式摘要}
+
+考試題型：泰勒級數、有限位數運算的誤差、用不動點迭代或牛頓法求根。所有數值都已用程式驗算。
+
+\subsection{誤差}
+\[
+\text{絕對誤差}=|p-p^*|,\qquad \text{相對誤差}=\frac{|p-p^*|}{|p|}
+\]
+\begin{itemize}
+  \item $p$ 是真值，$p^*$ 是近似值。相對誤差的分母一律用真值。
+  \item 三種誤差來源：捨入誤差（有限位數）、實驗誤差（輸入是量測值）、截斷誤差（無限過程提前截斷，例如泰勒級數只取前幾項）。
+  \item 相近的數相減會放大相對誤差，放大倍數約為 $|p|/|p-q|$，稱為\textbf{災難性抵消}。
+\end{itemize}
+
+\subsection{有效位數與 $k$ 位數運算}
+\begin{itemize}
+  \item 有效位數從第一個非零數字開始數。$0.0013600$ 有 5 位有效數字。
+  \item 浮點形式：$0.d_1d_2\cdots d_k\times10^n$，其中 $d_1\neq0$。
+  \item \textbf{chopping}（截斷）：第 $k$ 位之後直接丟掉。
+  \item \textbf{rounding}（四捨五入）：看第 $k+1$ 位，5 以上進位。
+  \item 每個數先存成 $k$ 位，算完的結果也要再存成 $k$ 位。
+\end{itemize}
+
+\subsection{泰勒級數（在 $x=0$ 展開）}
+\[
+f(x)=\sum_{k=0}^{\infty}\frac{f^{(k)}(0)}{k!}x^k,\qquad R_n(x)=\frac{f^{(n+1)}(\xi)}{(n+1)!}x^{n+1},\ \xi\text{ 介於 }0\text{ 與 }x\text{ 之間}
+\]
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+函數 & 級數 & 規律 \\
+\midrule
+$e^x$ & $1+x+\dfrac{x^2}{2!}+\dfrac{x^3}{3!}+\cdots$ & 各階導數在 0 都是 1 \\[6pt]
+$e^{-x}$ & $1-x+\dfrac{x^2}{2!}-\dfrac{x^3}{3!}+\cdots$ & 把 $e^x$ 的 $x$ 換成 $-x$ \\[6pt]
+$\cos x$ & $1-\dfrac{x^2}{2!}+\dfrac{x^4}{4!}-\cdots$ & 只有偶次項，正負交替 \\[6pt]
+$\sin x$ & $x-\dfrac{x^3}{3!}+\dfrac{x^5}{5!}-\cdots$ & 只有奇次項，正負交替 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{不動點迭代}
+把 $f(x)=0$ 改寫成 $x=g(x)$，再計算 $x_{n+1}=g(x_n)$。
+
+\textbf{定理 1.} 若 $s=g(s)$，在包含 $s$ 的區間 $J$ 上 $|g'(x)|\le K<1$，而且迭代不會跑出 $J$，則從 $J$ 內任一 $x_0$ 出發都收斂到 $s$。
+\[
+|x_{n+1}-s|=|g'(\xi_n)|\,|x_n-s|\le K|x_n-s|\ \Rightarrow\ |x_n-s|\le K^n|x_0-s|\to0
+\]
+一個合格的 $g$ 要通過四關：
+\begin{enumerate}
+  \item \textbf{改寫等價}：把根代進去確認 $g(s)=s$。開偶次方根、反三角函數、除以可能為 0 的式子都要小心。
+  \item \textbf{在 $J$ 上有定義、可微}：迭代過程不能出現負數開根號或除以 0。
+  \item \textbf{$K=\max_{J}|g'|<1$}。實際判斷可先看 $|g'(s)|$：小於 1 收斂，大於 1 一定發散。
+  \item \textbf{不會跑出 $J$}：$g'\ge0$ 時自動成立；$g'<0$ 時要代端點檢查 $g(J)\subseteq J$。
+\end{enumerate}
+\begin{itemize}
+  \item $K$ 越小收斂越快，誤差每步約乘上 $|g'(s)|$。
+  \item $g'>0$ 時路徑像樓梯，從同一側逼近；$g'<0$ 時在根的兩側左右跳。
+\end{itemize}
+
+\subsection{找不到好的 $g$ 時：萬用構造法}
+\[
+g(x)=x-\frac{f(x)}{M},\qquad M=\max_{x\in J}|f'(x)|\ (\text{正負號與 }f'\text{ 相同})
+\]
+\begin{itemize}
+  \item 只要 $M\neq0$ 就一定等價。前提：$f'$ 在 $J$ 內不變號。
+  \item 保證 $0\le g'(x)\le K=1-\dfrac{\min|f'|}{\max|f'|}<1$，路徑是樓梯，不會跑出 $J$。
+  \item $M$ 可以往上取一個好算的整數。$J$ 越窄，$K$ 越小，收斂越快。
+\end{itemize}
+
+\subsection{停止條件}
+\[
+|x_n-s|\le\frac{K}{1-K}\,|x_n-x_{n-1}|
+\]
+\begin{itemize}
+  \item 要求小數點後 4 位：算到上式右邊 $<0.5\times10^{-5}$，再四捨五入到 4 位。多留一位是為了避免進位的邊界問題（例如 $1.32476$ 和真值 $1.324718$ 四捨五入後不同）。
+  \item 牛頓法：$|x_{n+1}-x_n|$ 小於所需精度即可停，因為下一步的誤差約為這一步的平方。
+\end{itemize}
+
+\subsection{牛頓法}
+\[
+x_{n+1}=x_n-\frac{f(x_n)}{f'(x_n)}
+\]
+\begin{itemize}
+  \item 推導：在 $x_n$ 畫切線 $y=f(x_n)+f'(x_n)(x-x_n)$，令 $y=0$。
+  \item 開平方根 $\sqrt c$：$x_{n+1}=\frac12\left(x_n+\frac{c}{x_n}\right)$。
+  \item 開立方根 $\sqrt[3]{c}$：$x_{n+1}=\frac13\left(2x_n+\frac{c}{x_n^2}\right)$。
+  \item 失敗情況：$f'(x_n)\approx0$、$x_0$ 離根太遠、來回循環。先用勘根定理找一個靠近根的 $x_0$。
+\end{itemize}
+
+\subsection{收斂階數}
+\[
+\varepsilon_{n+1}\approx g'(s)\,\varepsilon_n\ (\text{一階}),\qquad
+\varepsilon_{n+1}\approx-\frac{f''(s)}{2f'(s)}\,\varepsilon_n^2\ (\text{牛頓法，二階})
+\]
+\begin{itemize}
+  \item 牛頓法的 $g(x)=x-\dfrac{f}{f'}$，$g'(x)=\dfrac{f\,f''}{(f')^2}$，在根上 $f(s)=0$，所以 $g'(s)=0$。
+  \item 二階：準確位數每步大約加倍。前提是單根 $f'(s)\neq0$。
+\end{itemize}
+
+\subsection{求根題作答模板}
+\begin{enumerate}
+  \item \textbf{勘根}：找 $a,b$ 使 $f(a)f(b)<0$，根在 $[a,b]$。
+  \item 寫出 $g$（不動點）或 $f'$（牛頓法）。
+  \item 不動點：算 $g'$、求 $K$、檢查 $g(J)\subseteq J$。牛頓法：說明 $x_0$ 的選擇。
+  \item 列迭代表。
+  \item 寫出停止理由，給出答案。
+\end{enumerate}
+
+\newpage
+%=====================================================================
+\section{Lecture 6 習題}
+
+%---------------------------------------------------------------------
+\subsection{Exercise 1\quad $e^x$ 在 $x=0$ 的泰勒級數}
+
+\step{第 1 步：求各階導數在 0 的值}$e^x$ 微分後還是 $e^x$，所以 $f^{(k)}(x)=e^x$，$f^{(k)}(0)=1$ 對所有 $k$ 成立。
+
+\step{第 2 步：代入公式}
+\[
+\boxed{e^x=\sum_{k=0}^{\infty}\frac{x^k}{k!}=1+x+\frac{x^2}{2!}+\frac{x^3}{3!}+\frac{x^4}{4!}+\cdots}
+\]
+
+\step{第 3 步（加分）：收斂範圍}比值檢定：
+\[
+\left|\frac{a_{k+1}}{a_k}\right|=\frac{|x|}{k+1}\xrightarrow{k\to\infty}0<1,
+\]
+所以對所有實數 $x$ 都收斂。
+
+\step{第 4 步（加分）：截斷誤差}用前 5 項算 $e^1$：$1+1+0.5+0.166667+0.041667=2.708333$。餘項 $R_4=\dfrac{e^\xi}{5!}$，$\xi\in(0,1)$，$e^\xi<3$，所以 $|R_4|<\dfrac{3}{120}=0.025$。實際誤差 $2.718282-2.708333=0.00995$，在上界內。
+
+\similar 求 $f(x)=e^{2x}$ 在 $x=0$ 的泰勒級數，並用前 4 項估計 $e^{0.2}$，給出誤差上界。
+
+\textbf{解：}
+\begin{enumerate}
+  \item 每微分一次多乘一個 2：$f^{(k)}(x)=2^ke^{2x}$，$f^{(k)}(0)=2^k$。
+  \item 代入公式：
+  \[
+  e^{2x}=\sum_{k=0}^{\infty}\frac{2^kx^k}{k!}=1+2x+2x^2+\frac43x^3+\frac23x^4+\cdots
+  \]
+  快速驗算：把 Ex 1 的 $x$ 換成 $2x$，結果相同。
+  \item $e^{0.2}=e^{2\times0.1}$，取 $x=0.1$：$1+0.2+0.02+0.001333=\mathbf{1.221333}$。
+  \item 誤差上界：$R_3=\dfrac{f^{(4)}(\xi)}{4!}x^4=\dfrac{16e^{2\xi}}{24}(0.1)^4$，$\xi\in(0,0.1)$，$e^{2\xi}<e^{0.2}\approx1.2214$，所以 $|R_3|<0.6667\times1.2214\times10^{-4}\approx8.1\times10^{-5}$。
+  \item 實際誤差：$1.221403-1.221333=7.0\times10^{-5}$，在上界內。
+\end{enumerate}
+
+%---------------------------------------------------------------------
+\subsection{Exercise 2\quad $e^{-x}$ 在 $x=0$ 的泰勒級數}
+
+\step{方法 1：照定義求導數}每微分一次，連鎖律多乘一個 $(-1)$：
+\begin{center}
+\begin{tabular}{cccccc}
+\toprule
+$k$ & 0 & 1 & 2 & 3 & $k$ \\
+\midrule
+$f^{(k)}(x)$ & $e^{-x}$ & $-e^{-x}$ & $e^{-x}$ & $-e^{-x}$ & $(-1)^ke^{-x}$ \\
+$f^{(k)}(0)$ & 1 & $-1$ & 1 & $-1$ & $(-1)^k$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\[
+\boxed{e^{-x}=\sum_{k=0}^{\infty}\frac{(-1)^kx^k}{k!}=1-x+\frac{x^2}{2!}-\frac{x^3}{3!}+\frac{x^4}{4!}-\cdots}
+\]
+
+\step{方法 2：代換（最快）}由 Ex 1，$e^u=\sum u^k/k!$ 對所有 $u$ 成立，令 $u=-x$ 即得同樣結果。
+
+\step{收斂範圍}比值檢定與 Ex 1 相同，對所有 $x$ 收斂。
+
+\step{注意}$x$ 很大時，直接加總這個正負交替的級數會發生災難性抵消。例如用 float64 算 $e^{-20}$ 會錯 3 倍，應改算 $1/e^{20}$。
+
+\similar 求 $f(x)=e^{-x^2}$ 在 $x=0$ 的泰勒級數，並用前 3 個非零項估計 $e^{-0.25}$。
+
+\textbf{解：}
+\begin{enumerate}
+  \item 直接微分很麻煩（$f'=-2xe^{-x^2}$，$f''=(4x^2-2)e^{-x^2}$，…），改用代換。
+  \item 在 $e^u=\sum u^k/k!$ 中令 $u=-x^2$：
+  \[
+  e^{-x^2}=\sum_{k=0}^{\infty}\frac{(-x^2)^k}{k!}=\sum_{k=0}^{\infty}\frac{(-1)^kx^{2k}}{k!}=1-x^2+\frac{x^4}{2}-\frac{x^6}{6}+\cdots
+  \]
+  \item 只有偶次項，因為 $e^{-x^2}$ 是偶函數。
+  \item $e^{-0.25}$ 對應 $x=0.5$：$1-0.25+0.03125=\mathbf{0.78125}$。
+  \item 交錯級數的誤差不超過下一項的絕對值：$x^6/6=0.015625/6\approx0.0026$。
+  \item 實際值 $e^{-0.25}=0.778801$，誤差 $0.0024$，在上界內。
+\end{enumerate}
+
+%---------------------------------------------------------------------
+\subsection{Exercise 3\quad $\cos x$ 在 $x=0$ 的泰勒級數}
+
+\step{第 1 步：求各階導數}導數每 4 階循環一次：
+\begin{center}
+\begin{tabular}{cccccc}
+\toprule
+$k$ & 0 & 1 & 2 & 3 & 4 \\
+\midrule
+$f^{(k)}(x)$ & $\cos x$ & $-\sin x$ & $-\cos x$ & $\sin x$ & $\cos x$ \\
+$f^{(k)}(0)$ & 1 & 0 & $-1$ & 0 & 1 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\step{第 2 步：找規律}奇數階都是 0，偶數階依序是 $1,-1,1,-1,\dots$，即 $f^{(2k)}(0)=(-1)^k$。
+
+\step{第 3 步：代入公式}只留下偶次項：
+\[
+\boxed{\cos x=\sum_{k=0}^{\infty}\frac{(-1)^kx^{2k}}{(2k)!}=1-\frac{x^2}{2!}+\frac{x^4}{4!}-\frac{x^6}{6!}+\cdots}
+\]
+
+\step{檢查}$\cos x$ 是偶函數，只有偶次項，合理。
+
+\step{數值例子}$\cos0.5$ 用前 3 項：$1-0.125+0.002604=0.877604$，真值 $0.877583$，誤差 $2.1\times10^{-5}$，不超過下一項 $x^6/720\approx2.2\times10^{-5}$。
+
+\similar 求 $f(x)=\sin x$ 在 $x=0$ 的泰勒級數，並用前 3 個非零項估計 $\sin0.5$。
+
+\textbf{解：}
+\begin{enumerate}
+  \item 導數循環：$\sin x\to\cos x\to-\sin x\to-\cos x\to\sin x$。
+  \item 在 0 的值：$0,1,0,-1,0,1,\dots$，偶數階都是 0，奇數階 $f^{(2k+1)}(0)=(-1)^k$。
+  \item 代入公式，只留奇次項：
+  \[
+  \sin x=\sum_{k=0}^{\infty}\frac{(-1)^kx^{2k+1}}{(2k+1)!}=x-\frac{x^3}{3!}+\frac{x^5}{5!}-\frac{x^7}{7!}+\cdots
+  \]
+  \item 快速驗算：$\sin x=-(\cos x)'$，對 $\cos x$ 的級數逐項微分再乘 $-1$，得到同樣結果。
+  \item $\sin0.5\approx0.5-0.020833+0.000260=\mathbf{0.479427}$。
+  \item 交錯級數誤差 $\le x^7/7!=0.0078125/5040\approx1.55\times10^{-6}$。真值 $0.479426$，實際誤差 $1.54\times10^{-6}$。
+\end{enumerate}
+
+%---------------------------------------------------------------------
+\subsection{Exercise 4\quad 四位數運算計算 $p-q$}
+
+題目：$p=0.54617$、$q=0.54601$，用四位數運算求 $p-q$，分別用 (a) rounding、(b) chopping，並求絕對誤差與相對誤差。
+
+\step{第 0 步：真值}$p-q=0.54617-0.54601=0.00016$。
+
+\step{(a) Rounding}
+\begin{enumerate}
+  \item $p=0.54617$，第 5 位是 7，進位：$fl(p)=0.5462$。
+  \item $q=0.54601$，第 5 位是 1，捨去：$fl(q)=0.5460$。
+  \item 相減：$0.5462-0.5460=0.0002=0.2000\times10^{-3}$。
+  \item 絕對誤差 $=|0.00016-0.0002|=0.4\times10^{-4}$。
+  \item 相對誤差 $=0.00004/0.00016=\mathbf{0.25}$。
+\end{enumerate}
+
+\step{(b) Chopping}
+\begin{enumerate}
+  \item $fl(p)=0.5461$（7 直接丟掉）。
+  \item $fl(q)=0.5460$（1 直接丟掉）。
+  \item 相減：$0.5461-0.5460=0.0001=0.1000\times10^{-3}$。
+  \item 絕對誤差 $=|0.00016-0.0001|=0.6\times10^{-4}$。
+  \item 相對誤差 $=0.00006/0.00016=\mathbf{0.375}$。
+\end{enumerate}
+
+\begin{center}
+\begin{tabular}{lccccc}
+\toprule
+ & $fl(p)$ & $fl(q)$ & $p-q$ & 絕對誤差 & 相對誤差 \\
+\midrule
+真值 & 0.54617 & 0.54601 & 0.00016 & -- & -- \\
+Rounding & 0.5462 & 0.5460 & 0.0002 & $0.4\times10^{-4}$ & 0.25 \\
+Chopping & 0.5461 & 0.5460 & 0.0001 & $0.6\times10^{-4}$ & 0.375 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\step{重點}$p,q$ 存進去時的相對誤差只有約 $5.5\times10^{-5}$，相減後變成 25\%。放大倍數約 $|p|/|p-q|=0.546/0.00016\approx3400$。前 3 位 546 相同，相減後只剩 1 位有效數字，這就是災難性抵消。
+
+\similar $p=0.87453$、$q=0.87419$，用四位數運算求 $p-q$，分別用 (a) rounding、(b) chopping，並求絕對誤差與相對誤差。
+
+\textbf{解：}
+\begin{enumerate}
+  \item 真值：$p-q=0.87453-0.87419=0.00034$。
+  \item Rounding：$p$ 的第 5 位是 3，捨去，$fl(p)=0.8745$；$q$ 的第 5 位是 9，進位，$fl(q)=0.8742$。相減得 $0.0003$。
+  \item Rounding 誤差：絕對誤差 $|0.00034-0.0003|=0.4\times10^{-4}$，相對誤差 $0.00004/0.00034\approx\mathbf{0.118}$。
+  \item Chopping：$fl(p)=0.8745$，$fl(q)=0.8741$。相減得 $0.0004$。
+  \item Chopping 誤差：絕對誤差 $|0.00034-0.0004|=0.6\times10^{-4}$，相對誤差 $0.00006/0.00034\approx\mathbf{0.176}$。
+  \item 注意 $q$ 的 chopping 是往下截（$0.87419\to0.8741$），所以差值反而變大。寫每個 $fl$ 值時要看清楚第 5 位。
+\end{enumerate}
+\begin{center}
+\begin{tabular}{lccccc}
+\toprule
+ & $fl(p)$ & $fl(q)$ & $p-q$ & 絕對誤差 & 相對誤差 \\
+\midrule
+真值 & 0.87453 & 0.87419 & 0.00034 & -- & -- \\
+Rounding & 0.8745 & 0.8742 & 0.0003 & $0.4\times10^{-4}$ & 0.118 \\
+Chopping & 0.8745 & 0.8741 & 0.0004 & $0.6\times10^{-4}$ & 0.176 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+%---------------------------------------------------------------------
+\subsection{Exercise 5\quad 求 $2x^3-2x-5=0$ 的根到小數點後 4 位}
+
+\step{第 1 步：勘根}$f(1)=-5$、$f(2)=7$、$f(1.5)=-1.25$，所以根在 $J=[1.5,2]$，取 $x_0=1.5$。這個三次方程只有一個實根。
+
+\step{第 2 步：選 $g$}
+\begin{itemize}
+  \item[$\times$] $2x=2x^3-5\Rightarrow g(x)=x^3-2.5$：$g'=3x^2$，在 $J$ 上 $\ge6.75$，發散。
+  \item[$\checkmark$] $2x^3=2x+5\Rightarrow x^3=x+2.5\Rightarrow g(x)=\sqrt[3]{x+2.5}$。開立方根是一對一，改寫等價。
+\end{itemize}
+
+\step{第 3 步：求 $K$}
+\[
+g'(x)=\frac13(x+2.5)^{-2/3}\ (\text{遞減})\ \Rightarrow\ K=g'(1.5)=\frac13\cdot4^{-2/3}\approx0.132<1
+\]
+
+\step{第 4 步：確認 $g(J)\subseteq J$}$g$ 遞增，$g(1.5)=\sqrt[3]{4}=1.5874$，$g(2)=\sqrt[3]{4.5}=1.6510$，都在 $[1.5,2]$ 內。由定理 1 保證收斂。
+
+\step{第 5 步：迭代}$K/(1-K)=0.1525$。
+\begin{center}
+\begin{tabular}{crcc}
+\toprule
+$n$ & $x_n$ & $|x_n-x_{n-1}|$ & 誤差上界 \\
+\midrule
+0 & 1.500000 & -- & -- \\
+1 & 1.587401 & $8.74\times10^{-2}$ & $1.33\times10^{-2}$ \\
+2 & 1.598880 & $1.15\times10^{-2}$ & $1.75\times10^{-3}$ \\
+3 & 1.600375 & $1.50\times10^{-3}$ & $2.28\times10^{-4}$ \\
+4 & 1.600569 & $1.95\times10^{-4}$ & $2.97\times10^{-5}$ \\
+5 & 1.600595 & $2.53\times10^{-5}$ & $3.86\times10^{-6}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\step{第 6 步：停止}$n=5$ 時誤差上界 $<0.5\times10^{-5}$，四捨五入得
+\[
+\boxed{x\approx1.6006}
+\]
+驗算：$f(1.6006)\approx0.00002$。
+
+\similar 求 $x^3-2x-5=0$ 的根到小數點後 4 位。
+
+\textbf{解：}
+\begin{enumerate}
+  \item 勘根：$f(2)=-1$、$f(3)=16$，根在 $J=[2,3]$，取 $x_0=2$。
+  \item $\times$\ $g(x)=(x^3-5)/2$：$g'=1.5x^2\ge6$，發散。
+  \item $\checkmark$\ $x^3=2x+5\Rightarrow g(x)=\sqrt[3]{2x+5}$。
+  \item $g'(x)=\frac23(2x+5)^{-2/3}$，遞減，$K=g'(2)=\frac23\cdot9^{-2/3}\approx0.154<1$。
+  \item $g$ 遞增，$g(2)=\sqrt[3]{9}=2.0801$，$g(3)=\sqrt[3]{11}=2.2240$，$g(J)\subseteq J$。
+  \item $K/(1-K)=0.1821$，迭代如下表。$n=6$ 時誤差上界 $1.19\times10^{-6}$，答案 $\mathbf{2.0946}$。
+\end{enumerate}
+\begin{center}
+\begin{tabular}{crcc}
+\toprule
+$n$ & $x_n$ & $|x_n-x_{n-1}|$ & 誤差上界 \\
+\midrule
+0 & 2.000000 & -- & -- \\
+1 & 2.080084 & $8.01\times10^{-2}$ & $1.46\times10^{-2}$ \\
+2 & 2.092351 & $1.23\times10^{-2}$ & $2.23\times10^{-3}$ \\
+3 & 2.094217 & $1.87\times10^{-3}$ & $3.40\times10^{-4}$ \\
+4 & 2.094501 & $2.84\times10^{-4}$ & $5.17\times10^{-5}$ \\
+5 & 2.094544 & $4.31\times10^{-5}$ & $7.85\times10^{-6}$ \\
+6 & 2.094550 & $6.55\times10^{-6}$ & $1.19\times10^{-6}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+%---------------------------------------------------------------------
+\subsection{Exercise 6\quad 求 $\cos x=3x-1$ 的根到小數點後 4 位}
+
+$x$ 一律用弧度，計算機要切到 RAD。
+
+\step{第 1 步：勘根}$f(x)=\cos x-3x+1$，$f(0)=2>0$，$f(1)=0.5403-2=-1.46<0$，根在 $J=[0,1]$，取 $x_0=0.5$。
+
+\step{第 2 步：選 $g$}
+\begin{itemize}
+  \item[$\times$] $g(x)=\cos x-2x+1$：$|g'|=2+\sin x\ge2$，發散。
+  \item[$\times$] $g(x)=\arccos(3x-1)$：定義域只有 $0\le x\le\frac23$，而且 $|g'(s)|\approx5.3$。
+  \item[$\checkmark$] $3x=1+\cos x\Rightarrow g(x)=\dfrac{1+\cos x}{3}$。
+\end{itemize}
+
+\step{第 3 步：求 $K$}
+\[
+g'(x)=-\frac{\sin x}{3},\qquad K=\max_{[0,1]}\frac{\sin x}{3}=\frac{\sin1}{3}\approx0.2805<1
+\]
+
+\step{第 4 步：確認 $g(J)\subseteq J$}$g'<0$，一定要檢查。$g$ 遞減，$g(0)=\frac23=0.6667$，$g(1)=\frac{1.5403}{3}=0.5134$，都在 $[0,1]$ 內。（其實 $|g'|\le\frac13$ 對所有實數成立，從任何 $x_0$ 出發都收斂。）
+
+\step{第 5 步：迭代}$K/(1-K)=0.3898$。$g'<0$，所以數列在根的兩側左右跳。
+\begin{center}
+\begin{tabular}{crcc}
+\toprule
+$n$ & $x_n$ & $|x_n-x_{n-1}|$ & 誤差上界 \\
+\midrule
+0 & 0.500000 & -- & -- \\
+1 & 0.625861 & $1.26\times10^{-1}$ & $4.91\times10^{-2}$ \\
+2 & 0.603486 & $2.24\times10^{-2}$ & $8.72\times10^{-3}$ \\
+3 & 0.607787 & $4.30\times10^{-3}$ & $1.68\times10^{-3}$ \\
+4 & 0.606971 & $8.16\times10^{-4}$ & $3.18\times10^{-4}$ \\
+5 & 0.607126 & $1.55\times10^{-4}$ & $6.05\times10^{-5}$ \\
+6 & 0.607097 & $2.95\times10^{-5}$ & $1.15\times10^{-5}$ \\
+7 & 0.607103 & $5.61\times10^{-6}$ & $2.19\times10^{-6}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\step{第 6 步：停止}$n=7$ 時誤差上界 $<0.5\times10^{-5}$：
+\[
+\boxed{x\approx0.6071}
+\]
+
+\similar 求 $\cos x=2x$ 的根到小數點後 4 位。
+
+\textbf{解：}
+\begin{enumerate}
+  \item 勘根：$f(x)=\cos x-2x$，$f(0)=1>0$，$f(1)=-1.46<0$，根在 $J=[0,1]$，取 $x_0=0.5$。
+  \item 改寫：$g(x)=\dfrac{\cos x}{2}$。
+  \item $g'(x)=-\dfrac{\sin x}{2}$，$K=\dfrac{\sin1}{2}\approx0.4207<1$。
+  \item $g$ 遞減，$g(0)=0.5$，$g(1)=0.2702$，$g(J)\subseteq J$。
+  \item $K/(1-K)=0.7263$，迭代如下表。$n=7$ 時誤差上界 $4.86\times10^{-6}$，答案 $\mathbf{0.4502}$。
+  \item $K$ 比 Ex 6 大，係數 $K/(1-K)$ 也大，所以要多算幾步才能保證精度。
+\end{enumerate}
+\begin{center}
+\begin{tabular}{crcc}
+\toprule
+$n$ & $x_n$ & $|x_n-x_{n-1}|$ & 誤差上界 \\
+\midrule
+0 & 0.500000 & -- & -- \\
+1 & 0.438791 & $6.12\times10^{-2}$ & $4.45\times10^{-2}$ \\
+2 & 0.452633 & $1.38\times10^{-2}$ & $1.01\times10^{-2}$ \\
+3 & 0.449649 & $2.98\times10^{-3}$ & $2.17\times10^{-3}$ \\
+4 & 0.450300 & $6.50\times10^{-4}$ & $4.72\times10^{-4}$ \\
+5 & 0.450158 & $1.41\times10^{-4}$ & $1.03\times10^{-4}$ \\
+6 & 0.450189 & $3.08\times10^{-5}$ & $2.24\times10^{-5}$ \\
+7 & 0.450182 & $6.70\times10^{-6}$ & $4.86\times10^{-6}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\newpage
+%=====================================================================
+\section{Lecture 7 習題：不動點迭代（Ex 1--5）}
+
+%---------------------------------------------------------------------
+\subsection{Exercise 1\quad $x^3-x-1=0$}
+
+\step{第 1 步：勘根}$f(1)=-1$、$f(2)=5$，根在 $J=[1,2]$，取 $x_0=1.5$。
+
+\step{第 2 步：選 $g$}
+\begin{itemize}
+  \item[$\times$] $g(x)=x^3-1$：$g'=3x^2\ge3$，發散。
+  \item[$\checkmark$] $x^3=x+1\Rightarrow g(x)=\sqrt[3]{x+1}$。
+\end{itemize}
+
+\step{第 3 步：求 $K$}
+\[
+g'(x)=\frac13(x+1)^{-2/3}\ (\text{遞減})\ \Rightarrow\ K=g'(1)=\frac13\cdot2^{-2/3}\approx0.210<1
+\]
+
+\step{第 4 步：確認 $g(J)\subseteq J$}$g$ 遞增，$g(1)=\sqrt[3]{2}=1.2599$，$g(2)=\sqrt[3]{3}=1.4422$，都在 $[1,2]$ 內。
+
+\step{第 5 步：迭代}$K/(1-K)=0.2658$。
+\begin{center}
+\begin{tabular}{crcc}
+\toprule
+$n$ & $x_n$ & $|x_n-x_{n-1}|$ & 誤差上界 \\
+\midrule
+0 & 1.500000 & -- & -- \\
+1 & 1.357209 & $1.43\times10^{-1}$ & $3.80\times10^{-2}$ \\
+2 & 1.330861 & $2.63\times10^{-2}$ & $7.00\times10^{-3}$ \\
+3 & 1.325884 & $4.98\times10^{-3}$ & $1.32\times10^{-3}$ \\
+4 & 1.324939 & $9.44\times10^{-4}$ & $2.51\times10^{-4}$ \\
+5 & 1.324760 & $1.79\times10^{-4}$ & $4.77\times10^{-5}$ \\
+6 & 1.324726 & $3.41\times10^{-5}$ & $9.05\times10^{-6}$ \\
+7 & 1.324719 & $6.47\times10^{-6}$ & $1.72\times10^{-6}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\step{第 6 步：停止}$n=7$ 時誤差上界 $<0.5\times10^{-5}$：
+\[
+\boxed{x\approx1.3247}
+\]
+
+\step{陷阱}$n=5$ 的誤差上界已經 $<0.5\times10^{-4}$，但 $1.324760$ 四捨五入會得到 $1.3248$，而真值 $1.324718$ 應該是 $1.3247$。這就是要多算一位的原因。
+
+\similar 用不動點迭代求 $x^3-2x-2=0$ 的根到小數點後 4 位。
+
+\textbf{解：}
+\begin{enumerate}
+  \item 勘根：$f(1)=-3$、$f(2)=2$，根在 $J=[1,2]$，取 $x_0=1.5$。
+  \item $\times$\ $g(x)=(x^3-2)/2$：$g'=1.5x^2$，在根附近約 4.7，發散。
+  \item $\checkmark$\ $x^3=2x+2\Rightarrow g(x)=\sqrt[3]{2x+2}$。
+  \item $g'(x)=\frac23(2x+2)^{-2/3}$，遞減，$K=g'(1)=\frac23\cdot4^{-2/3}\approx0.265<1$。
+  \item $g$ 遞增，$g(1)=\sqrt[3]{4}=1.5874$，$g(2)=\sqrt[3]{6}=1.8171$，$g(J)\subseteq J$。
+  \item $K/(1-K)=0.3597$，迭代如下表。$n=8$ 時誤差上界 $1.58\times10^{-6}$，答案 $\mathbf{1.7693}$。
+\end{enumerate}
+\begin{center}
+\begin{tabular}{crcc}
+\toprule
+$n$ & $x_n$ & $|x_n-x_{n-1}|$ & 誤差上界 \\
+\midrule
+0 & 1.500000 & -- & -- \\
+1 & 1.709976 & $2.10\times10^{-1}$ & $7.55\times10^{-2}$ \\
+2 & 1.756569 & $4.66\times10^{-2}$ & $1.68\times10^{-2}$ \\
+3 & 1.766578 & $1.00\times10^{-2}$ & $3.60\times10^{-3}$ \\
+4 & 1.768714 & $2.14\times10^{-3}$ & $7.68\times10^{-4}$ \\
+5 & 1.769169 & $4.55\times10^{-4}$ & $1.64\times10^{-4}$ \\
+6 & 1.769266 & $9.69\times10^{-5}$ & $3.49\times10^{-5}$ \\
+7 & 1.769287 & $2.06\times10^{-5}$ & $7.42\times10^{-6}$ \\
+8 & 1.769291 & $4.40\times10^{-6}$ & $1.58\times10^{-6}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+%---------------------------------------------------------------------
+\subsection{Exercise 2\quad $2x^3-2x-5=0$}
+
+和 L6 Ex 5 是同一個方程式，這裡改用較寬的勘根區間 $[1,2]$ 示範。
+
+\step{第 1 步：勘根}$f(1)=-5$、$f(2)=7$，根在 $J=[1,2]$，取 $x_0=1.5$。
+
+\step{第 2 步：選 $g$}$x^3=x+2.5\Rightarrow g(x)=\sqrt[3]{x+2.5}$。
+
+\step{第 3 步：求 $K$}$g'(x)=\frac13(x+2.5)^{-2/3}$ 遞減，$K=g'(1)=\frac13\cdot3.5^{-2/3}\approx0.145<1$。
+
+\step{第 4 步：確認 $g(J)\subseteq J$}$g$ 遞增，$g(1)=\sqrt[3]{3.5}=1.5183$，$g(2)=\sqrt[3]{4.5}=1.6510$，都在 $[1,2]$ 內。
+
+\step{第 5 步：迭代}$K/(1-K)=0.1690$。
+\begin{center}
+\begin{tabular}{crcc}
+\toprule
+$n$ & $x_n$ & $|x_n-x_{n-1}|$ & 誤差上界 \\
+\midrule
+0 & 1.500000 & -- & -- \\
+1 & 1.587401 & $8.74\times10^{-2}$ & $1.48\times10^{-2}$ \\
+2 & 1.598880 & $1.15\times10^{-2}$ & $1.94\times10^{-3}$ \\
+3 & 1.600375 & $1.50\times10^{-3}$ & $2.53\times10^{-4}$ \\
+4 & 1.600569 & $1.95\times10^{-4}$ & $3.29\times10^{-5}$ \\
+5 & 1.600595 & $2.53\times10^{-5}$ & $4.28\times10^{-6}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\step{第 6 步：停止}$n=5$：
+\[
+\boxed{x\approx1.6006}
+\]
+
+\step{和 L6 Ex 5 比較}區間從 $[1.5,2]$ 放寬到 $[1,2]$，$K$ 從 0.132 變成 0.145；迭代數字完全一樣，只有保證的誤差上界稍寬。
+
+\similar 用不動點迭代求 $x^3+2x-5=0$ 的根到小數點後 4 位。
+
+\textbf{解：}
+\begin{enumerate}
+  \item 勘根：$f(1)=-2$、$f(1.5)=1.375$，根在 $J=[1,1.5]$，取 $x_0=1$。
+  \item $\times$\ $g(x)=(5-x^3)/2$：$g'=-1.5x^2$，在根附近約 $-2.65$，發散。
+  \item $\checkmark$\ $x^3=5-2x\Rightarrow g(x)=\sqrt[3]{5-2x}$。
+  \item $g'(x)=-\frac23(5-2x)^{-2/3}$。$|g'|$ 隨 $x$ 增加，最大值在 $x=1.5$：$K=\frac23\cdot2^{-2/3}\approx0.42<1$。
+  \item $g'<0$，必須檢查：$g$ 遞減，$g(1)=\sqrt[3]{3}=1.4422$，$g(1.5)=\sqrt[3]{2}=1.2599$，都在 $[1,1.5]$ 內。
+  \item $K/(1-K)=0.7241$。$K$ 較大且 $g'<0$，數列左右跳且收斂較慢。$n=13$ 時誤差上界 $2.61\times10^{-6}$，答案 $\mathbf{1.3283}$。
+\end{enumerate}
+\begin{center}
+\begin{tabular}{crcc}
+\toprule
+$n$ & $x_n$ & $|x_n-x_{n-1}|$ & 誤差上界 \\
+\midrule
+0 & 1.000000 & -- & -- \\
+1 & 1.442250 & $4.42\times10^{-1}$ & $3.20\times10^{-1}$ \\
+2 & 1.283722 & $1.59\times10^{-1}$ & $1.15\times10^{-1}$ \\
+3 & 1.344893 & $6.12\times10^{-2}$ & $4.43\times10^{-2}$ \\
+4 & 1.321957 & $2.29\times10^{-2}$ & $1.66\times10^{-2}$ \\
+5 & 1.330649 & $8.69\times10^{-3}$ & $6.29\times10^{-3}$ \\
+6 & 1.327369 & $3.28\times10^{-3}$ & $2.38\times10^{-3}$ \\
+7 & 1.328609 & $1.24\times10^{-3}$ & $8.98\times10^{-4}$ \\
+8 & 1.328140 & $4.69\times10^{-4}$ & $3.39\times10^{-4}$ \\
+9 & 1.328317 & $1.77\times10^{-4}$ & $1.28\times10^{-4}$ \\
+10 & 1.328251 & $6.69\times10^{-5}$ & $4.84\times10^{-5}$ \\
+11 & 1.328276 & $2.53\times10^{-5}$ & $1.83\times10^{-5}$ \\
+12 & 1.328266 & $9.55\times10^{-6}$ & $6.92\times10^{-6}$ \\
+13 & 1.328270 & $3.61\times10^{-6}$ & $2.61\times10^{-6}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+%---------------------------------------------------------------------
+\subsection{Exercise 3\quad $\sqrt{12}$}
+
+題目寫「$f(x)=\sqrt{12}$」，意思是求 $\sqrt{12}$ 的值，即解 $x^2-12=0$（$x>0$）。
+
+\step{第 1 步：勘根}$f(x)=x^2-12$，$f(3)=-3$、$f(4)=4$，根在 $J=[3,4]$，取 $x_0=3$。
+
+\step{第 2 步：選 $g$}
+\begin{itemize}
+  \item[$\times$] $g(x)=12/x$：$g'(s)=-12/s^2=-1$，在 3 和 4 之間永遠來回跳。
+  \item[$\checkmark$] $x^2=12$ 兩邊同加 $4x$：$x(x+4)=4x+12\Rightarrow g(x)=\dfrac{4x+12}{x+4}$。反過來 $g(x)=x\Leftrightarrow x^2=12$，等價。
+\end{itemize}
+
+\step{第 3 步：求 $K$}用商法則：
+\[
+g'(x)=\frac{4(x+4)-(4x+12)}{(x+4)^2}=\frac{4}{(x+4)^2},\qquad K=g'(3)=\frac{4}{49}\approx0.082<1
+\]
+
+\step{第 4 步：確認 $g(J)\subseteq J$}$g'>0$，$g$ 遞增，$g(3)=\frac{24}{7}=3.4286$，$g(4)=\frac{28}{8}=3.5$，都在 $[3,4]$ 內。
+
+\step{第 5 步：迭代}$K/(1-K)=0.0889$。
+\begin{center}
+\begin{tabular}{crcc}
+\toprule
+$n$ & $x_n$ & $|x_n-x_{n-1}|$ & 誤差上界 \\
+\midrule
+0 & 3.000000 & -- & -- \\
+1 & 3.428571 & $4.29\times10^{-1}$ & $3.81\times10^{-2}$ \\
+2 & 3.461538 & $3.30\times10^{-2}$ & $2.93\times10^{-3}$ \\
+3 & 3.463918 & $2.38\times10^{-3}$ & $2.11\times10^{-4}$ \\
+4 & 3.464088 & $1.71\times10^{-4}$ & $1.52\times10^{-5}$ \\
+5 & 3.464101 & $1.23\times10^{-5}$ & $1.09\times10^{-6}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\step{第 6 步：停止}$n=5$：
+\[
+\boxed{\sqrt{12}\approx3.4641}
+\]
+
+\step{另一個合法的 $g$}用萬用構造法：$f'=2x$ 在 $J$ 上介於 6 和 8，取 $M=8$，$g(x)=x-\dfrac{x^2-12}{8}$，$g'=1-\dfrac x4$ 介於 0 和 0.25，$K=0.25$。從 $x_0=3$ 開始：$3.375, 3.451172, 3.462348,\dots$，約 8 步達到 6 位小數。
+
+\similar 用不動點迭代求 $\sqrt7$ 到小數點後 4 位。
+
+\textbf{解：}
+\begin{enumerate}
+  \item 解 $x^2-7=0$。$f(2)=-3$、$f(3)=2$，根在 $J=[2,3]$，取 $x_0=2$。
+  \item 兩邊同加 $3x$：$x(x+3)=3x+7\Rightarrow g(x)=\dfrac{3x+7}{x+3}$。
+  \item $g'(x)=\dfrac{3(x+3)-(3x+7)}{(x+3)^2}=\dfrac{2}{(x+3)^2}$，$K=g'(2)=\dfrac{2}{25}=0.08<1$。
+  \item $g$ 遞增，$g(2)=\frac{13}{5}=2.6$，$g(3)=\frac{16}{6}=2.6667$，$g(J)\subseteq J$。
+  \item $K/(1-K)=0.0870$，迭代如下表。$n=5$ 時誤差上界 $9.3\times10^{-7}$，答案 $\mathbf{2.6458}$。
+  \item 陷阱：$n=4$ 的 $2.645740$ 四捨五入是 $2.6457$，但真值 $2.645751$ 應為 $2.6458$。要算到誤差上界 $<0.5\times10^{-5}$ 才安全。
+  \item 選加 $3x$ 的原因：一般式 $x=\dfrac{ax+7}{x+a}$ 的 $g'=\dfrac{a^2-7}{(x+a)^2}$，$a$ 越接近 $\sqrt7$ 越快；$a=3$ 時 $g'>0$，不會跳過頭。
+\end{enumerate}
+\begin{center}
+\begin{tabular}{crcc}
+\toprule
+$n$ & $x_n$ & $|x_n-x_{n-1}|$ & 誤差上界 \\
+\midrule
+0 & 2.000000 & -- & -- \\
+1 & 2.600000 & $6.00\times10^{-1}$ & $5.22\times10^{-2}$ \\
+2 & 2.642857 & $4.29\times10^{-2}$ & $3.73\times10^{-3}$ \\
+3 & 2.645570 & $2.71\times10^{-3}$ & $2.36\times10^{-4}$ \\
+4 & 2.645740 & $1.70\times10^{-4}$ & $1.48\times10^{-5}$ \\
+5 & 2.645751 & $1.07\times10^{-5}$ & $9.29\times10^{-7}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+%---------------------------------------------------------------------
+\subsection{Exercise 4\quad $\sqrt[3]{48}$}
+
+題意是解 $x^3-48=0$。
+
+\step{第 1 步：勘根}$f(x)=x^3-48$，$f(3)=-21$、$f(4)=16$，根在 $J=[3,4]$，取 $x_0=3$。
+
+\step{第 2 步：選 $g$}
+\begin{itemize}
+  \item[$\times$] $g(x)=48/x^2$：$g'=-96/x^3$，在根上 $=-2$，發散。
+  \item[$\triangle$] $g(x)=\sqrt{48/x}$：可以收斂，但 $|g'(s)|=0.5$，$J$ 上 $K$ 約 0.67，較慢。
+  \item[$\checkmark$] 萬用構造法：$f'(x)=3x^2$ 在 $J$ 上介於 27 和 48，取 $M=48$：$g(x)=x-\dfrac{x^3-48}{48}$。$M\neq0$，所以等價。
+\end{itemize}
+
+\step{第 3 步：求 $K$}
+\[
+g'(x)=1-\frac{3x^2}{48}=1-\frac{x^2}{16}\in\left[1-\frac{16}{16},\ 1-\frac{9}{16}\right]=[0,\ 0.4375],\qquad K=0.4375<1
+\]
+
+\step{第 4 步：確認 $g(J)\subseteq J$}$g'\ge0$，$g$ 遞增，$g(3)=3+\frac{21}{48}=3.4375$，$g(4)=4-\frac{16}{48}=3.6667$，都在 $[3,4]$ 內。
+
+\step{第 5 步：迭代}$K/(1-K)=0.7778$。
+\begin{center}
+\begin{tabular}{crcc}
+\toprule
+$n$ & $x_n$ & $|x_n-x_{n-1}|$ & 誤差上界 \\
+\midrule
+0 & 3.000000 & -- & -- \\
+1 & 3.437500 & $4.38\times10^{-1}$ & $3.40\times10^{-1}$ \\
+2 & 3.591273 & $1.54\times10^{-1}$ & $1.20\times10^{-1}$ \\
+3 & 3.626325 & $3.51\times10^{-2}$ & $2.73\times10^{-2}$ \\
+4 & 3.632845 & $6.52\times10^{-3}$ & $5.07\times10^{-3}$ \\
+5 & 3.633997 & $1.15\times10^{-3}$ & $8.96\times10^{-4}$ \\
+6 & 3.634199 & $2.01\times10^{-4}$ & $1.57\times10^{-4}$ \\
+7 & 3.634234 & $3.52\times10^{-5}$ & $2.74\times10^{-5}$ \\
+8 & 3.634240 & $6.14\times10^{-6}$ & $4.77\times10^{-6}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\step{第 6 步：停止}$n=8$：
+\[
+\boxed{\sqrt[3]{48}\approx3.6342}
+\]
+
+\step{為什麼實際比 $K$ 快}後期誤差每步約乘上 $|g'(s)|=1-3.634^2/16\approx0.175$，比保證的 $K=0.4375$ 小。
+
+\similar 用不動點迭代求 $\sqrt[3]{20}$ 到小數點後 4 位。
+
+\textbf{解：}
+\begin{enumerate}
+  \item 解 $x^3-20=0$。$f(2)=-12$、$f(3)=7$，根在 $[2,3]$。再二分一次：$f(2.5)=-4.375<0$，根在 $J=[2.5,3]$，取 $x_0=2.5$。
+  \item 為什麼要縮小區間：在 $[2,3]$ 上 $f'$ 介於 12 和 27，$K=1-\frac{12}{27}=0.556$；在 $[2.5,3]$ 上 $f'$ 介於 18.75 和 27，$K=1-\frac{18.75}{27}=0.306$，收斂快很多。
+  \item 取 $M=27$：$g(x)=x-\dfrac{x^3-20}{27}$，$g'=1-\dfrac{x^2}{9}$ 介於 0 和 0.306。
+  \item $g$ 遞增，$g(2.5)=2.5+\frac{4.375}{27}=2.6620$，$g(3)=3-\frac{7}{27}=2.7407$，$g(J)\subseteq J$。
+  \item $K/(1-K)=0.44$，迭代如下表。$n=7$ 時誤差上界 $4.10\times10^{-6}$，答案 $\mathbf{2.7144}$。
+\end{enumerate}
+\begin{center}
+\begin{tabular}{crcc}
+\toprule
+$n$ & $x_n$ & $|x_n-x_{n-1}|$ & 誤差上界 \\
+\midrule
+0 & 2.500000 & -- & -- \\
+1 & 2.662037 & $1.62\times10^{-1}$ & $7.13\times10^{-2}$ \\
+2 & 2.704097 & $4.21\times10^{-2}$ & $1.85\times10^{-2}$ \\
+3 & 2.712514 & $8.42\times10^{-3}$ & $3.70\times10^{-3}$ \\
+4 & 2.714071 & $1.56\times10^{-3}$ & $6.85\times10^{-4}$ \\
+5 & 2.714355 & $2.83\times10^{-4}$ & $1.25\times10^{-4}$ \\
+6 & 2.714406 & $5.14\times10^{-5}$ & $2.26\times10^{-5}$ \\
+7 & 2.714416 & $9.33\times10^{-6}$ & $4.10\times10^{-6}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+%---------------------------------------------------------------------
+\subsection{Exercise 5\quad $x^3+2x^2+x-1=0$}
+
+這題最容易失分：直覺的 $g$ 在勘根區間上不滿足定理條件。
+
+\step{第 1 步：勘根}$f(0)=-1$、$f(1)=3$，根在 $[0,1]$。再縮小：$f(0.4)=-0.216$、$f(0.5)=0.125$，根在 $J=[0.4,0.5]$，取 $x_0=0.4$。
+
+\step{第 2 步：直覺的 $g$ 為什麼不好證明}$x^3+2x^2+x=x(x+1)^2=1$，得 $g(x)=\dfrac{1}{(x+1)^2}$。
+\begin{itemize}
+  \item $g'(x)=-\dfrac{2}{(x+1)^3}$，在 $x=0$ 是 $-2$，所以在 $[0,1]$ 上 $K>1$，定理不適用。
+  \item 在 $[0.4,0.5]$ 上 $K=2/1.4^3\approx0.73$，但 $g(0.4)=0.5102$ 跑出了 $J$，$g(J)\subseteq J$ 不成立。
+  \item 實際上它會收斂（$|g'(s)|\approx0.635$），但很慢，約 27 步才達到 6 位小數，而且難以用定理完整證明。
+\end{itemize}
+
+\step{第 3 步：改用萬用構造法}$f'(x)=3x^2+4x+1$ 在 $J$ 上遞增，$f'(0.4)=3.08$，$f'(0.5)=3.75$。取 $M=4$：
+\[
+g(x)=x-\frac{x^3+2x^2+x-1}{4},\qquad g'(x)=1-\frac{3x^2+4x+1}{4}\in[0.0625,\ 0.23],\qquad K=0.23
+\]
+
+\step{第 4 步：確認 $g(J)\subseteq J$}$g'>0$，$g$ 遞增，$g(0.4)=0.4+\frac{0.216}{4}=0.454$，$g(0.5)=0.5-\frac{0.125}{4}=0.46875$，都在 $[0.4,0.5]$ 內。
+
+\step{第 5 步：迭代}$K/(1-K)=0.2987$。
+\begin{center}
+\begin{tabular}{crcc}
+\toprule
+$n$ & $x_n$ & $|x_n-x_{n-1}|$ & 誤差上界 \\
+\midrule
+0 & 0.400000 & -- & -- \\
+1 & 0.454000 & $5.40\times10^{-2}$ & $1.61\times10^{-2}$ \\
+2 & 0.464048 & $1.00\times10^{-2}$ & $3.00\times10^{-3}$ \\
+3 & 0.465384 & $1.34\times10^{-3}$ & $3.99\times10^{-4}$ \\
+4 & 0.465548 & $1.65\times10^{-4}$ & $4.92\times10^{-5}$ \\
+5 & 0.465568 & $2.01\times10^{-5}$ & $6.00\times10^{-6}$ \\
+6 & 0.465571 & $2.45\times10^{-6}$ & $7.32\times10^{-7}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\step{第 6 步：停止}$n=6$：
+\[
+\boxed{x\approx0.4656}
+\]
+
+\similar 用不動點迭代求 $x^3+x^2-1=0$ 的正根到小數點後 4 位。
+
+\textbf{解：}
+\begin{enumerate}
+  \item 勘根：$f(0.7)=-0.167$、$f(0.8)=0.152$，根在 $J=[0.7,0.8]$，取 $x_0=0.7$。
+  \item 改寫：$x^2(x+1)=1\Rightarrow x^2=\dfrac{1}{x+1}\Rightarrow g(x)=\dfrac{1}{\sqrt{x+1}}$。取正根，因為要找的根是正的。
+  \item $g'(x)=-\frac12(x+1)^{-3/2}$，$|g'|$ 遞減，$K=0.5\cdot1.7^{-1.5}\approx0.226<1$。
+  \item $g'<0$，必須檢查：$g$ 遞減，$g(0.7)=1/\sqrt{1.7}=0.7670$，$g(0.8)=1/\sqrt{1.8}=0.7454$，都在 $[0.7,0.8]$ 內。
+  \item $K/(1-K)=0.2913$，迭代如下表。$n=7$ 時誤差上界 $1.96\times10^{-6}$，答案 $\mathbf{0.7549}$。
+  \item 備案：萬用構造法 $f'=3x^2+2x$ 在 $J$ 上介於 2.87 和 3.52，取 $M=4$，$g(x)=x-\dfrac{x^3+x^2-1}{4}$，$K=0.28$，也可以。
+\end{enumerate}
+\begin{center}
+\begin{tabular}{crcc}
+\toprule
+$n$ & $x_n$ & $|x_n-x_{n-1}|$ & 誤差上界 \\
+\midrule
+0 & 0.700000 & -- & -- \\
+1 & 0.766965 & $6.70\times10^{-2}$ & $1.95\times10^{-2}$ \\
+2 & 0.752291 & $1.47\times10^{-2}$ & $4.27\times10^{-3}$ \\
+3 & 0.755435 & $3.14\times10^{-3}$ & $9.16\times10^{-4}$ \\
+4 & 0.754758 & $6.77\times10^{-4}$ & $1.97\times10^{-4}$ \\
+5 & 0.754903 & $1.46\times10^{-4}$ & $4.24\times10^{-5}$ \\
+6 & 0.754872 & $3.13\times10^{-5}$ & $9.12\times10^{-6}$ \\
+7 & 0.754879 & $6.73\times10^{-6}$ & $1.96\times10^{-6}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\newpage
+%=====================================================================
+\section{Lecture 7 習題：牛頓法（Ex 6--10）}
+
+%---------------------------------------------------------------------
+\subsection{Exercise 6\quad $x^3-x-1=0$}
+
+\step{第 1 步：勘根、選 $x_0$}$f(1)=-1$、$f(2)=5$，根在 $[1,2]$，取中點 $x_0=1.5$。在 $[1,2]$ 上 $f'=3x^2-1\ge2$，切線不會太平。
+
+\step{第 2 步：寫出迭代式}$f'(x)=3x^2-1$。
+\[
+x_{n+1}=x_n-\frac{x_n^3-x_n-1}{3x_n^2-1}=\frac{3x_n^3-x_n-x_n^3+x_n+1}{3x_n^2-1}=\frac{2x_n^3+1}{3x_n^2-1}
+\]
+
+\step{第 3 步：迭代}
+\begin{center}
+\begin{tabular}{crrrr}
+\toprule
+$n$ & $x_n$ & $f(x_n)$ & $f'(x_n)$ & $x_{n+1}$ \\
+\midrule
+0 & 1.500000 & 0.875000 & 5.750000 & 1.347826 \\
+1 & 1.347826 & 0.100682 & 4.449905 & 1.325200 \\
+2 & 1.325200 & 0.002058 & 4.268468 & 1.324718 \\
+3 & 1.324718 & 0.000001 & 4.264635 & 1.324718 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\step{第 4 步：停止}$x_3$ 與 $x_4$ 在小數點後 6 位相同：
+\[
+\boxed{x\approx1.324718}\quad(\text{4 位：}1.3247)
+\]
+同一題用不動點迭代要 7 步（L7 Ex 1）。
+
+\step{二階收斂的證據}誤差 $|x_n-s|$ 依序為 $0.175$、$0.0231$、$4.8\times10^{-4}$、$2\times10^{-7}$，每步大約平方。係數 $\dfrac{f''(s)}{2f'(s)}=\dfrac{6s}{2\times4.265}\approx0.93$，所以 $\varepsilon_{n+1}\approx0.93\,\varepsilon_n^2$。
+
+\similar 用牛頓法求 $x^3-2x-2=0$ 的根，精確到小數點後 6 位。
+
+\textbf{解：}
+\begin{enumerate}
+  \item 勘根：$f(1)=-3$、$f(2)=2$，根在 $[1,2]$。$f(2)$ 比 $f(1)$ 更接近 0，取 $x_0=2$。
+  \item $f'(x)=3x^2-2$，化簡：$x_{n+1}=x_n-\dfrac{x_n^3-2x_n-2}{3x_n^2-2}=\dfrac{2x_n^3+2}{3x_n^2-2}$。
+  \item 驗算第 1 步：$\dfrac{2\times8+2}{3\times4-2}=\dfrac{18}{10}=1.8$。
+  \item 迭代如下表，答案 $\mathbf{1.769292}$（4 位：1.7693）。
+\end{enumerate}
+\begin{center}
+\begin{tabular}{crrrr}
+\toprule
+$n$ & $x_n$ & $f(x_n)$ & $f'(x_n)$ & $x_{n+1}$ \\
+\midrule
+0 & 2.000000 & 2.000000 & 10.000000 & 1.800000 \\
+1 & 1.800000 & 0.232000 & 7.720000 & 1.769948 \\
+2 & 1.769948 & 0.004850 & 7.398150 & 1.769293 \\
+3 & 1.769293 & 0.000002 & 7.391190 & 1.769292 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+%---------------------------------------------------------------------
+\subsection{Exercise 7\quad $2x^3-2x-5=0$}
+
+\step{第 1 步：勘根、選 $x_0$}$f(1)=-5$、$f(2)=7$，根在 $[1,2]$，取 $x_0=1.5$。在 $[1,2]$ 上 $f'=6x^2-2\ge4$。
+
+\step{第 2 步：寫出迭代式}$f'(x)=6x^2-2$。
+\[
+x_{n+1}=x_n-\frac{2x_n^3-2x_n-5}{6x_n^2-2}=\frac{6x_n^3-2x_n-2x_n^3+2x_n+5}{6x_n^2-2}=\frac{4x_n^3+5}{6x_n^2-2}
+\]
+
+\step{第 3 步：迭代}
+\begin{center}
+\begin{tabular}{crrrr}
+\toprule
+$n$ & $x_n$ & $f(x_n)$ & $f'(x_n)$ & $x_{n+1}$ \\
+\midrule
+0 & 1.500000 & $-1.250000$ & 11.500000 & 1.608696 \\
+1 & 1.608696 & 0.108901 & 13.527410 & 1.600645 \\
+2 & 1.600645 & 0.000625 & 13.372391 & 1.600599 \\
+3 & 1.600599 & 0.000000 & 13.371494 & 1.600599 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\step{第 4 步：停止}$x_3=x_4=1.600599$：
+\[
+\boxed{x\approx1.600599}\quad(\text{4 位：}1.6006)
+\]
+驗算第 1 步：$\dfrac{4\times3.375+5}{6\times2.25-2}=\dfrac{18.5}{11.5}=1.608696$。
+
+\similar 用牛頓法求 $x^3-3x-5=0$ 的根，精確到小數點後 6 位。
+
+\textbf{解：}
+\begin{enumerate}
+  \item 勘根：$f(2)=-3$、$f(3)=13$，根在 $[2,3]$，取 $x_0=2$。
+  \item 注意 $f'(x)=3x^2-3$ 在 $x=\pm1$ 為 0。若從 $x_0=1$ 附近出發，切線幾乎水平，會跳得很遠（牛頓法的陷阱）。在 $[2,3]$ 上 $f'\ge9$，安全。
+  \item 化簡：$x_{n+1}=x_n-\dfrac{x_n^3-3x_n-5}{3x_n^2-3}=\dfrac{2x_n^3+5}{3x_n^2-3}$。
+  \item 驗算第 1 步：$\dfrac{16+5}{12-3}=\dfrac{21}{9}=2.333333$。
+  \item 迭代如下表，$x_4=x_5=2.279019$，答案 $\mathbf{2.279019}$（4 位：2.2790）。
+\end{enumerate}
+\begin{center}
+\begin{tabular}{crrrr}
+\toprule
+$n$ & $x_n$ & $f(x_n)$ & $f'(x_n)$ & $x_{n+1}$ \\
+\midrule
+0 & 2.000000 & $-3.000000$ & 9.000000 & 2.333333 \\
+1 & 2.333333 & 0.703704 & 13.333333 & 2.280556 \\
+2 & 2.280556 & 0.019351 & 12.602801 & 2.279020 \\
+3 & 2.279020 & 0.000016 & 12.581797 & 2.279019 \\
+4 & 2.279019 & 0.000000 & 12.581780 & 2.279019 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+%---------------------------------------------------------------------
+\subsection{Exercise 8\quad $\sqrt{12}$}
+
+題意是解 $x^2-12=0$。
+
+\step{第 1 步：選 $x_0$}$3^2=9$、$4^2=16$，根在 $[3,4]$。又 $3.5^2=12.25$ 很接近 12，取 $x_0=3.5$。
+
+\step{第 2 步：寫出迭代式}$f(x)=x^2-12$，$f'(x)=2x$：
+\[
+x_{n+1}=x_n-\frac{x_n^2-12}{2x_n}=\frac{2x_n^2-x_n^2+12}{2x_n}=\frac12\left(x_n+\frac{12}{x_n}\right)
+\]
+
+\step{第 3 步：迭代}
+\begin{center}
+\begin{tabular}{crrrr}
+\toprule
+$n$ & $x_n$ & $f(x_n)$ & $f'(x_n)$ & $x_{n+1}$ \\
+\midrule
+0 & 3.500000 & 0.250000 & 7.000000 & 3.464286 \\
+1 & 3.464286 & 0.001276 & 6.928571 & 3.464102 \\
+2 & 3.464102 & 0.000000 & 6.928203 & 3.464102 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\step{第 4 步：停止}$x_2=x_3=3.464102$：
+\[
+\boxed{\sqrt{12}\approx3.464102}
+\]
+驗算第 1 步：$\frac12(3.5+12/3.5)=\frac12(3.5+3.428571)=3.464286$。
+
+\step{直覺}$x_n$ 太大時 $12/x_n$ 就太小，兩者平均剛好往中間修正。若從 $x_0=3$ 出發：$3.5\to3.464286\to3.464102$，只多一步。
+
+\similar 用牛頓法求 $\sqrt{20}$，精確到小數點後 6 位。
+
+\textbf{解：}
+\begin{enumerate}
+  \item 解 $x^2-20=0$。$4.5^2=20.25$，取 $x_0=4.5$。
+  \item 迭代式：$x_{n+1}=\dfrac12\left(x_n+\dfrac{20}{x_n}\right)$。
+  \item $x_1=\frac12(4.5+4.444444)=4.472222$。
+  \item $x_2=\frac12(4.472222+20/4.472222)=4.472136$，$x_3=4.472136$。
+  \item 答案 $\mathbf{4.472136}$。
+\end{enumerate}
+\begin{center}
+\begin{tabular}{crrrr}
+\toprule
+$n$ & $x_n$ & $f(x_n)$ & $f'(x_n)$ & $x_{n+1}$ \\
+\midrule
+0 & 4.500000 & 0.250000 & 9.000000 & 4.472222 \\
+1 & 4.472222 & 0.000772 & 8.944444 & 4.472136 \\
+2 & 4.472136 & 0.000000 & 8.944272 & 4.472136 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+%---------------------------------------------------------------------
+\subsection{Exercise 9\quad $\sqrt[3]{48}$}
+
+題意是解 $x^3-48=0$。
+
+\step{第 1 步：選 $x_0$}$3^3=27$、$4^3=64$，根在 $[3,4]$。試 $3.5^3=42.875$，接近 48，取 $x_0=3.5$。
+
+\step{第 2 步：寫出迭代式}$f(x)=x^3-48$，$f'(x)=3x^2$：
+\[
+x_{n+1}=x_n-\frac{x_n^3-48}{3x_n^2}=\frac{3x_n^3-x_n^3+48}{3x_n^2}=\frac13\left(2x_n+\frac{48}{x_n^2}\right)
+\]
+
+\step{第 3 步：迭代}
+\begin{center}
+\begin{tabular}{crrrr}
+\toprule
+$n$ & $x_n$ & $f(x_n)$ & $f'(x_n)$ & $x_{n+1}$ \\
+\midrule
+0 & 3.500000 & $-5.125000$ & 36.750000 & 3.639456 \\
+1 & 3.639456 & 0.206915 & 39.736915 & 3.634249 \\
+2 & 3.634249 & 0.000296 & 39.623290 & 3.634241 \\
+3 & 3.634241 & 0.000000 & 39.623127 & 3.634241 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\step{第 4 步：停止}$x_3=x_4=3.634241$：
+\[
+\boxed{\sqrt[3]{48}\approx3.634241}
+\]
+驗算第 1 步：$\frac13(7+48/12.25)=\frac13(7+3.918367)=3.639456$。
+
+\step{$x_0$ 的影響}若從 $x_0=3$ 出發，第一步會跳過頭到 $3.777778$，再回到 $3.639626\to3.634249\to3.634241$，多一步。選靠近根的 $x_0$ 可以省步驟。
+
+\similar 用牛頓法求 $\sqrt[3]{100}$，精確到小數點後 6 位。
+
+\textbf{解：}
+\begin{enumerate}
+  \item 解 $x^3-100=0$。$4^3=64$、$5^3=125$，$4.5^3=91.125$，取 $x_0=4.5$。
+  \item 迭代式：$x_{n+1}=\dfrac13\left(2x_n+\dfrac{100}{x_n^2}\right)$。
+  \item $x_1=\frac13(9+100/20.25)=\frac13(9+4.938272)=4.646091$。
+  \item 繼續迭代如下表，$x_3=x_4=4.641589$，答案 $\mathbf{4.641589}$。
+\end{enumerate}
+\begin{center}
+\begin{tabular}{crrrr}
+\toprule
+$n$ & $x_n$ & $f(x_n)$ & $f'(x_n)$ & $x_{n+1}$ \\
+\midrule
+0 & 4.500000 & $-8.875000$ & 60.750000 & 4.646091 \\
+1 & 4.646091 & 0.291241 & 64.758472 & 4.641593 \\
+2 & 4.641593 & 0.000282 & 64.633162 & 4.641589 \\
+3 & 4.641589 & 0.000000 & 64.633041 & 4.641589 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+%---------------------------------------------------------------------
+\subsection{Exercise 10\quad $x^3+2x^2+x-1=0$}
+
+\step{第 1 步：勘根、選 $x_0$}$f(0)=-1$、$f(1)=3$，再試 $f(0.5)=0.125$，根在 $[0,0.5]$ 且靠近 0.5，取 $x_0=0.5$。
+
+\step{第 2 步：寫出迭代式}$f'(x)=3x^2+4x+1$。
+\[
+x_{n+1}=x_n-\frac{x_n^3+2x_n^2+x_n-1}{3x_n^2+4x_n+1}=\frac{2x_n^3+2x_n^2+1}{3x_n^2+4x_n+1}
+\]
+化簡過程：分子 $=x(3x^2+4x+1)-(x^3+2x^2+x-1)=3x^3+4x^2+x-x^3-2x^2-x+1=2x^3+2x^2+1$。
+
+\step{第 3 步：迭代}
+\begin{center}
+\begin{tabular}{crrrr}
+\toprule
+$n$ & $x_n$ & $f(x_n)$ & $f'(x_n)$ & $x_{n+1}$ \\
+\midrule
+0 & 0.500000 & 0.125000 & 3.750000 & 0.466667 \\
+1 & 0.466667 & 0.003852 & 3.520000 & 0.465572 \\
+2 & 0.465572 & 0.000004 & 3.512563 & 0.465571 \\
+3 & 0.465571 & 0.000000 & 3.512555 & 0.465571 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\step{第 4 步：停止}$x_3=x_4=0.465571$：
+\[
+\boxed{x\approx0.465571}\quad(\text{4 位：}0.4656)
+\]
+驗算第 1 步：$\dfrac{0.25+0.5+1}{0.75+2+1}=\dfrac{1.75}{3.75}=0.466667$。
+
+\step{和 Ex 5 比較}不動點迭代用 $g=1/(x+1)^2$ 約要 27 步，用 $g=x-f/4$ 要 6 步；牛頓法只要 3 步。
+
+\similar 用牛頓法求 $x^3+3x^2-1=0$ 的正根，精確到小數點後 6 位。
+
+\textbf{解：}
+\begin{enumerate}
+  \item 這個三次式有三個實根，題目指定正根。$f(0)=-1$、$f(1)=3$，再試 $f(0.5)=-0.125$、$f(0.6)=0.296$，根在 $[0.5,0.6]$，取 $x_0=0.5$。
+  \item $f'(x)=3x^2+6x$。注意 $f'(0)=0$，不能取 $x_0=0$（會除以 0）。
+  \item 化簡：$x_{n+1}=\dfrac{2x_n^3+3x_n^2+1}{3x_n^2+6x_n}$。
+  \item 驗算第 1 步：$\dfrac{0.25+0.75+1}{0.75+3}=\dfrac{2}{3.75}=0.533333$。
+  \item 迭代如下表，$x_3=x_4=0.532089$，答案 $\mathbf{0.532089}$。
+\end{enumerate}
+\begin{center}
+\begin{tabular}{crrrr}
+\toprule
+$n$ & $x_n$ & $f(x_n)$ & $f'(x_n)$ & $x_{n+1}$ \\
+\midrule
+0 & 0.500000 & $-0.125000$ & 3.750000 & 0.533333 \\
+1 & 0.533333 & 0.005037 & 4.053333 & 0.532091 \\
+2 & 0.532091 & 0.000007 & 4.041905 & 0.532089 \\
+3 & 0.532089 & 0.000000 & 4.041889 & 0.532089 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\end{document}

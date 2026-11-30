@@ -7,15 +7,6 @@ from scipy.io import wavfile
 
 
 def Gabor(x, tau, t, f, sgm):
-    """Scaled Gabor transform (unbalanced form).
-
-    x   : input signal (1-D), sampled at tau
-    tau : sampling points of the input on the t-axis (uniform, step dtau)
-    t   : sampling points of the output on the t-axis (uniform, step dt)
-    f   : sampling points on the f-axis (uniform, step df)
-    sgm : scaling parameter sigma
-    return y with shape (len(f), len(t))  (row: f, column: t, same as Matlab imagesc)
-    """
     x = np.asarray(x).ravel()
     tau = np.asarray(tau, dtype=float).ravel()
     t = np.atleast_1d(np.asarray(t, dtype=float))
@@ -24,15 +15,13 @@ def Gabor(x, tau, t, f, sgm):
     dtau = tau[1] - tau[0]
     df = f[1] - f[0] if f.size > 1 else 1.0
 
-    # Constraint (1): dtau*df = 1/N, N must be an integer  (TFW4 p.133)
     N = int(round(1.0 / (dtau * df)))
     if abs(N * dtau * df - 1) > 1e-6:
         raise ValueError("1/(dtau*df) must be an integer")
 
-    # Window width: exp(-sgm*pi*t^2) ~ 0 for |t| > B, B = 1.9/sqrt(sgm)
     B = 1.9 / np.sqrt(sgm)
     Q = int(np.ceil(B / dtau))
-    # Constraint (2): N >= 2Q+1
+
     if N < 2 * Q + 1:
         raise ValueError(f"N = {N} < 2Q+1 = {2*Q+1}; use a smaller df")
 

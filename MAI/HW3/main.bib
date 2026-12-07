@@ -1,258 +1,115 @@
-@String(PAMI = {IEEE Trans. Pattern Anal. Mach. Intell.})
-@String(IJCV = {Int. J. Comput. Vis.})
-@String(CVPR= {IEEE Conf. Comput. Vis. Pattern Recog.})
-@String(ICCV= {Int. Conf. Comput. Vis.})
-@String(ECCV= {Eur. Conf. Comput. Vis.})
-@String(NIPS= {Adv. Neural Inform. Process. Syst.})
-@String(ICPR = {Int. Conf. Pattern Recog.})
-@String(BMVC= {Brit. Mach. Vis. Conf.})
-@String(TOG= {ACM Trans. Graph.})
-@String(TIP  = {IEEE Trans. Image Process.})
-@String(TVCG  = {IEEE Trans. Vis. Comput. Graph.})
-@String(TMM  = {IEEE Trans. Multimedia})
-@String(ACMMM= {ACM Int. Conf. Multimedia})
-@String(ICME = {Int. Conf. Multimedia and Expo})
-@String(ICASSP=	{ICASSP})
-@String(ICIP = {IEEE Int. Conf. Image Process.})
-@String(ACCV  = {ACCV})
-@String(ICLR = {Int. Conf. Learn. Represent.})
-@String(IJCAI = {IJCAI})
-@String(PR   = {Pattern Recognition})
-@String(AAAI = {AAAI})
-@String(CVPRW= {IEEE Conf. Comput. Vis. Pattern Recog. Worksh.})
-@String(CSVT = {IEEE Trans. Circuit Syst. Video Technol.})
+% ============================================================================
+%  References for HW3 report (style: ieeenat_fullname)
+%  Venue abbreviations follow the short CVPR author-kit convention.
+% ============================================================================
 
-@String(SPL	= {IEEE Sign. Process. Letters})
-@String(VR   = {Vis. Res.})
-@String(JOV	 = {J. Vis.})
-@String(TVC  = {The Vis. Comput.})
-@String(JCST  = {J. Comput. Sci. Tech.})
-@String(CGF  = {Comput. Graph. Forum})
-@String(CVM = {Computational Visual Media})
+@String(NIPS = {NeurIPS})
+@String(ICLR = {ICLR})
 
-
-@String(PAMI  = {IEEE TPAMI})
-@String(IJCV  = {IJCV})
-@String(CVPR  = {CVPR})
-@String(ICCV  = {ICCV})
-@String(ECCV  = {ECCV})
-@String(NIPS  = {NeurIPS})
-@String(ICPR  = {ICPR})
-@String(BMVC  =	{BMVC})
-@String(TOG   = {ACM TOG})
-@String(TIP   = {IEEE TIP})
-@String(TVCG  = {IEEE TVCG})
-@String(TCSVT = {IEEE TCSVT})
-@String(TMM   =	{IEEE TMM})
-@String(ACMMM = {ACM MM})
-@String(ICME  =	{ICME})
-@String(ICASSP=	{ICASSP})
-@String(ICIP  = {ICIP})
-@String(ACCV  = {ACCV})
-@String(ICLR  = {ICLR})
-@String(IJCAI = {IJCAI})
-@String(PR = {PR})
-@String(AAAI = {AAAI})
-@String(CVPRW= {CVPRW})
-@String(CSVT = {IEEE TCSVT})
-
-
-/* ---------------------------------- llava --------------------------------- */
-@inproceedings{NEURIPS2023_6dcf277e,
- author = {Liu, Haotian and Li, Chunyuan and Wu, Qingyang and Lee, Yong Jae},
- booktitle = {Advances in Neural Information Processing Systems},
- doi = {10.52202/075280-1516},
- editor = {A. Oh and T. Naumann and A. Globerson and K. Saenko and M. Hardt and S. Levine},
- pages = {34892--34916},
- publisher = {Curran Associates, Inc.},
- title = {Visual Instruction Tuning},
- url = {https://proceedings.neurips.cc/paper_files/paper/2023/file/6dcf277ea32ce3288914faf369fe6de0-Paper-Conference.pdf},
- volume = {36},
- year = {2023}
-}
-
-@misc{liu2023improvedllava,
-        author={Liu, Haotian and Li, Chunyuan and Li, Yuheng and Lee, Yong Jae},
-        title={Improved Baselines with Visual Instruction Tuning}, 
-        publisher={arXiv:2310.03744},
-        year={2023},
-}
-
-@misc{llavahf2023llava15_7b,
-  author       = {{llava-hf}},
-  title        = {{llava-1.5-7b-hf}: {LLaVA-1.5-7B} converted to {Hugging Face Transformers}},
-  howpublished = {\url{https://huggingface.co/llava-hf/llava-1.5-7b-hf/tree/b234b804b114d9e37bb655e11cbbb5f5e971b7a9}},
-  note         = {Revision b234b804b114d9e37bb655e11cbbb5f5e971b7a9; accessed 2026-11-11},
-  year         = {2023}
-}
-
-
-/* ========================================================================== */
-
-@inproceedings{hu2022lora,
-  title     = {{LoRA}: Low-Rank Adaptation of Large Language Models},
-  author    = {Hu, Edward J. and Shen, Yelong and Wallis, Phillip and Allen-Zhu, Zeyuan and Li, Yuanzhi and Wang, Shean and Wang, Lu and Chen, Weizhu},
-  booktitle = ICLR,
-  year      = {2022},
-  url       = {https://openreview.net/forum?id=nZeVKeeFYf9}
-}
- 
-@inproceedings{radford2021clip,
-  title     = {Learning Transferable Visual Models From Natural Language Supervision},
-  author    = {Radford, Alec and Kim, Jong Wook and Hallacy, Chris and Ramesh, Aditya and Goh, Gabriel and Agarwal, Sandhini and Sastry, Girish and Askell, Amanda and Mishkin, Pamela and Clark, Jack and Krueger, Gretchen and Sutskever, Ilya},
-  booktitle = {International Conference on Machine Learning (ICML)},
-  pages     = {8748--8763},
-  year      = {2021}
-}
- 
-@misc{vicuna2023,
-    title = {Vicuna: An Open-Source Chatbot Impressing GPT-4 with 90\%* ChatGPT Quality},
-    url = {https://lmsys.org/blog/2023-03-30-vicuna/},
-    author = {Chiang, Wei-Lin and Li, Zhuohan and Lin, Zi and Sheng, Ying and Wu, Zhanghao and Zhang, Hao and Zheng, Lianmin and Zhuang, Siyuan and Zhuang, Yonghao and Gonzalez, Joseph E. and Stoica, Ion and Xing, Eric P.},
-    month = {March},
-    year = {2023}
-}
-
-
-/* ---------------------------------- Qwen ---------------------------------- */
-@article{bai2025qwen25vl,
-  title   = {Qwen2.5-VL Technical Report},
-  author  = {Bai, Shuai and Chen, Keqin and Liu, Xuejing and Wang, Jialin and Ge, Wenbin and Song, Sibo and Dang, Kai and Wang, Peng and Wang, Shijie and Tang, Jun and others},
-  journal = {arXiv preprint arXiv:2502.13923},
-  year    = {2025}
-}
-
-@article{wang2024qwen2vl,
-  title   = {Qwen2-VL: Enhancing Vision-Language Model's Perception of the World at Any Resolution},
-  author  = {Wang, Peng and Bai, Shuai and Tan, Sinan and Wang, Shijie and Fan, Zhihao and Bai, Jinze and Chen, Keqin and Liu, Xuejing and Wang, Jialin and Ge, Wenbin and Fan, Yang and Dang, Kai and Du, Mengfei and Ren, Xuancheng and Men, Rui and Liu, Dayiheng and Zhou, Chang and Zhou, Jingren and Lin, Junyang},
-  journal = {arXiv preprint arXiv:2409.12191},
-  year    = {2024}
-}
-
-@misc{qwen25vl7b_hf,
-  author       = {{Qwen Team}},
-  title        = {{Qwen2.5-VL-7B-Instruct}},
-  howpublished = {\url{https://huggingface.co/Qwen/Qwen2.5-VL-7B-Instruct}},
-  year         = {2025}
-}
-
-@article{bai2023qwenvl,
-  title   = {Qwen-VL: A Versatile Vision-Language Model for Understanding, Localization, Text Reading, and Beyond},
-  author  = {Bai, Jinze and Bai, Shuai and Yang, Shusheng and Wang, Shijie and Tan, Sinan and Wang, Peng and Lin, Junyang and Zhou, Chang and Zhou, Jingren},
-  journal = {arXiv preprint arXiv:2308.12966},
-  year    = {2023}
-}
-
-
-
-@article{qwen2025qwen25,
+% ------------------------------------------------------------- models / data
+@article{qwen2024qwen25,
   title   = {{Qwen2.5} Technical Report},
   author  = {{Qwen Team}},
   journal = {arXiv preprint arXiv:2412.15115},
   year    = {2024}
 }
 
-/* -------------------------------- gpt judge ------------------------------- */
-
-@misc{openai2026gpt61terra_card,
-  author       = {{OpenAI}},
-  title        = {Addendum to {GPT-6 Astra} System Card: {GPT-6.1 Terra}},
-  howpublished = {\url{https://deploymentsafety.openai.com/gpt-6-1-terra}},
-  month        = oct,
-  year         = {2026}
+@article{cobbe2021gsm8k,
+  title   = {Training Verifiers to Solve Math Word Problems},
+  author  = {Cobbe, Karl and Kosaraju, Vineet and Bavarian, Mohammad and Chen, Mark and Jun, Heewoo and Kaiser, Lukasz and Plappert, Matthias and Tworek, Jerry and Hilton, Jacob and Nakano, Reiichiro and Hesse, Christopher and Schulman, John},
+  journal = {arXiv preprint arXiv:2110.14168},
+  year    = {2021}
 }
 
-@misc{openai2026gpt61sol_card,
-  author       = {{OpenAI}},
-  title        = {{GPT-6.1 Sol} System Card Addendum},
-  howpublished = {\url{https://deploymentsafety.openai.com/gpt-6-1-sol}},
-  month        = sep,
-  year         = {2026}
+@inproceedings{li2023camel,
+  title     = {{CAMEL}: Communicative Agents for ``Mind'' Exploration of Large Language Model Society},
+  author    = {Li, Guohao and Hammoud, Hasan Abed Al Kader and Itani, Hani and Khizbullin, Dmitrii and Ghanem, Bernard},
+  booktitle = NIPS,
+  year      = {2023}
 }
 
-
-
-@inproceedings{radford2021learning,
-  title={Learning transferable visual models from natural language supervision},
-  author={Radford, Alec and Kim, Jong Wook and Hallacy, Chris and Ramesh, Aditya and Goh, Gabriel and Agarwal, Sandhini and Sastry, Girish and Askell, Amanda and Mishkin, Pamela and Clark, Jack and others},
-  booktitle={International conference on machine learning},
-  pages={8748--8763},
-  year={2021},
-  organization={PmLR}
-}
- 
-@article{hsiao2022screenqa,
-  title   = {{ScreenQA}: Large-Scale Question-Answer Pairs over Mobile App Screenshots},
-  author  = {Hsiao, Yu-Chung and Zubach, Fedir and Wang, Maria and Chen, Jindong},
-  journal = {arXiv preprint arXiv:2209.08199},
-  year    = {2022}
-}
- 
- 
-@misc{hsiao2024screenqa,
-  title         = {{ScreenQA}: Large-Scale Question-Answer Pairs over Mobile App Screenshots},
-  author        = {Yu-Chung Hsiao and Fedir Zubach and Gilles Baechler and Victor C{\u a}rbune and Jason Lin and Maria Wang and Srinivas Sunkara and Yun Zhu and Jindong Chen},
-  year          = {2024},
-  eprint        = {2209.08199},
-  archivePrefix = {arXiv},
-  primaryClass  = {cs.CL}
-}
-
-@misc{screenqa_dataset,
-  author       = {{Google Research}},
-  title        = {{ScreenQA} dataset (\texttt{screen\_qa}), v1.2},
-  howpublished = {\url{https://github.com/google-research-datasets/screen_qa/tree/1dfdbccaf56948821b5fa8ffe5d186fe4751e46d}},
-  note         = {Revision 1dfdbcc (2025-02-07); ScreenQA Short annotations and scorer \texttt{code/metrics.py}},
+@misc{camel_gsm8k_distilled,
+  title        = {{camel-ai/gsm8k\_distilled}},
+  author       = {{CAMEL-AI}},
+  howpublished = {Hugging Face dataset, \url{https://huggingface.co/datasets/camel-ai/gsm8k_distilled}},
   year         = {2025}
 }
 
-@inproceedings{10.1145/3126594.3126651,
-author = {Deka, Biplab and Huang, Zifeng and Franzen, Chad and Hibschman, Joshua and Afergan, Daniel and Li, Yang and Nichols, Jeffrey and Kumar, Ranjitha},
-title = {Rico: A Mobile App Dataset for Building Data-Driven Design Applications},
-year = {2017},
-isbn = {9781450349819},
-publisher = {Association for Computing Machinery},
-address = {New York, NY, USA},
-url = {https://doi.org/10.1145/3126594.3126651},
-doi = {10.1145/3126594.3126651},
-booktitle = {Proceedings of the 30th Annual ACM Symposium on User Interface Software and Technology},
-pages = {845–854},
-numpages = {10},
-keywords = {mobile app design, design search, design mining, app datasets},
-location = {Qu{\'e}bec City, QC, Canada},
-series = {UIST '17}
+% ------------------------------------------------- reasoning / RL / training
+@article{guo2025deepseekr1,
+  title   = {{DeepSeek-R1}: Incentivizing Reasoning Capability in {LLMs} via Reinforcement Learning},
+  author  = {{DeepSeek-AI}},
+  journal = {arXiv preprint arXiv:2501.12948},
+  year    = {2025}
 }
 
-@inproceedings{sharma2018cc3m,
-  title     = {Conceptual Captions: A Cleaned, Hypernymed, Image Alt-text Dataset For Automatic Image Captioning},
-  author    = {Sharma, Piyush and Ding, Nan and Goodman, Sebastian and Soricut, Radu},
-  booktitle = {Proceedings of the 56th Annual Meeting of the Association for Computational Linguistics (ACL)},
-  pages     = {2556--2565},
-  year      = {2018}
+@article{shao2024deepseekmath,
+  title   = {{DeepSeekMath}: Pushing the Limits of Mathematical Reasoning in Open Language Models},
+  author  = {Shao, Zhihong and Wang, Peiyi and Zhu, Qihao and Xu, Runxin and Song, Junxiao and Bi, Xiao and Zhang, Haowei and Zhang, Mingchuan and Li, Y. K. and Wu, Y. and Guo, Daya},
+  journal = {arXiv preprint arXiv:2402.03300},
+  year    = {2024}
 }
- 
-@inproceedings{lin2014coco,
-  title     = {Microsoft {COCO}: Common Objects in Context},
-  author    = {Lin, Tsung-Yi and Maire, Michael and Belongie, Serge and Hays, James and Perona, Pietro and Ramanan, Deva and Doll{\'a}r, Piotr and Zitnick, C. Lawrence},
-  booktitle = {European Conference on Computer Vision (ECCV)},
-  pages     = {740--755},
-  year      = {2014}
+
+@article{schulman2017ppo,
+  title   = {Proximal Policy Optimization Algorithms},
+  author  = {Schulman, John and Wolski, Filip and Dhariwal, Prafulla and Radford, Alec and Klimov, Oleg},
+  journal = {arXiv preprint arXiv:1707.06347},
+  year    = {2017}
 }
- 
-@inproceedings{zheng2023judging,
-  title     = {Judging {LLM}-as-a-Judge with {MT-Bench} and Chatbot Arena},
-  author    = {Zheng, Lianmin and Chiang, Wei-Lin and Sheng, Ying and Zhuang, Siyuan and Wu, Zhanghao and Zhuang, Yonghao and Lin, Zi and Li, Zhuohan and Li, Dacheng and Xing, Eric P. and Zhang, Hao and Gonzalez, Joseph E. and Stoica, Ion},
-  booktitle = {Advances in Neural Information Processing Systems (NeurIPS) Datasets and Benchmarks Track},
+
+@misc{schulman2020kl,
+  title        = {Approximating {KL} Divergence},
+  author       = {Schulman, John},
+  howpublished = {Blog post, \url{http://joschu.net/blog/kl-approx.html}},
+  year         = {2020}
+}
+
+@inproceedings{skalse2022hacking,
+  title     = {Defining and Characterizing Reward Hacking},
+  author    = {Skalse, Joar and Howe, Nikolaus H. R. and Krasheninnikov, Dmitrii and Krueger, David},
+  booktitle = NIPS,
+  year      = {2022}
+}
+
+@article{hinton2015distilling,
+  title   = {Distilling the Knowledge in a Neural Network},
+  author  = {Hinton, Geoffrey and Vinyals, Oriol and Dean, Jeff},
+  journal = {arXiv preprint arXiv:1503.02531},
+  year    = {2015}
+}
+
+@inproceedings{hu2022lora,
+  title     = {{LoRA}: Low-Rank Adaptation of Large Language Models},
+  author    = {Hu, Edward J. and Shen, Yelong and Wallis, Phillip and Allen-Zhu, Zeyuan and Li, Yuanzhi and Wang, Shean and Wang, Lu and Chen, Weizhu},
+  booktitle = ICLR,
+  year      = {2022}
+}
+
+% ---------------------------------------------- prompting / test-time scaling
+@inproceedings{wei2022cot,
+  title     = {Chain-of-Thought Prompting Elicits Reasoning in Large Language Models},
+  author    = {Wei, Jason and Wang, Xuezhi and Schuurmans, Dale and Bosma, Maarten and Ichter, Brian and Xia, Fei and Chi, Ed and Le, Quoc V. and Zhou, Denny},
+  booktitle = NIPS,
+  year      = {2022}
+}
+
+@inproceedings{kojima2022zeroshot,
+  title     = {Large Language Models are Zero-Shot Reasoners},
+  author    = {Kojima, Takeshi and Gu, Shixiang Shane and Reid, Machel and Matsuo, Yutaka and Iwasawa, Yusuke},
+  booktitle = NIPS,
+  year      = {2022}
+}
+
+@inproceedings{wang2023selfconsistency,
+  title     = {Self-Consistency Improves Chain of Thought Reasoning in Language Models},
+  author    = {Wang, Xuezhi and Wei, Jason and Schuurmans, Dale and Le, Quoc V. and Chi, Ed and Narang, Sharan and Chowdhery, Aakanksha and Zhou, Denny},
+  booktitle = ICLR,
   year      = {2023}
 }
- 
-@article{mcnemar1947,
-  title   = {Note on the Sampling Error of the Difference Between Correlated Proportions or Percentages},
-  author  = {McNemar, Quinn},
-  journal = {Psychometrika},
-  volume  = {12},
-  number  = {2},
-  pages   = {153--157},
-  year    = {1947}
+
+@article{chen2021codex,
+  title   = {Evaluating Large Language Models Trained on Code},
+  author  = {Chen, Mark and Tworek, Jerry and Jun, Heewoo and Yuan, Qiming and Pinto, Henrique Ponde de Oliveira and Kaplan, Jared and Edwards, Harri and Burda, Yuri and Joseph, Nicholas and Brockman, Greg and others},
+  journal = {arXiv preprint arXiv:2107.03374},
+  year    = {2021}
 }
- 

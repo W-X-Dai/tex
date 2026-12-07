@@ -1,0 +1,49 @@
+% HW3 report -- built on the MAI Fall 2026 template (CVPR author kit)
+\documentclass[10pt,twocolumn,letterpaper]{article}
+\usepackage{cvpr}
+\usepackage[T1]{fontenc}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\usepackage{listings}
+\usepackage{xcolor}
+
+\definecolor{cvprblue}{rgb}{0.21,0.49,0.74}
+\usepackage[pagebackref,breaklinks,colorlinks,allcolors=cvprblue]{hyperref}
+
+% model outputs quoted verbatim
+\lstdefinestyle{rollout}{basicstyle=\scriptsize\ttfamily,breaklines=true,breakatwhitespace=false,
+  frame=single,framesep=2pt,xleftmargin=3pt,xrightmargin=3pt,columns=flexible,
+  aboveskip=3pt,belowskip=3pt,showstringspaces=false}
+\lstset{style=rollout}
+
+\def\paperID{*****}
+\def\confName{CVPR}
+\def\confYear{2026}
+
+\title{HW3: Teaching Qwen2.5-1.5B to Reason --- Distillation SFT vs.\ Rule-Reward GRPO}
+\author{Name \quad Student ID}   % TODO
+
+\begin{document}
+\maketitle
+
+% TODO: F, B-, B+ sections
+\section{F: Direct vs.\ Zero-shot CoT}
+TODO
+
+\section{B-: Test-time Scaling (pass@8 / maj@8)}
+TODO
+
+\section{B+: Distillation SFT}
+TODO
+
+\input{sections/A}
+
+{
+    \small
+    \bibliographystyle{ieeenat_fullname}
+    \bibliography{main}
+}
+
+\end{document}

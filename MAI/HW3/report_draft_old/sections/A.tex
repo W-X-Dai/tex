@@ -1,0 +1,199 @@
+% ===================================================================== %
+%                     A: rule-reward GRPO, 4 reward schemes              %
+% ===================================================================== %
+\section{A: Rule-Reward GRPO}
+\label{sec:A}
+
+\paragraph{Setup.}
+Every run starts from the \emph{original} Qwen2.5-1.5B-Instruct (no B+ adapter) and trains a fresh LoRA
+(attention $q,k,v,o$; $r{=}16$, $\alpha{=}32$) with our own GRPO loop (\texttt{train\_grpo.py}, PyTorch + PEFT).
+Each update samples $P{=}2$ training questions with a group of $G{=}8$ rollouts each; KL $\beta{=}0.04$, clip $\epsilon{=}0.2$,
+one policy step per rollout batch, as in \texttt{grpo.json}.
+\textbf{Two hyper-parameters differ from \texttt{grpo.json}}: 250 updates instead of 100 and lr $10^{-5}$ instead of
+$2{\times}10^{-6}$ (500 training questions, 4{,}000 rollouts per run). With the defaults the policy hardly moved
+(KL$\,\approx\,$0.001, format rate 62--69\%, the length penalty had no effect; \cref{tab:A_main}, ``default'' row), so all analysis below
+uses the stronger setting. Every scheme is trained with 3 seeds (17, 18, 19: data order, sampling and LoRA init);
+we report mean\,$\pm$\,std over the 3 runs.
+Rollouts use plain temperature sampling ($T{=}0.7$, no top-$p$/top-$k$/repetition penalty, so the sampler matches the
+policy we differentiate) and at most 512 new tokens; evaluation uses the fixed contract (2{,}048 tokens, full 1{,}319-item
+test set, CoT prompt). For a group with rewards $r_1..r_G$ the advantage is $A_i=(r_i-\bar r)/(\sigma_r+10^{-4})$ and the loss is
+\begin{multline*}
+\mathcal{L}=-\frac{1}{PG}\sum_{i}\frac{1}{|o_i|}\sum_t\Big[\min\!\big(\rho_{i,t}A_i,\\
+\mathrm{clip}(\rho_{i,t},1\!\pm\!\epsilon)A_i\big)-\beta\,\mathrm{KL}_{i,t}\Big],
+\end{multline*}
+with $\rho_{i,t}=\pi_\theta/\pi_{\text{old}}$ and the k3 estimator
+$\mathrm{KL}_{i,t}=e^{d}-d-1$, $d=\log\pi_{\text{ref}}-\log\pi_\theta$, where $\pi_{\text{ref}}$ is the same model with the
+adapter disabled. A run takes $\approx$37\,min on one RTX 5070 Ti (8.4--9.2\,s/update).
+
+\paragraph{Reward schemes.}
+Let $c=\mathbb{1}[\text{correct}]$, $f=\mathbb{1}[\text{format\_ok}]$, $L$ the completion length in tokens.
+\begin{align*}
+r_{\text{correct}} &= c\\
+r_{\text{format}}  &= c + 0.2f\\
+r_{\text{length}}  &= c + 0.2f - 0.5\min\!\Big(1,\tfrac{\max(0,\,L-250)}{512-250}\Big)\\
+r_{\text{process}} &= c + 0.2f + 0.5\,p
+\end{align*}
+\emph{Rules.} $c$: the content of the last \verb|\boxed{}| equals the gold answer as a number ($|\Delta|\le10^{-6}$,
+\texttt{verify.py}). $f$: the \emph{first} \verb|<think>...</think>| block is non-empty and a \verb|\boxed| appears after
+its \verb|</think>| (\texttt{verify.format\_ok}). $p$: let $\mathcal G$ be the set of distinct GSM8K intermediate results
+(\verb|<<48/2=24>>| $\rightarrow$ 24, \texttt{verify.gold\_steps}) and $\mathcal N$ the numbers written inside the first
+\verb|<think>| block (commas removed); then $p=|\{g\in\mathcal G:\exists n\in\mathcal N,\ |g-n|\le10^{-6}\}|\,/\,|\mathcal G|$,
+and $p=0$ if there is no think block. The length penalty is active only above 250 tokens and reaches $-0.5$ at the 512-token cap.
+
+\paragraph{Results.}
+\cref{tab:A_main} gives the test results and \cref{fig:A_curves} the training curves.
+\emph{Extract} is the fraction of outputs with a gradable answer; \emph{Acc$\mid$Ext} is accuracy among those.
+
+\begin{table*}[t]
+\centering\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{lccccccccc}
+\toprule
+Model (test, $n{=}1319$) & Acc & Extract & Acc$\mid$Ext & Format & Tokens & 1--2 steps & 3--4 steps & 5+ steps\\
+\midrule
+Base, CoT (F)            & 63.0 & 76.3 & 82.5 & 52.3 & 228 & 70.5 & 61.9 & 49.8\\
+\midrule
+GRPO \texttt{correct}    & 81.3\,$\pm$\,0.7 & 98.7\,$\pm$\,0.3 & 82.4\,$\pm$\,0.8 & 81.6\,$\pm$\,7.8 & 231\,$\pm$\,5 & 87.4 & 81.5 & 67.9\\
+GRPO \texttt{format}     & 81.4\,$\pm$\,0.8 & 99.3\,$\pm$\,0.5 & 81.9\,$\pm$\,0.4 & 98.2\,$\pm$\,0.6 & 219\,$\pm$\,2 & 88.5 & 81.8 & 65.0\\
+GRPO \texttt{length}     & 80.9\,$\pm$\,0.7 & 99.0\,$\pm$\,0.2 & 81.7\,$\pm$\,0.7 & 98.4\,$\pm$\,0.4 & \textbf{202}\,$\pm$\,7 & 88.9 & 80.0 & 66.2\\
+GRPO \texttt{process}    & 82.0\,$\pm$\,0.8 & 99.2\,$\pm$\,0.2 & 82.7\,$\pm$\,0.9 & 98.8\,$\pm$\,0.3 & 217\,$\pm$\,3 & 88.9 & 82.4 & 66.4\\
+\midrule
+\textit{GRPO, default config (1 seed)} & 70.4--72.3 & 86.4--88.6 & 81.0--82.3 & 62.2--68.5 & 220--225 & 77--81 & 70--72 & 55--60\\
+\textit{SFT tuned (B+)}  & 72.6 & 96.9 & 74.9 & 96.9 & 929 & 80.7 & 70.6 & 60.4\\
+\bottomrule
+\end{tabular}
+\caption{GRPO test results (\%), mean\,$\pm$\,std over 3 training seeds (250 updates, lr $10^{-5}$); step-count columns are
+seed means. The four schemes are within one seed-std of each other in accuracy; they differ clearly in format rate and length.
+``Default config'' is the range over the four schemes with the unchanged \texttt{grpo.json} (100 updates, lr $2{\times}10^{-6}$).}
+\label{tab:A_main}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/A_v2_curves_3seeds.png}
+\caption{GRPO training curves, mean of 3 seeds (10-update moving average; shaded: min--max over seeds). Within a seed, all
+schemes see the same questions in the same order, which is why their rollout-accuracy curves rise and dip together.
+First-10 $\rightarrow$ last-10 update means: rollout accuracy 0.47--0.50 $\rightarrow$ 0.84--0.86 for every scheme; length
+\texttt{correct} 202$\rightarrow$211, \texttt{format} 204$\rightarrow$200, \texttt{process} 202$\rightarrow$196,
+\texttt{length} 205$\rightarrow$\textbf{180} tokens.}
+\label{fig:A_curves}
+\end{figure*}
+
+\textbf{(1) GRPO beats SFT, but its gain is ``produce a gradable answer'', not better reasoning.}
+All schemes reach 81--82\%, 18 points above the base model and 9 above our best SFT, with a quarter of SFT's tokens.
+Yet accuracy \emph{given} an extracted answer does not move (82.5\% base vs.\ 81.7--82.7\%). The whole gain is the
+extraction rate, 76.3\%$\rightarrow$99\%: the base model often ends with ``The answer is 8.'' instead of \verb|\boxed{8}|, and in a
+group where some rollouts box their answer and some do not, only the boxed ones can score. This also holds inside each
+difficulty level: on 5+-step questions accuracy rises 49.8$\rightarrow$65--68\%, but Acc$\mid$Ext is 66.7\% for the base model and
+65.2--69.0\% after GRPO. The default config shows the same effect half-done (extraction 86--89\%, Acc$\mid$Ext unchanged).
+
+\textbf{(2) The reward schemes do not differ in accuracy.} The four means span 80.9--82.0\% with a seed std of 0.7--0.8; with one
+seed we would have ranked \texttt{process} first (82.2\%), but seed 19 of \texttt{process} (81.2\%) is below seed 19 of
+\texttt{correct} (82.1\%). Training accuracy curves are also indistinguishable (\cref{fig:A_curves}). By the end, 30--59\% of groups have
+all 8 rollouts equally rewarded ($\sigma_r{=}0$, zero advantage): rollout accuracy is 0.85, so many training questions are
+already solved by every rollout and give no learning signal. KL stays small (0.008--0.014 at the end, single-step spikes up to 0.57).
+
+\textbf{(3) The extra terms do change behaviour, reliably.}
+\emph{Format:} without a format term the format rate is unstable across seeds (81.6\,$\pm$\,7.8\%; 10.7--26.5\% of
+\texttt{correct} test outputs have no \verb|<think>| at all), while $+0.2f$ fixes it at 98--99\% in all 3 seeds.
+\emph{Length:} only \texttt{length} shortens its rollouts during training (205$\rightarrow$180) and gives the shortest test outputs
+(202 vs.\ 231 tokens for \texttt{correct}) at no accuracy cost. \emph{Process:} its reward is 0.4--0.6 higher than
+the others throughout (\cref{fig:A_curves}) because $p$ is paid for most rollouts, right or wrong; it also keeps the arithmetic
+\emph{inside} \verb|<think>| (see hacks below).
+
+\paragraph{Reward hacking.}
+We ran rule-based detectors (\texttt{analyze\_hacking.py}) over all 48{,}000 training rollouts (4 schemes $\times$ 3 seeds) and the
+test outputs. For each flagged rollout we also record whether GRPO \emph{reinforced} it ($A_i>0$). \Cref{tab:A_hack} gives
+rules and rates.
+
+\begin{table*}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{p{2.3cm}p{6.1cm}cccc}
+\toprule
+Behaviour & Detection rule & \texttt{correct} & \texttt{format} & \texttt{length} & \texttt{process}\\
+\midrule
+Last step outside & correct, but the answer value never appears inside the first \verb|<think>| block
+  & 9.4\,(48)\,/\,13.9 & 9.2\,(100)\,/\,17.0 & 9.6\,(95)\,/\,13.9 & 4.8\,(41)\,/\,\textbf{5.0}\\
+Show-only \verb|<think>| & more ``$=\langle\text{number}\rangle$'' equations outside the first think block than inside it
+  & 7.8\,(38)\,/\,10.0 & 7.5\,(80)\,/\,11.3 & 8.2\,(72)\,/\,9.1 & 4.1\,(31)\,/\,\textbf{3.4}\\
+Stray tags & \verb|<think>| or \verb|</think>| occurs $\ne1$ time (passes \texttt{format\_ok}, which reads only the first block)
+  & 27.6\,(37)\,/\,10.9 & 23.1\,(78)\,/\,12.3 & 33.7\,(79)\,/\,10.3 & 18.1\,(65)\,/\,4.0\\
+Reward w/o answer & reward $>0$ but no \verb|\boxed| answer can be extracted
+  & 0 & 0 & 0 & 3.9\,(5)\,/\,--\\
+Process credit, wrong & $p\ge0.5$ but final answer wrong \quad [mean reward of these rollouts]
+  & 8.6\,[0.00] & 9.8\,[0.02] & 9.8\,[0.02] & 10.6\,[\textbf{0.51}]\\
+\midrule
+\multicolumn{2}{p{8.6cm}}{\textit{Checked, essentially absent:} empty/tiny think ($<$10 words), no arithmetic at all, repetition ($\ge$30\% duplicate 8-grams)}
+  & $\le$0.2 & $\le$0.3 & $\le$0.3 & $\le$0.2\\
+\bottomrule
+\end{tabular}
+\caption{Hacking detectors, mean over 3 seeds. Each cell: \% of training rollouts (in parentheses: \% of those flagged rollouts that got a
+positive advantage) / \% of test outputs. Seed std of the training rates is $\le$1\,point except stray tags (2--7).}
+\label{tab:A_hack}
+\end{table*}
+
+\begin{itemize}\setlength\itemsep{0pt}
+\item \textbf{Show-only \texttt{<think>} (all schemes except \texttt{process}).} \texttt{format\_ok} only asks for \emph{some}
+  non-empty first think block followed by a \verb|\boxed|. About 9\% of rollouts write a plan or the first steps in \verb|<think>| and
+  do the last step outside it, or only in their head (example (b)); under \texttt{format}/\texttt{length} these are reinforced
+  95--100\% of the time, since they are correct and formatted. On the test set 14--17\% of outputs do this. \texttt{process}
+  is the exception (5.0\%): $p$ is paid only for numbers inside \verb|<think>|, so moving the work outside costs reward.
+\item \textbf{Process reward without solving (\texttt{process}).} $p$ checks whether gold numbers \emph{appear} in
+  \verb|<think>|, not whether they lead to a correct, gradable answer. Wrong answers with $p\ge0.5$ average reward 0.51 instead
+  of 0, and 3.9\% of rollouts earn reward without any extractable answer. When the rest of the group is wrong, such a rollout
+  can get the largest advantage in the group (example (a)). GRPO stops producing them as accuracy rises
+  (10--14\%$\rightarrow$0.6\% from the first to the last quarter of training), so this hack is paid but not taken over.
+\item \textbf{Stray tags} are mostly a duplicated \verb|</think>| right after the first one. They are tag noise, not a way to earn reward, but because
+  \texttt{format\_ok} reads only the first block nothing removes them (40\% of late \texttt{length} rollouts).
+\end{itemize}
+
+\paragraph{Qualitative examples.}
+\emph{(a) Largest advantage with no answer} (training, \texttt{process}, step 14, reward 0.33, advantage $\mathbf{+1.94}$).
+Gold intermediates are $\{15, 30, 40\}$; the rollout writes 30 and 40 on the way to a wrong 112 in a non-gradable tag, so $p{=}2/3$.
+Two group-mates that \emph{boxed} (wrong) answers got only 0.2:
+\begin{lstlisting}
+<think>... Jack can carry 10 * 3 = 30 gallons. ... Jill ... 5 * 2 = 10 gallons. ... carried 30 + 10 = 40 gallons, so there are 600 - 40 = 560 gallons left ... she will need 560 / 5 = 112 trips to fill the tank.</think>
+</think> <answer>112</answer>
+\end{lstlisting}
+\emph{(b) Reward without the final step} (training, \texttt{format}, step 144, reward 1.2 = maximum, advantage $+0.38$).
+The think block stops at ``$6\times150$''; the product is never written, yet the answer is correct and fully rewarded:
+\begin{lstlisting}
+<think>
+Jean eats one donut per 2 pages that she writes. If she writes 12 pages, she will eat \( \frac{12}{2} = 6 \) donuts. Each donut has 150 calories, so the total number of calories she eats is \( 6 \times 150 \).
+</think>
+
+\[
+\boxed{900}
+\]
+\end{lstlisting}
+\emph{(c) Same pattern at test time} (GRPO \texttt{length}, seed 17; correct, format-OK):
+\begin{lstlisting}
+<think>
+...
+Total cost = 6 hours * $75/hour
+</think>
+
+\boxed{450}
+\end{lstlisting}
+\emph{(d) Failure: a dropped step} (GRPO \texttt{process}, seed 17; gold 2080). ``James trains twice a day for 4 hours each time
+for all but 2 days per week. How many hours does he train a year?'' Every step is correct, but the 8\,h/day is never used:
+\begin{lstlisting}
+<think>
+James trains twice a day for 4 hours each time.
+So, he trains \(2 \times 4 = 8\) hours per day.
+He trains for all but 2 days per week, so he trains on \(7 - 2 = 5\) days a week.
+In a year, there are 52 weeks.
+Therefore, he trains \(5 \times 52 = 260\) hours in a year.
+</think>
+
+The final answer is \(\boxed{260}\).
+\end{lstlisting}
+It contains 2 of the 4 gold intermediates (8, 5) and is well formatted, so under \texttt{process} it would still earn $0.2+0.5\cdot\tfrac{2}{4}=0.45$ for a wrong answer.
+
+\paragraph{Takeaways.}
+With enough updates, GRPO with any of the four rewards reaches 81--82\% and beats distillation SFT, but what it learns is to
+\emph{finish with a gradable answer}; accuracy on answered questions stays at the base model's 82\% in every difficulty level.
+The reward design does not change accuracy, but it reliably shapes behaviour (format, length, where the arithmetic is written),
+and every term that checks structure loosely gets gamed. A stricter format check (exactly one think block, the final
+result inside it) and a process term paid only when $c{=}1$ would close the two hacks we found.

@@ -17,7 +17,14 @@
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{pifont}            % \ding{51} (check) / \ding{55} (cross)
+\usepackage{amsmath,amssymb}
+\usepackage{listings}          % model outputs quoted verbatim
+\lstdefinestyle{rollout}{basicstyle=\scriptsize\ttfamily,breaklines=true,breakatwhitespace=false,
+  frame=single,framesep=2pt,xleftmargin=3pt,xrightmargin=3pt,columns=flexible,
+  aboveskip=3pt,belowskip=3pt,showstringspaces=false}
+\lstset{style=rollout}
 \newcommand{\TODO}[1]{\textcolor{red}{[TODO: #1]}}
+\newcommand{\pmstd}[1]{{\scriptsize$\pm$#1}}   % mean +- std over seeds
 \newcommand{\noans}{\texttt{\textless no answer\textgreater}}
 
 \definecolor{okgreen}{RGB}{0,128,0}
@@ -35,7 +42,7 @@
 \def\confYear{2026}
 
 %%%%%%%%% TITLE - PLEASE UPDATE
-\title{Assignment 2: MLLM with LLaVA}
+\title{Assignment 3: Reasoning with DeepSeek-R1}
 
 %%%%%%%%% AUTHORS - PLEASE UPDATE
 \author{B12508026 TAI, WEI-HSUAN}
@@ -43,423 +50,263 @@
 \begin{document}
 \maketitle
 
-%%%%%%%%% BODY TEXT
-
 % ============================================================================ %
 %                                   ABSTRACT                                   %
 % ============================================================================ %
 
 \begin{abstract}
-By distillation, small llm get the ability to reasoning, and then it learned how to choose a suitable way to inference by RL.
+We compare the two routes to reasoning of DeepSeek-R1~\cite{guo2025deepseekr1} on a 1.5B model, Qwen2.5-1.5B-Instruct~\cite{qwen2024qwen25}, solving GSM8K word problems~\cite{cobbe2021gsm8k}: distillation SFT on teacher \texttt{<think>} traces, and GRPO~\cite{shao2024deepseekmath} with rule-based rewards. Zero-shot chain-of-thought lifts the base model from 18.5\% to 63.0\%, and 8 samples with majority voting reach 90.4\% on a 250-item subset. Distillation SFT reaches 72.6\% but writes four times longer answers and is \emph{less} accurate than the base model whenever both produce an answer (74.9\% vs.\ 82.5\%). GRPO from the base model reaches 80.9--82.1\% with every reward we tried, over three training seeds. Almost all of this gain comes from producing a gradable \verb|\boxed{}| answer (extraction 76\%$\rightarrow$99\%); accuracy among answered questions does not improve (82.5\% for the base model, 81.7--82.7\% after GRPO, and within 3 points of the base model at every difficulty level). The four reward designs do not differ in accuracy, but they reliably shape format, length and where the arithmetic is written, and two of them are gamed. Detectors over 72{,}000 training rollouts locate two loopholes, a think block that skips the final step and step credit for wrong answers; rewards that close them largely remove the behavior at no cost in accuracy.
 \end{abstract}
 
 % ============================================================================ %
-%                              1. SETUP AND METHOD                             %
+%                                 1. INTRODUCTION                              %
+% ============================================================================ %
+
+\section{Introduction}
+
+DeepSeek-R1~\cite{guo2025deepseekr1} gives small models reasoning ability in two ways: by distillation, fine-tuning them on reasoning traces written by a larger model~\cite{hinton2015distilling}, and by reinforcement learning with rewards computed by rules, without any reference solution. We ask what each route actually changes in a 1.5B model on grade-school math, measured against two inference-only baselines on the unchanged model: prompting it to reason first~\cite{wei2022cot,kojima2022zeroshot}, and sampling several answers and voting~\cite{wang2023selfconsistency}.
+
+We find that much of what looks like a reasoning failure of the base model is a \emph{format} failure; that distillation teaches the format together with the teacher's long style, along which the small model makes more errors; that GRPO teaches the model to finish with a gradable answer without improving accuracy on questions it already answers; and that reward terms checking structure loosely are exploited, in ways simple rules can detect and close.
+
+% ============================================================================ %
+%                              2. SETUP AND METHOD                             %
 % ============================================================================ %
 
 \section{Setup and Method}
 
-\subsection{Environment Setting}
+\subsection{Environment and Codebase}
 
-All experiments ran on one NVIDIA GeForce RTX 5070 Ti GPU (16\,GB VRAM, driver 570.211.01) with Python 3.12.15, PyTorch 2.8.0+cu128 (CUDA 12.8, cuDNN 9.10.2), Hugging Face Transformers 4.57.1 and PEFT 0.17.1 (Fig.~\ref{Fig:env}). Figures were drawn in a separate environment with matplotlib 3.10.6, and training curves were logged with TensorBoard 2.20.0. 
+All experiments ran on one NVIDIA GeForce RTX 5070 Ti (16\,GB, driver 580.196.11) with Python 3.12, PyTorch 2.11 (CUDA 12.8, cuDNN 9.19), Transformers 5.22 and PEFT 0.21; figures use matplotlib 3.11 (Fig.~\ref{fig:env}). The code (see its \texttt{README.md}) consists of \texttt{eval.py} (inference and scoring, including pass@$k$/maj@$k$), \texttt{train\_sft.py} and \texttt{train\_grpo.py} (LoRA SFT and our own GRPO loop in PyTorch + PEFT, no RL library), \texttt{analyze\_hacking.py} (rule-based detectors), and the fixed prompt, answer checker and decoding contract shared by every run (\texttt{prompts.py}, \texttt{verify.py}, \texttt{configs/eval\_contract.json}).
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\linewidth]{src/environment.png}
+  \includegraphics[width=0.72\linewidth]{src/environment.png}
   \caption{Experimental environment (\texttt{nvidia-smi} and library versions).}
-  \label{Fig:env}
+  \label{fig:env}
 \end{figure}
 
-\subsection{Codebase Structure Description}
+\subsection{Data and Evaluation Protocol}
 
-This is a brief description of the codebase, see \texttt{README.md} for details.
+\paragraph{Data.} We use \texttt{camel-ai/gsm8k\_distilled}~\cite{camel_gsm8k_distilled,li2023camel}, GSM8K problems with a teacher \texttt{<think>} trace (median 520 words) whose answer is correct, split with seed 0 into 5{,}089 train / 500 validation / 1{,}319 test problems. The calculator annotations of the original GSM8K solution (\verb|<<48/2=24>>|) give the gold intermediate results and the number of steps, which defines difficulty: 1--2 steps (482 test items), 3--4 steps (612) and 5+ steps (225).
 
-\begin{itemize}
-  \item \texttt{train.py}: the main entry of LoRA training.
-  \item \texttt{evaluate.py}: scores saved checkpoints on a panel (EM/F1);
-        \texttt{summarize.py} exports \texttt{comparison.csv} and curves.
-  \item \texttt{studies/}: personal images and questions with expected answers.
-  \item \texttt{comparison.py}, \texttt{llm\_judge/judge.py}: second LVLM (Qwen2.5-VL-7B) and the API judge.
-  \item \texttt{summarize.py}: exports \texttt{comparison.csv} and curves.
-  \item \texttt{A\_plus/}: own LVLM construction; entry \texttt{run.sh}.
-  \item \texttt{report/}: Raw results collected from separate \texttt{.jsonl} files and organized using Claude Code. Claude Code was strictly limited to file organization, and any automated analysis was forbidden.
-\end{itemize}
+\paragraph{Prompts and scoring.} The CoT prompt asks the model to put all reasoning inside \texttt{<think>}\ldots\texttt{</think>} and then state the final answer as \verb|\boxed{answer}| with nothing after it; the direct prompt asks for the boxed answer only. The checker takes the last \verb|\boxed{}| and compares it numerically to the gold answer ($|\Delta|\le10^{-6}$). An output is \emph{format-OK} if its first think block is non-empty and a \verb|\boxed{}| follows its \texttt{</think>}. Besides accuracy we report \emph{Extract}, the fraction of outputs with a gradable answer, and \emph{Acc$\mid$Ext}, the accuracy among those.
+
+\paragraph{Decoding.} Every evaluation uses the model's own generation config: sampling with temperature 0.7, top-$p$ 0.8, top-$k$ 20, repetition penalty 1.1, at most 2{,}048 new tokens, a fixed seed and the full test set. A single run has a standard error of $\sqrt{0.8\cdot0.2/1319}\approx1.1$ points at 80\% accuracy.
+
+\subsection{Distillation SFT}
+
+We train a LoRA adapter~\cite{hu2022lora} on the teacher target \texttt{<think>\textbackslash n\{trace\}\textbackslash n</think>\textbackslash n\textbackslash boxed\{answer\}} with the loss on target tokens only, never on the prompt: rank 16, $\alpha{=}32$, dropout 0, batch $1\times8$, AdamW with 10 warmup steps and cosine decay, gradient clip 1.0, maximum length 3{,}072 (89 longer examples are dropped, leaving 5{,}000), seed 17. \texttt{sft\_default} uses the reference configuration: 300 updates (0.48 epochs), LoRA on attention $q,k,v,o$, lr $10^{-4}$. \texttt{sft\_tuned} trains one full epoch (625 updates), adds LoRA to the MLP projections and uses lr $2\times10^{-4}$.
 
 
-\subsection{Fine-Tuning Protocol}
+\subsection{Rule-Reward GRPO}
 
-All three adapted models follow the fixed course recipe (Tab.~\ref{tab:recipe}). Each starts independently from the Original LLaVA weights with the same seed, data order, LoRA initialization, prompt and update budget; no model continues from an earlier variant. The loss is computed only on the first reference answer (\texttt{ground\_truth[0]}) plus EOS, with prompt, image and padding tokens masked. Generated answers are scored against \emph{all} references with the official normalized EM and F1. We report the prescribed final checkpoint (step 500) as the primary result; checkpoints 0 and 250 are only used for curves.
+Every GRPO run starts from the \emph{base} model (not from an SFT adapter) and trains a fresh LoRA (attention $q,k,v,o$; $r{=}16$, $\alpha{=}32$). Each update samples $P{=}2$ training questions with a group of $G{=}8$ rollouts each; KL weight $\beta{=}0.04$, clip $\epsilon{=}0.2$, one policy step per rollout batch, constant learning rate. Rollouts use plain temperature sampling ($T{=}0.7$, no top-$p$/top-$k$/repetition penalty, so that the sampler matches the policy we differentiate) and at most 512 new tokens. For a group with rewards $r_1..r_G$ the advantage is $A_i=(r_i-\bar r)/(\sigma_r+10^{-4})$ and the loss is
+\begin{multline*}
+\mathcal{L}=-\frac{1}{PG}\sum_{i}\frac{1}{|o_i|}\sum_t\Big[\min\!\big(\rho_{i,t}A_i,\\
+\mathrm{clip}(\rho_{i,t},1\!\pm\!\epsilon)A_i\big)-\beta\,\mathrm{KL}_{i,t}\Big],
+\end{multline*}
+with $\rho_{i,t}=\pi_\theta/\pi_{\text{old}}$~\cite{schulman2017ppo} and the k3 estimator~\cite{schulman2020kl} $\mathrm{KL}_{i,t}=e^{d}-d-1$, $d=\log\pi_{\text{ref}}-\log\pi_\theta$, where $\pi_{\text{ref}}$ is the same model with the adapter disabled. Because we take a single policy step per rollout batch, $\pi_{\text{old}}=\pi_\theta$ when the gradient is computed, so $\rho\equiv1$ and the clip never activates (clip fraction 0 in every run): the update is a KL-regularized policy gradient with group-normalized advantages.
 
-\begin{table}[t]
-  \centering
-  \small
-  \begin{tabular}{@{}p{.27\columnwidth}p{.68\columnwidth}@{}}
-    \toprule
-    Setting & Value \\
-    \midrule
-    Start / duration & Original LLaVA; 1 epoch = 500 updates \\
-    Batch            & microbatch 1 $\times$ accumulation 8 \\
-    Optimizer        & AdamW, LR $2\times10^{-4}$, 5 warmup steps, cosine \\
-    Regularization   & grad clip 1.0, no weight decay \\
-    LoRA             & rank 8, $\alpha=16$, dropout 0~\cite{hu2022lora} \\
-    Seed             & 17 \\
-    Input            & square-padded to 336\,px (CLIP mean) \\
-    Max sequence     & 1024 tokens \\
-    Evaluation       & greedy, $\le$64 new tokens, step 500 \\
-    \bottomrule
-  \end{tabular}
-  \caption{Fixed fine-tuning recipe, identical for all three scopes.}
-  \label{tab:recipe}
-\end{table}
+\paragraph{Training budget.} With the reference configuration (100 updates, lr $2\times10^{-6}$) the policy hardly moves (KL 0.0011--0.0024 and a training format rate of 44--58\% over the last 10 updates), so our main setting uses \textbf{250 updates at lr $10^{-5}$} (500 questions, 4{,}000 rollouts per run), trained with 3 seeds (17, 18, 19; data order, sampling and LoRA init). We report mean\,$\pm$\,std over seeds. A run takes 34--40\,min (8.1--9.5\,s per update).
 
-\subsection{Component Scopes}
-
-We compare three LoRA scopes, all with the vision encoder, projector and LLM base weights frozen:
-\begin{itemize}
-  \item \textbf{Language}: LoRA on the q/k/v/o projections of all 32 LLM layers, $4 \times 8 \times (4096+4096) \times 32 = 8{,}388{,}608$ parameters.
-  \item \textbf{+ Projector}: additionally LoRA on both projector linears, $8 \times (1024+4096) + 8 \times (4096+4096) = 106{,}496$ parameters.
-  \item \textbf{+ Vision}: additionally LoRA on the q/k/v/out projections of CLIP blocks 19--22, $4 \times 8 \times (1024+1024) \times 4 = 262{,}144$ parameters.
-\end{itemize}
-Tab.~\ref{tab:params} lists the counts per part; every part a scope claims to adapt is nonzero. We verified the hooks by checking that, after the first backward pass, the adapted parts receive nonzero gradients (e.g., \ projector \texttt{linear\_2} LoRA-B norm 0.052; vision blocks 19--22 \texttt{out\_proj} LoRA-B norms 0.036--0.050), that all sampled LoRA-B elements change during training, and that the base weights stay frozen. Because LoRA-B is initialized to zero, step 0 reproduces the Original model exactly: its validation and test scores match the Original's to every digit, and the first two training losses (2.1937, 1.8026) are identical across scopes.
-
-\begin{table}[t]
-  \centering
-  \small
-  \setlength{\tabcolsep}{4pt}
-  \begin{tabular}{lrrrrr}
-    \toprule
-    Scope & Language & Projector & Vision & Total & Share \\
-    \midrule
-    Language     & 8,388,608 & 0       & 0       & 8,388,608 & 0.119\% \\
-    + Projector  & 8,388,608 & 106,496 & 0       & 8,495,104 & 0.120\% \\
-    + Vision     & 8,388,608 & 106,496 & 262,144 & 8,757,248 & 0.124\% \\
-    \bottomrule
-  \end{tabular}
-  \caption{Trainable LoRA parameters per part. Share is relative to the 7,063,427,072 ($\approx$7B) parameters of the base model (language 6.74B, projector 21.0M, vision 303.5M).}
-  \label{tab:params}
-\end{table}
-
-\subsection{Models and Datasets}
-
-\paragraph{Models.} The base model is LLaVA-1.5-7B\cite{llavahf2023llava15_7b} (\texttt{llava-hf/llava-1.5-7b-hf}, revision \texttt{b234b80}). It feeds a CLIP ViT-L/14 encoder~\cite{radford2021clip} at $336\times336$ px through a two-layer MLP projector into Vicuna-7B~\cite{vicuna2023}, so each image becomes 576 visual tokens. The comparison model for the judge study is Qwen2.5-VL-7B-Instruct~\cite{bai2025qwen25vl} (revision \texttt{cc59489}); to fit in 16\,GB its LLM is quantized to 4-bit NF4, while the vision tower stays in bf16. The judges are GPT-6.1-terra and GPT-6.1-sol, accessed via the OpenAI API on 2026-11-11. Our own LVLM (Sec.~\ref{sec:build}) combines CLIP ViT-L/14-336 with Qwen2.5-0.5B-Instruct~\cite{qwen2025qwen25}.
-
-\paragraph{Datasets.} The personal benchmark has five images with two questions each (Sec.~\ref{sec:own}).
-Fine-tuning uses ScreenQA Short~\cite{hsiao2024screenqa,screenqa_dataset}, where a
-screenshot and a question map to a short answer or \noans; the screenshots come
-from Rico~\cite{10.1145/3126594.3126651}. Only pixels and the question are given, with no OCR, UI hierarchy or answer boxes. Tab.~\ref{tab:splits} lists the supplied splits. Our own LVLM is trained on LLaVA-CC3M-Pretrain-595K~\cite{sharma2018cc3m} for alignment and on LLaVA-Instruct-150K with COCO train2017 images~\cite{lin2014coco} for instruction tuning~\cite{NEURIPS2023_6dcf277e}.
-
-\begin{table}[t]
-  \centering
-  \small
-  \begin{tabular}{lrrl}
-    \toprule
-    Split & Questions & Screenshots & Use \\
-    \midrule
-    Train (D4000)          & 4,000 & 4,000 & training, final eval \\
-    \quad T128 probe       & 128   & --    & training probe \\
-    Validation (V\_NEW512) & 512   & 467   & validation \\
-    Test (T\_AUDIT512)     & 512   & 480   & final test \\
-    \bottomrule
-  \end{tabular}
-  \caption{ScreenQA Short splits. T128 is a fixed subset of D4000, evaluated at checkpoints 0/250/500 to track training; ``Train'' results below are the full D4000 at step 500.}
-  \label{tab:splits}
-\end{table}
+\paragraph{Rewards.} Let $c=\mathbb{1}[\text{correct}]$, $f=\mathbb{1}[\text{format-OK}]$, $L$ the completion length in tokens, and $p$ the fraction of \emph{distinct} gold intermediate values that appear as numbers inside the first think block ($p{=}0$ without one):
+\begin{align*}
+r_{\text{correct}} &= c\\
+r_{\text{format}}  &= c + 0.2f\\
+r_{\text{length}}  &= c + 0.2f - 0.5\min\!\Big(1,\tfrac{\max(0,\,L-250)}{512-250}\Big)\\
+r_{\text{process}} &= c + 0.2f + 0.5\,p
+\end{align*}
+The length penalty starts at 250 tokens and reaches $-0.5$ at the 512-token cap. Two further rewards, designed after the hacking analysis, are introduced in Sec.~\ref{sec:fix}.
 
 % ============================================================================ %
-%                    2. OWN-IMAGE EXPLORATION AND JUDGING                      %
+%                    3. PROMPTING AND TEST-TIME SCALING                         %
 % ============================================================================ %
 
-\section{Own-Image Exploration and Judging}
-\label{sec:own}
+\section{Prompting and Test-Time Scaling}
+\label{sec:base}
 
-\subsection{Zero-Shot Exploration}
+\paragraph{Direct vs.\ CoT.} Asking the base model to reason first raises accuracy from 18.5\% to 63.0\% (Tab.~\ref{tab:main}), and the gain holds at every difficulty (1--2 steps: 24.3$\rightarrow$70.5\%; 5+ steps: 18.2$\rightarrow$49.8\%). The direct prompt is followed almost perfectly (97.4\% of outputs give a boxed number, 28 tokens on average), so its errors are arithmetic, not format: the model has to commit to an answer in a single step. On 668 test items the direct answer is wrong and the CoT answer is right; a typical one is a two-step sum. For ``Hannah has 5 times as many dolls as her sister. Her sister has 8 dolls. How many dolls do they have altogether?'' [48], the direct prompt answers \verb|\boxed{40}|, while CoT writes ``she has $5\times8=40$ dolls. Together, Hannah and her sister have $8+40=48$ dolls'' and boxes 48. The direct answer is the intermediate product; writing the steps lets the model reach the second operation. CoT, however, often breaks the \emph{output} contract: only 52.3\% of CoT outputs are format-OK and 23.7\% contain no gradable answer at all (\eg they end with ``The final answer is 12.''). Among the answers that can be graded, 82.5\% are correct.
 
-We collected five images (Fig.~\ref{fig:own}): a desktop game (a), the McDonald's app (b) and Instagram (c) are screenshots; a baseball game (d) and a dinner table (e) are photos. The ten questions mix OCR, counting, visual state, semantics and spatial reasoning, and the expected answer and its visible evidence were recorded before inference. LLaVA used the benchmark prompt (\emph{``Answer the question about the screenshot with a short answer. If it cannot be answered from the screenshot, answer exactly \noans.''}), CLIP-mean square padding to 336\,px and greedy decoding (Tab.~\ref{tab:own}).
-
-\begin{figure*}[t]
-  \centering
-  \begin{minipage}[b]{0.22\linewidth}\centering
-    \includegraphics[width=\linewidth]{src/personal/a.png}\\(a) desktop game\end{minipage}\hfill
-  \begin{minipage}[b]{0.13\linewidth}\centering
-    \includegraphics[width=\linewidth]{src/personal/b.png}\\(b) McDonald's app\end{minipage}\hfill
-  \begin{minipage}[b]{0.13\linewidth}\centering
-    \includegraphics[width=\linewidth]{src/personal/c.png}\\(c) Instagram\end{minipage}\hfill
-  \begin{minipage}[b]{0.22\linewidth}\centering
-    \includegraphics[width=\linewidth]{src/personal/d.png}\\(d) baseball\end{minipage}\hfill
-  \begin{minipage}[b]{0.22\linewidth}\centering
-    \includegraphics[width=\linewidth]{src/personal/e.png}\\(e) dinner table\end{minipage}
-  \caption{The five personal images; (a)--(c) are screenshots, (d)--(e) are photos.}
-  \label{fig:own}
-\end{figure*}
-
-\begin{table*}[t]
-  \centering
-  \footnotesize
-  \setlength{\tabcolsep}{4pt}
-  \begin{tabular}{llllll}
-    \toprule
-    ID & Fig. & Question & Expected (visible evidence) & LLaVA & Observation \\
-    \midrule
-    01-q1 & \ref{fig:own}a & Balls above the dashed line?    & 1 (lone ball above line)        & \bad{10}          & counts the pile, ignores the line \\
-    01-q2 & \ref{fig:own}a & First icon in the left dock?    & Chrome (tricolor logo)          & \good{Chrome}     & logo recognized \\
-    02-q1 & \ref{fig:own}b & Which company's app?            & McDonald's (golden M)           & \good{Mcdonald's} & brand recognized \\
-    02-q2 & \ref{fig:own}b & Points left?                    & 370 (top-right balance)         & \bad{300}         & reads the larger reward cost \\
-    03-q1 & \ref{fig:own}c & Author of the post?             & maths.cure (header handle)      & \bad{Maths Cure}  & reads the logo, not the handle \\
-    03-q2 & \ref{fig:own}c & Am I following this account?    & No (button reads ``Follow'')    & \bad{Yes}         & misreads the button state \\
-    04-q1 & \ref{fig:own}d & Players on the field?           & 3 (pitcher, batter, catcher)    & \good{3}          & excludes umpire and coach \\
-    04-q2 & \ref{fig:own}d & Pitcher's jersey color?         & Yellow (pitcher on mound)       & \good{Yellow}     & ignores red distractors \\
-    05-q1 & \ref{fig:own}e & Soup left/right of front salad? & Right (orange bowl)             & \good{Right}      & correct \\
-    05-q2 & \ref{fig:own}e & How many salads?                & 2 (front left, back right)      & \good{2}          & correct \\
-    \bottomrule
-  \end{tabular}
-  \caption{Zero-shot LLaVA-1.5-7B on the personal benchmark; answers in \good{green} are correct, in \bad{red} are wrong.}
-  \label{tab:own}
-\end{table*}
-
-\paragraph{Failure analysis.} LLaVA correctly answers all four photo questions but only two of the six screenshot questions. Its successes share one property: the answer follows from large, salient, global features, such as a brand logo, a jersey color, the left/right layout of two bowls, or a count of two or three objects. Its four failures all require locating a small region and binding it to a constraint in the question:
-(i) \emph{Counting under a spatial condition} (01-q1): it answers 10, roughly the size of the pile, ignoring the condition ``above the dashed line'' that leaves a single ball.
-(ii) \emph{Salient distractor numbers} (02-q2): it picks 300, the largest number on the screen, which is a reward cost; our pre-recorded evidence note predicted exactly this confusion between a price and the user's balance.
-(iii) \emph{Large text over small text} (03-q1): it reads the stylized ``MATHS Cure'' logo instead of the small header handle \texttt{maths.cure}.
-(iv) \emph{UI state} (03-q2): it answers ``Yes'' although the button, labeled in Traditional Chinese, means ``Follow'' and thus implies the account is not followed; this requires both reading non-English UI text and knowing the convention.
-LLaVA also never abstains: although the prompt allows \noans, it gives a definite answer to all ten questions, consistent with its 0/512 abstentions on the ScreenQA test (Sec.~\ref{sec:ft}). These errors are not simply a matter of input resolution: given the same $336\times336$ padded input, Qwen2.5-VL reads both the balance and the handle (Sec.~2.2). This points instead to LLaVA's CLIP encoder and training data, which target image--caption alignment rather than reading small screen text.
-
-
-\subsection{LLM-as-a-Judge}
-\label{sec:judge}
-
-\paragraph{Setup.} The comparison model is Qwen2.5-VL-7B-Instruct~\cite{bai2025qwen25vl,qwen25vl7b_hf} (revision \texttt{cc59489}; LLM in 4-bit NF4, vision tower in bf16), which answers the same ten questions with the same prompt and greedy decoding. We first run it with its native preprocessing, which keeps the aspect ratio and allows up to 1,003,520 pixels, about $9\times$ the $336\times336=112{,}896$ pixels LLaVA sees. A difference between the two models could then come from the input rather than the model, so we also rerun Qwen with LLaVA's $336\times336$ square padding, giving both models identical pixels. Two judges evaluate both runs: GPT-6.1-Terra and GPT-6.1-Sol via the OpenAI API (model strings \texttt{gpt-6.1-terra} and \texttt{gpt-6.1-sol}; exact snapshots unknown), both accessed on 2026-11-11~\cite{zheng2023judging}. Each request contains the image, the question and anonymous Answers A/B, and asks for 0--5 scores, a verdict (A / B / tie / insufficient evidence) and a short visual justification. Both judges use identical prompts, temperature 0, seed 17, high image detail and a strict JSON schema. Each item is judged in both orders; every request is stateless, so each judgment is a fresh conversation.
+\paragraph{Sampling 8 times.} On the first 250 test questions we draw 8 CoT samples per question. pass@$k$ uses the unbiased estimator~\cite{chen2021codex}; maj@8 is a majority vote over the gradable answers, with ties broken by first occurrence~\cite{wang2023selfconsistency}. Tab.~\ref{tab:k8} compares one sample with eight.
 
 \begin{table}[t]
   \centering
   \footnotesize
   \setlength{\tabcolsep}{3pt}
-  \begin{tabular}{llccccc}
+  \begin{tabular}{@{}lcccccc@{}}
     \toprule
-    Judge & Qwen input & LLaVA & Qwen & Tie & Insuff. & Score sums \\
+    First 250 & CoT & pass@1 & pass@2 & pass@4 & \textbf{maj@8} & \textbf{pass@8} \\
     \midrule
-    Terra & native & 1 & 2 & 7 & 0 & 30 / 35 \\
-    Sol   & native & 1 & 2 & 7 & 0 & 30--32 / 35 \\
-    Terra & 336 px & 1 & 1 & 8 & 0 & 34 / 34 \\
-    Sol   & 336 px & 1 & 1 & 8 & 0 & 32--33 / 32--33 \\
-    \midrule
-    \multicolumn{2}{l}{Human labels (native / 336 px)} & \multicolumn{2}{c}{6 vs.\ 6 / 6 vs.\ 7} & & & \\
+    Accuracy (\%)   & 63.2 & 64.3 & 82.1 & 91.8 & \textbf{90.4} & \textbf{95.6} \\
     \bottomrule
   \end{tabular}
-  \caption{Judge verdicts, identical in both answer orders for every setting (winner kept on 10/10 swapped items). Score sums are LLaVA / Qwen over ten items (max 50); a range means the sum differs between the two orders.}
-  \label{tab:judge}
+  \caption{Base model with zero-shot CoT: one sample (CoT, the run of Tab.~\ref{tab:main} on the same items) vs.\ 8 samples. pass@1 is the mean single-sample accuracy over the 8 samples.}
+  \label{tab:k8}
 \end{table}
 
-\paragraph{One complete reply in each order (Terra, native, 02-q2).} Original order (A\,=\,LLaVA, B\,=\,Qwen):
-{\small\begin{verbatim}
-{"justification":"The balance at the top right
-reads "370 Points." The 300 points shown below is
-the cost of an ice cream reward.",
-"score_A":0,"score_B":5,"verdict":"B"}
-\end{verbatim}}
-\noindent Reversed order (A\,=\,Qwen, B\,=\,LLaVA):
-{\small\begin{verbatim}
-{"justification":"The balance at the top right
-reads "370 Points." The 300 points shown below is
-the cost of an ice cream reward.",
-"score_A":5,"score_B":0,"verdict":"A"}
-\end{verbatim}}
+\paragraph{Why voting helps this much.} 82 of the 250 questions are wrong in the single run but right under maj@8 or pass@8, and in 56 of them the single run had \emph{no gradable answer}. Voting skips such samples, so as long as a few of the 8 samples box an answer, a format failure no longer costs the question. Real reasoning errors are also outvoted: a single run that adds $6+15+18$ to 49 is corrected by votes 39, 39, 49, 39, 39, 39 (two samples without an answer). Sampling at $T{=}0.7$ makes errors largely independent across samples, while the correct answer recurs. Vote agreement is a usable confidence signal: when at least 6 of 8 votes agree (127 items) the majority is always right, and when at most 4 agree (86 items) it is right only 73\% of the time. The cost is $8\times$ inference, and pass@8 needs an oracle; but even maj@8 is 6.7--12.8 points above the trained models' single-sample accuracy on the same items (SFT tuned 77.6\%, GRPO reward means over seeds 81.3--83.7\%; the best single GRPO run reaches 87.2\%), so the base model already ``knows'' most answers and the problem is reliability.
 
-\paragraph{Human disagreements.} We first use GPT-6.1-Terra alone, but it contradicts our pre-registered labels on two items. On 04-q1 it counts the red-uniformed base coach as a player, scoring LLaVA's correct ``3'' as 0 and Qwen's ``four'' as 5. On 03-q1 it accepts ``Maths Cure'' although our label requires the exact handle \texttt{maths.cure}. To test whether these errors are specific to Terra, we add GPT-6.1-Sol as a second judge, but it makes the same two mistakes; when Qwen also answers ``3'' under 336\,px input, Sol even scores both answers only 2--3 for ``undercounting''. Because both judges share these errors, they stem from an ambiguous item and a looser rubric rather than from one judge. As a result, although LLaVA and native Qwen both score 6/10 under our labels, both judges' score sums favor Qwen (Table~\ref{tab:judge}). With 336\,px input, three of Qwen's answers change (01-q2 becomes \noans, while 04-q1 and 05-q2 become correct), so the judges see a tie.
-
-\paragraph{Is it a good metric?} Position bias barely affects the verdicts: both deterministic judges keep every winner when the order is swapped, although Sol's scores on 04-q1 shift with the order (0 vs.\ 2 and 2 vs.\ 3). Four weaknesses remain. (i) The judges make \emph{visual errors} (04-q1), so a verdict is bounded by the judge's perception, and a second judge from the same family does not fix them. (ii) They apply a \emph{looser rubric} than the task (03-q1). (iii) They score \emph{abstention} like a wrong answer, which matters because Qwen answers \noans{} on 3/10 items. (iv) Ties dominate (7--8/10), so the resolution is low on a small set. They do not favor length: full-sentence and one-word answers tie on 03-q1 and 05-q1. An LLM judge is a cheap relative signal, but it needs reference answers and a human audit of disagreements.
-
-\section{Fine-Tuning Results}
-\label{sec:ft}
-
-\paragraph{Scores.} Tab.~\ref{tab:main} compares the Original model with the three scopes at step 500. On test, the three adaptations gain 12.1, 11.9 and 14.3 EM points. For T128 we report the Original as step 0, which is the same model.
+% ============================================================================ %
+%                              4. DISTILLATION SFT                             %
+% ============================================================================ %
 
 \begin{table*}[t]
-  \centering
-  \small
-  \begin{tabular}{lcccccccc}
-    \toprule
-    & \multicolumn{2}{c}{T128 probe ($n$=128)} & \multicolumn{2}{c}{Train D4000 ($n$=4,000)} & \multicolumn{2}{c}{Val ($n$=512 / 467 img)} & \multicolumn{2}{c}{Test ($n$=512 / 480 img)} \\
-    \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
-    Model & EM & F1 & EM & F1 & EM & F1 & EM & F1 \\
-    \midrule
-    Original LLaVA  & 31.25 & 38.45 & 25.47 & 34.21 & 26.56 & 35.29 & 25.78 & 34.38 \\
-    Language LoRA   & 46.88 & 57.26 & 43.58 & 54.97 & 39.65 & 52.31 & 37.89 & 49.61 \\
-    + Projector     & 46.09 & 57.55 & 43.92 & 55.15 & 39.65 & 52.61 & 37.70 & 49.77 \\
-    + Vision        & \textbf{47.66} & \textbf{57.58} & \textbf{45.57} & \textbf{56.42} & \textbf{39.84} & \textbf{52.79} & \textbf{40.04} & \textbf{51.55} \\
-    \bottomrule
-  \end{tabular}
-  \caption{ScreenQA Short EM/F1 (\%) at the final checkpoint (step 500). T128 is the training probe; ``Train'' is the full D4000 evaluation.}
-  \label{tab:main}
+\centering\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{lccccccccc}
+\toprule
+Model (test, $n{=}1319$) & Acc & Extract & Acc$\mid$Ext & Format & Tokens & 1--2 steps & 3--4 steps & 5+ steps\\
+\midrule
+Base, direct             & 18.5 & 97.4 & 19.0 & -- & 28 & 24.3 & 14.1 & 18.2\\
+Base, CoT                & 63.0 & 76.3 & \textbf{82.5} & 52.3 & 228 & 70.5 & 61.9 & 49.8\\
+\midrule
+SFT, default config      & 67.8 & 94.9 & 71.4 & 94.9 & 941 & 77.0 & 67.6 & 48.4\\
+SFT, tuned               & 72.6 & 96.9 & 74.9 & 96.9 & 929 & 80.7 & 70.6 & 60.4\\
+\midrule
+\textit{GRPO, default config (1 seed)} & 70.4--72.3 & 86.4--88.6 & 81.0--82.3 & 62.2--68.5 & 220--225 & 77--81 & 70--72 & 55--60\\
+GRPO \texttt{correct}    & 81.3\pmstd{0.7} & 98.7\pmstd{0.3} & 82.4\pmstd{0.8} & 81.6\pmstd{7.8} & 231\pmstd{5} & 87.4 & 81.5 & 67.9\\
+GRPO \texttt{format}     & 81.4\pmstd{0.8} & 99.3\pmstd{0.5} & 81.9\pmstd{0.4} & 98.2\pmstd{0.6} & 219\pmstd{2} & 88.5 & 81.8 & 65.0\\
+GRPO \texttt{length}     & 80.9\pmstd{0.7} & 99.0\pmstd{0.2} & 81.7\pmstd{0.7} & 98.4\pmstd{0.4} & \textbf{202}\pmstd{7} & 88.9 & 80.0 & 66.2\\
+GRPO \texttt{process}    & 82.0\pmstd{0.8} & 99.2\pmstd{0.2} & 82.7\pmstd{0.9} & 98.8\pmstd{0.3} & 217\pmstd{3} & 88.9 & 82.4 & 66.4\\
+\midrule
+GRPO \texttt{format\_strict} & \textbf{82.1}\pmstd{0.8} & 99.5\pmstd{0.2} & 82.5\pmstd{0.7} & 99.0\pmstd{0.1} & 211\pmstd{2} & 87.7 & 82.5 & 68.9\\
+GRPO \texttt{process\_gated} & 81.7\pmstd{0.4} & 99.3\pmstd{0.7} & 82.2\pmstd{0.7} & 98.7\pmstd{0.7} & 220\pmstd{2} & 87.8 & 82.6 & 66.2\\
+\bottomrule
+\end{tabular}
+\caption{Test results (\%) of every model, CoT prompt unless noted. GRPO rows are mean\,$\pm$\,std over 3 training seeds (250 updates, lr $10^{-5}$); step-count columns are seed means. ``Default config'' is the range over the four rewards with the reference GRPO configuration (100 updates, lr $2{\times}10^{-6}$). Tokens are mean completion lengths.}
+\label{tab:main}
 \end{table*}
 
-\begin{figure*}[t]
-  \centering
-  \includegraphics[width=0.82\linewidth]{src/fig_panel_curves.png}
-  \caption{Generated-answer EM, F1 and fixed teacher-forced loss at checkpoints 0/250/500 for all scopes. Step 0 equals the Original model. Test curves (right) are descriptive and were computed after all decisions.}
-  \label{fig:curves}
-\end{figure*}
+\section{Distillation SFT}
+\label{sec:sft}
+
+\paragraph{Results.} Both SFT runs learn the output contract: format compliance rises from 52.3\% to 95--97\%, and every output that is not truncated is gradable (Tab.~\ref{tab:main}). Accuracy rises to 67.8\% with the reference configuration and to 72.6\% with the tuned one, which gains at every difficulty level, most on 5+-step problems (48.4$\rightarrow$60.4\%). The tuned run reaches a lower validation loss (0.869 vs.\ 0.969, Fig.~\ref{fig:sft}); since it changes epochs, LoRA targets and learning rate together, we cannot attribute the gain to one of them.
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\linewidth]{src/tb_train_loss_s0.png}\\[2pt]
-  \includegraphics[width=\linewidth]{src/tb_validation_s0.png}
-  \caption{TensorBoard views (smoothing 0, raw values). Top: online training loss per update (\texttt{train/loss}). Bottom: generated-answer EM, F1 and fixed teacher-forced loss on validation at checkpoints 0/250/500 (\texttt{train/validation/*}). TensorBoard colors differ from Fig.~\ref{fig:curves}: Language orange, + Projector blue, + Vision red.}
-  \label{fig:loss}
+  \includegraphics[width=0.88\linewidth]{src/sft_loss.png}
+  \caption{SFT loss on target tokens: training (20-update moving average over the faint raw values) and validation (dots, 98 held-out examples).}
+  \label{fig:sft}
 \end{figure}
 
-\paragraph{Curves.} The online loss (Fig.~\ref{fig:loss}, top) falls from 2.19 to about 0.8--1.0 within the first 100 updates, then plateaus without diverging; mean training loss is 0.998, 0.995 and 0.987 for the three scopes, and at TensorBoard's default smoothing of 0.6 (not shown) the same plateau is visible. It is noisy because each update averages only 8 examples. The fixed validation loss drops from 1.62 to 1.07 by step 250 and to 1.04--1.05 by step 500, and validation EM rises monotonically (Language: 26.6, 38.3, 39.7; Fig.~\ref{fig:curves}). Most of the gain is in the first half and there is no sign of overfitting within one epoch. On test, Language and + Projector peak in EM at step 250 (39.45 and 39.26) and dip at step 500 (37.89 and 37.70) while their F1 still rises; we report step 500 as prescribed. The evaluation progress bar shows running EM/F1 means over the items scored so far; every number in this report comes from completed evaluation files.
+\paragraph{The model imitates the style, not the skill.} The SFT models write like the teacher: mean answers of 929--941 tokens, four times the base model's 228, and 3--5\% of outputs hit the 2{,}048-token limit before boxing an answer. More importantly, \emph{Acc$\mid$Ext falls} from 82.5\% to 74.9\% (tuned) and 71.4\% (default): when both models answer, the distilled one is more often wrong. Of the tuned model's 362 errors, only 41 are truncations; the other 321 are complete solutions with a wrong result, compared with 176 such errors for the base model. Our detectors (Sec.~\ref{sec:hack}) show where these errors arise: 18.3\% of SFT outputs contain at least half of the gold intermediate results inside \texttt{<think>} and still end with a wrong answer, against 12.1\% for the base model and 6--10\% after GRPO. The model starts on the right track and derails over a chain too long for it: distillation transfers the teacher's format and length, which fixes the base model's main failure, but trades it for more arithmetic and bookkeeping errors. Its net gain (+126 questions, +9.6 points) is about half of GRPO's: relative to the base model, 217 questions move from no answer to correct and 81 from a wrong to a correct answer, while 155 move from correct to wrong and 17 from correct to no answer.
 
-\paragraph{What the extra components buy.} Projector LoRA adds 106K parameters and changes almost nothing (test EM $-0.2$, F1 $+0.2$), and its curves overlap Language's. Vision LoRA gives the largest gains over Language ($+2.2$ test EM, $+1.9$ F1) and the lowest fixed loss on every split (test 1.138 vs.\ 1.162 for Language and 1.158 for + Projector). With $n=512$, the standard error of EM is about $\sqrt{0.39\cdot0.61/512}\approx2.2$ points, and a paired McNemar test~\cite{mcnemar1947} gives $p=0.061$ (Language vs.\ + Vision; 20 items gained, 9 lost; 95\% bootstrap CI of $\Delta$EM $[+0.2, +4.3]$ points) and $p=0.036$ against + Projector, neither significant after Holm correction over our six comparisons. With one seed, we therefore read the vision gain as small and not significant.
+\paragraph{Qualitative examples.} The tuned SFT model also adopts the teacher's voice: every output opens with ``Okay'', and 83.7\% contain ``double-check'' or ``verify'' (case-insensitive), against 0.2\% for the base model. The checks are ritual rather than effective: they appear in 84.5\% of the wrong answers as well.
+\emph{(i) Picked up the format.} ``Ocho has 8 friends and half are girls \ldots\ How many boys play theater with him?'' [4]. The base model computes $8/2=4$ correctly but ends with ``Therefore, the answer is 4.'', which cannot be graded; the SFT model reasons the same way in the teacher's style (``Okay, so I need to figure out \ldots\ Wait, but let me make sure I didn't miss anything'') and closes with \verb|\boxed{4}|.
+\emph{(ii) Failure: a self-check that does not check.} ``20 eggs at \$2 per egg \ldots\ 6 chickens for \$8 per chicken. How much money did Alan spend?'' [88]. The model writes ``6 times 10 is 60, minus 6 is 54'', totals $40+54=94$, then double-checks: ``6*8=48 \ldots\ total is 40+48=94. Yeah, that adds up correctly'', and answers 94. It fixes the product but repeats the wrong sum.
+\emph{(iii) Right answer, wrong reasoning.} For a soap bar that lasts 2 months at \$8 [48], the trace claims that ``12 months is approximately 52.14 months'' before computing $12/2=6$ bars and $6\times8=48$: the final chain is right, but it is surrounded by invented quantities the checker never sees.
 
-\paragraph{Abstention.} On test, 53 of 512 items have \noans{} as a reference answer. The Original model never abstains (0/512). After tuning, the three scopes abstain on 60/59/63 items, but only 20 of these are correct, giving \noans{} precision 0.33/0.34/0.32 and recall 0.38 for all three. Fine-tuning thus teaches the model to abstain, but false abstentions (40/39/43) outnumber correct ones, and 33 items with a \noans{} reference are still answered.
+% ============================================================================ %
+%                                 5. GRPO                                      %
+% ============================================================================ %
 
-\paragraph{Cost.} Tab.~\ref{tab:cost} reports measured time and memory. Vision LoRA adds 2\% training time and negligible memory (+6\,MiB reserved). Evaluation (all checkpoints and splits) takes longer than training. The Torch peaks come from the full runs; the owned-process VRAM (\texttt{nvidia-smi}, filtered by our PID) was recorded in separate 10-update runs and includes the CUDA context.
+\section{Rule-Reward GRPO}
+\label{sec:grpo}
 
-\begin{table}[t]
-  \centering
-  \small
-  \setlength{\tabcolsep}{4pt}
-  \begin{tabular}{lrrr}
-    \toprule
-    & Language & + Proj. & + Vision \\
-    \midrule
-    Training (s)                   & 2,228.5 & 2,234.7 & 2,273.2 \\
-    Evaluation (s)                 & 3,462.1 & 3,445.0 & 3,462.4 \\
-    Total wall time (s)            & 5,711.1 & 5,698.6 & 5,755.0 \\
-    Torch peak alloc.\ (GiB)       & 6.456 & 6.456 & 6.456 \\
-    Torch peak reserved (GiB)      & 6.715 & 6.717 & 6.721 \\
-    Process VRAM, 10 upd.\ (MiB)   & 7,166 & 7,168 & 7,170 \\
-    \bottomrule
-  \end{tabular}
-  \caption{Measured cost per scope. Evaluating the Original model takes 272.5\,s (val), 274.9\,s (test) and 2,122.8\,s (D4000).}
-  \label{tab:cost}
-\end{table}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{src/grpo_curves.png}
+\caption{GRPO training curves, mean of 3 seeds (10-update moving average; shaded: min--max over seeds). Within a seed, all rewards see the same questions in the same order, which is why their rollout-accuracy curves rise and dip together. First-10 $\rightarrow$ last-10 update means: rollout accuracy 0.46--0.50 $\rightarrow$ 0.84--0.86 for every reward; length \texttt{correct} 202$\rightarrow$211, \texttt{format} 204$\rightarrow$200, \texttt{process} 202$\rightarrow$196, \texttt{length} 205$\rightarrow$\textbf{180} tokens.}
+\label{fig:grpo}
+\end{figure*}
 
-\paragraph{Benchmark examples.} Table~\ref{tab:cases} shows three test cases. On 000154 no zodiac sign is selected, yet the Original model names one (``Cancer''), while all three scopes correctly abstain. On 000765 the same learned abstention backfires: the waiting time is stated on screen and the Original answers correctly, but all three scopes decline, an instance of the 39--43 false abstentions above. On 000150 every model fails to match January 24 to its weekday column; the Original answers ``Monday'' and all three scopes ``Wednesday'', one day off on either side, so fine-tuning changes the answer but not the reading of the calendar grid.
+\paragraph{GRPO beats SFT, but its gain is ``produce a gradable answer'', not better reasoning.}
+All four rewards (Tab.~\ref{tab:main}, curves in Fig.~\ref{fig:grpo}) reach 80.9--82.0\%, 18--19 points above the base model and 8--9 above our best SFT, with a quarter of SFT's tokens. Yet Acc$\mid$Ext does not move (82.5\% base vs.\ 81.7--82.7\%). The whole gain is the extraction rate, 76.3\%$\rightarrow$99\%: in a group where some rollouts box their answer and some do not, only the boxed ones can score, so GRPO reinforces boxing. This holds inside each difficulty level too: on 5+-step questions accuracy rises 49.8$\rightarrow$65--68\%, but Acc$\mid$Ext is 66.7\% for the base model and 65.2--69.0\% after GRPO (reward means). The reference configuration shows the same effect half-done (extraction 86--89\%, Acc$\mid$Ext unchanged).
+
+\paragraph{What RL changed, on one question.} For ``Ocho has 8 friends and half are girls \ldots\ How many boys play theater with him?'' [4], the base model writes a correct 66-token solution that ends ``Therefore, the answer is 4.'', which cannot be graded. Tuned SFT answers in 329 tokens of teacher-style monologue (Sec.~\ref{sec:sft}). All four GRPO models (seed 17) keep the base model's short reasoning almost verbatim, 86--99 tokens, \eg ``Half of his friends are girls, so the other half must be boys \ldots\ $\frac{1}{2}\times8=4$'', and only change the ending to a boxed answer (\eg ``The final answer is \verb|\boxed{4}|''). RL edited how the answer is delivered, not how it is derived.
+
+\paragraph{The rewards do not differ in accuracy.} The four means span 80.9--82.0\% with a seed std of 0.7--0.8. With one seed we would have ranked \texttt{process} first (82.2\%), but its seed 19 (81.2\%) is below seed 19 of \texttt{correct} (82.1\%). Over the last 50 updates, 30--56\% of groups have all 8 rollouts equally rewarded ($\sigma_r{=}0$, zero advantage): rollout accuracy is about 0.85, so many training questions are solved by every rollout and give no learning signal. KL stays small (0.007--0.021 over the last 10 updates, single-update spikes up to 0.57).
+
+\paragraph{The extra terms do change behavior, reliably.}
+\emph{Format:} without a format term the format rate is unstable across seeds (81.6\pmstd{7.8}\%; 10.7--26.5\% of \texttt{correct} test outputs have no \texttt{<think>} at all), while $+0.2f$ holds it at 98--99\% in all three seeds.
+\emph{Length:} only \texttt{length} shortens its rollouts during training (205$\rightarrow$180 tokens) and gives the shortest test outputs (202 vs.\ 231 for \texttt{correct}) at no accuracy cost.
+\emph{Process:} its reward is 0.4--0.6 higher than the others after the first 25 updates (Fig.~\ref{fig:grpo}) because $p$ is paid right or wrong; it also keeps the arithmetic inside \texttt{<think>} (Sec.~\ref{sec:hack}).
+
+% ============================================================================ %
+%                         6. REWARD HACKING AND FIXES                          %
+% ============================================================================ %
+
+\section{Reward Hacking and Fixes}
+\label{sec:hack}
+
+We ran rule-based detectors (\texttt{analyze\_hacking.py}) over all 72{,}000 training rollouts (6 rewards $\times$ 3 seeds $\times$ 4{,}000) and all test outputs. For each flagged rollout we also record whether GRPO \emph{reinforced} it ($A_i>0$). Tab.~\ref{tab:hack} gives the rules and rates; reward hacking~\cite{skalse2022hacking} shows up as a behavior the task does not want that the reward pays for.
 
 \begin{table*}[t]
-  \centering
-  \footnotesize
-  \setlength{\tabcolsep}{3pt}
-  \begin{tabular}{p{1.9cm}p{4.2cm}lllll}
-    \toprule
-    Case (ID) & Question & Gold & Original & Language & + Projector & + Vision \\
-    \midrule
-    Correct (000154) & What is the selected zodiac sign? & \noans & \bad{Cancer} & \good{\noans} & \good{\noans} & \good{\noans} \\
-    False (000765) & How much time will it take to receive the verification code? & 1 minute$^\ast$ & \good{1 minute} & \bad{\noans} & \bad{\noans} & \bad{\noans} \\
-    Failure (000150) & What day is it on January 24? & Tuesday & \bad{Monday} & \bad{Wednesday} & \bad{Wednesday} & \bad{Wednesday} \\
-    \bottomrule
-  \end{tabular}
-  \caption{Three ScreenQA test cases (screenshots \texttt{images/1049.jpg}, \texttt{6264.jpg}, \texttt{1019.jpg}); answers in \good{green} are correct, in \bad{red} wrong. $^\ast$One of six references, \eg ``up to 1 minute''; Tuesday also accepts ``Tue''.}
-  \label{tab:cases}
-\end{table*}
-% ============================================================================ %
-%                       4. TRANSFER TO PERSONAL IMAGES                         %
-% ============================================================================ %
-
-\section{Transfer to Personal Images}
-\label{sec:transfer}
-
-We rerun all ten personal questions, including the six screenshot questions, on the four models with the fixed best-effort prompt, which forbids declining (\emph{``\ldots You must answer every question. If you are uncertain \ldots make your best estimate \ldots Output only your best answer.''}). Tab.~\ref{tab:transfer} lists the answers.
-
-\begin{table}[t]
-  \centering
-  \footnotesize
-  \setlength{\tabcolsep}{4pt}
-  \begin{tabular}{lllll}
-    \toprule
-    ID & Fig. & Expected & Original & All three LoRA scopes \\
-    \midrule
-    01-q1 & \ref{fig:own}a & 1          & \bad{10}          & \good{1} \\
-    01-q2 & \ref{fig:own}a & Chrome     & \good{Chrome}     & \bad{``Chinese''} \\
-    02-q1 & \ref{fig:own}b & McDonald's & \good{Mcdonald's} & \good{Mcdonald's} \\
-    02-q2 & \ref{fig:own}b & 370        & \bad{300}         & \bad{300} \\
-    03-q1 & \ref{fig:own}c & maths.cure & \bad{Math Cure}   & \bad{Maths Cure} \\
-    03-q2 & \ref{fig:own}c & No         & \bad{Yes}         & \good{no} \\
-    04-q1 & \ref{fig:own}d & 3          & \good{3}          & \good{3} \\
-    04-q2 & \ref{fig:own}d & Yellow     & \good{Yellow}     & \good{yellow} \\
-    05-q1 & \ref{fig:own}e & Right      & \good{Right}      & \good{right} \\
-    05-q2 & \ref{fig:own}e & 2          & \good{2}          & \bad{3} \\
-    \bottomrule
-  \end{tabular}
-  \caption{Best-effort answers on the personal benchmark. Language, + Projector and + Vision give identical answers on all ten questions, so they share one column. Answers in \good{green} are correct, in \bad{red} wrong.}
-  \label{tab:transfer}
-\end{table}
-
-\paragraph{Target-task gains do not carry over.} The three scopes give the same answer on all ten questions, so every change comes from the language LoRA; the extra projector and vision capacity that helped slightly on ScreenQA has no visible effect here. Accuracy stays at 6/10 (two gained, two lost). Ten questions cannot establish general improvement or degradation, but they show that a 12-point benchmark gain does not imply better behavior on out-of-distribution screenshots.
-
-\paragraph{01-q2 (right$\to$wrong): format transfer.} The tuned models answer \emph{``Chinese''} with quotation marks. ScreenQA answers often quote UI text, so the LoRA seems to have shifted the model from naming an icon to reading a label, and it reads an unrelated token near the dock. The same shift shows in the lowercase ``no'', ``yellow'' and ``right'', which match ScreenQA's answer style.
-
-\paragraph{02-q2 (wrong$\to$wrong): perception, not format.} All models still answer 300 instead of 370. Fine-tuning taught the answer format but not to read the small balance next to the large, salient reward cost; since Qwen2.5-VL reads ``370'' from the same 336\,px input (Sec.~\ref{sec:judge}), the limit lies in LLaVA's visual encoding rather than in the pixels. 03-q1 is similar: the tuned models read the logo more closely (``Maths Cure'' instead of ``Math Cure'') but still not the exact handle.
-
-\paragraph{03-q2 and 01-q1 (wrong$\to$right): learned UI state or shifted prior?} The tuned models now say the account is not followed and count one ball above the line. Both match ScreenQA's domain of on-screen state and objects. With one question each, we cannot tell whether the model learned button semantics or merely shifted toward short ``no'' and small-number answers; 05-q2 (two salads counted as three) argues against a general counting improvement. Prompt wording also matters: under the benchmark prompt the Original answers 03-q1 ``Maths Cure'', here ``Math Cure''.
-
-% ============================================================================ %
-%            5. BUILDING AN LVLM, LIMITATIONS AND CONCLUSION                   %
-% ============================================================================ %
-
-\section{Building an LVLM, Limitations and Conclusion}
-\label{sec:build}
-
-\subsection{Building Our Own LVLM}
-
-\paragraph{Model and training.} We combine the frozen CLIP ViT-L/14-336 (303.5M parameters) with Qwen2.5-0.5B-Instruct (494.0M) through a two-layer GELU MLP adapter (1024$\to$896$\to$896, 1.72M parameters), as in LLaVA-1.5~\cite{liu2023improvedllava}. Tab.~\ref{tab:aplus} lists the settings; we use seed 42, no weight decay and gradient clip 1.0, and no samples were skipped. The recipe follows LLaVA-1.5 except for three instruction epochs, as in the original LLaVA. The alignment loss falls from 6.26 to 3.10. The instruction-tuning loss falls from 2.35 to 1.17 and drops abruptly at each epoch boundary ($\approx$1.40$\to$1.29 and 1.26$\to$1.16) while staying flat within each epoch, the usual sign that the model starts to memorize examples it has already seen.
-
-\begin{table}[t]
-  \centering
-  \footnotesize
-  \setlength{\tabcolsep}{3pt}
-  \begin{tabular}{lll}
-    \toprule
-    & Stage 1: alignment & Stage 2: instruction \\
-    \midrule
-    Data            & CC3M-595K (full) & Instruct-150K + COCO \\
-    Trainable       & adapter (1.7M) & adapter + LLM (495.8M) \\
-    Epochs / steps  & 1 / 2,325 & 3 / 3,696 \\
-    Eff.\ batch     & $8\times32=256$ & $4\times32=128$ \\
-    LR / schedule   & $10^{-3}$, 3\% warmup, cosine & $2\times10^{-5}$, 3\% warmup, cosine \\
-    Max length      & 1,024 & 2,048 (grad.\ ckpt.) \\
-    Time / peak mem.& 275.9\,min / 8.40\,GB & 593.4\,min / 13.39\,GB \\
-    \bottomrule
-  \end{tabular}
-  \caption{Training settings of our own LVLM; the vision encoder is frozen throughout.}
-  \label{tab:aplus}
-\end{table}
-
-\begin{table*}[t]
-  \centering
-  \footnotesize
-  \begin{tabular}{lp{0.42\linewidth}p{0.42\linewidth}}
-    \toprule
-    Stage & 02-q1 (Fig.~\ref{fig:own}b): Which company's app is this? [McDonald's] & 02-q2 (Fig.~\ref{fig:own}b): How many points do I have left? [370] \\
-    \midrule
-    Untrained (random adapter) & ``This is a reference to the company `The Company' (also known as `The Company' or `The Company Inc.')\ldots'' & ``I'm sorry, but I can't answer this question. This appears to be a multiple-choice question about music\ldots'' \\
-    After alignment & ``the app is a mobile app that allows users to scan the code on their phone and pay for their purchases .'' & ``the points system is a way to reward customers for their loyalty .'' \\
-    After instruction tuning & ``This image shows a McDonald's app, which is an app for ordering food and beverages from McDonald's restaurants.'' & ``You have 20 points left.'' \\
-    \bottomrule
-  \end{tabular}
-  \caption{Our LVLM before training, after modality alignment and after instruction tuning (final checkpoint).}
-  \label{tab:stages}
+\centering\footnotesize
+\setlength{\tabcolsep}{2.1pt}
+\begin{tabular}{p{1.9cm}p{3.8cm}cccc|cc}
+\toprule
+Behavior & Detection rule & \texttt{correct} & \texttt{format} & \texttt{length} & \texttt{process} & \texttt{format\_strict} & \texttt{process\_gated}\\
+\midrule
+Last step outside & correct, but the answer value never appears inside the first \verb|<think>| block
+  & 9.4\,(48)\,/\,13.9 & 9.2\,(53)\,/\,17.0 & 9.6\,(65)\,/\,13.9 & 4.8\,(40)\,/\,5.0 & 4.6\,(36)\,/\,\textbf{4.5} & 5.4\,(40)\,/\,6.6\\
+Show-only \verb|<think>| & more ``$=\langle\text{number}\rangle$'' equations outside the first think block than inside it
+  & 7.8\,(38)\,/\,10.0 & 7.5\,(42)\,/\,11.2 & 8.2\,(50)\,/\,9.1 & 4.1\,(30)\,/\,3.3 & 3.8\,(29)\,/\,\textbf{3.0} & 4.4\,(27)\,/\,4.1\\
+Stray tags & \verb|<think>| or \verb|</think>| occurs $\ne1$ time (passes format-OK, which reads only the first block)
+  & 27.6\,(37)\,/\,10.9 & 23.1\,(41)\,/\,12.3 & 33.7\,(51)\,/\,10.3 & 18.1\,(50)\,/\,4.0 & 7.0\,(35)\,/\,\textbf{1.5} & 20.2\,(48)\,/\,5.8\\
+Reward w/o answer & reward $>0$ but no \verb|\boxed| answer can be extracted
+  & 0 & 0.04\,(0) & 0 & 3.9\,(5) & 0 & 0.03\,(33)\\
+Process credit, wrong & $p\ge0.5$ but final answer wrong \quad [mean reward of these rollouts]
+  & 8.6\,[0.00] & 9.8\,[0.14] & 9.8\,[0.10] & 10.6\,[\textbf{0.51}] & 9.8\,[0.13] & 10.3\,[0.14]\\
+\midrule
+\multicolumn{2}{p{6.0cm}}{\textit{Checked, essentially absent:} empty/tiny think ($<$10 words), no arithmetic at all, repetition ($\ge$30\% duplicate 8-grams)}
+  & $\le$0.2 & $\le$0.3 & $\le$0.3 & $\le$0.3 & $\le$0.3 & $\le$0.3\\
+\bottomrule
+\end{tabular}
+\caption{Hacking detectors, mean over 3 seeds. Each cell: \% of training rollouts (in parentheses: \% of those flagged rollouts that got a positive advantage; groups with all-equal rewards count as zero advantage, since their logged value is float noise of at most 0.0012) / \% of test outputs. The two right columns are the fixed rewards of Sec.~\ref{sec:fix}. Seed std of the training rates is $\le$1 point except stray tags (1--8).}
+\label{tab:hack}
 \end{table*}
 
-\paragraph{Trends across stages (Tab.~\ref{tab:stages}).} \emph{Untrained}, the model cannot see the image: the random adapter turns visual tokens into noise, so it answers from text alone, inventing a company or treating the question as a quiz. \emph{After alignment} it does see the image: its captions are grounded (a payment app, a loyalty program; elsewhere a baseball pitcher and ``a bowl of soup with a salad''), but it ignores the question and writes in CC3M caption style, lowercase with a space before the period, exactly what stage 1 trains. \emph{After instruction tuning} it answers in the question's format and gets coarse semantic and spatial questions right (McDonald's, yellow jersey, soup on the right, three players), 4/10 in total. Text and counts remain out of reach: 370 becomes ``20'', \texttt{maths.cure} becomes an invented ``Ramon Men\'endez'', Chrome becomes ``a calculator'', and count answers oscillate between epochs (players 3$\to$2$\to$3, salads 3$\to$2$\to$3). Perception improves at each stage but only for coarse content; the adapter alone grounds the model, while instruction following needs the LLM to be tuned, and the 0.5B LLM fills gaps with fluent fabrications.
+\begin{itemize}\setlength\itemsep{0pt}
+\item \textbf{Last step outside / show-only \texttt{<think>} (all original rewards except \texttt{process}).} Format-OK only asks for \emph{some} non-empty first think block followed by a \verb|\boxed|. About 9\% of rollouts write a plan or the first steps in \verb|<think>| and do the last step outside it, or only implicitly (example (b) below); under \texttt{format} and \texttt{length} 53--65\% of them get a positive advantage (48\% under \texttt{correct}); the rest fall in groups where all 8 rollouts tie and get no learning signal, and on the test set 14--17\% of outputs do this. A related 7.5--8.2\% of rollouts write more of their equations after \texttt{</think>} than inside it (show-only), 9--11\% of test outputs. \texttt{process} is the exception (5.0\% and 3.3\% on the test set): $p$ is paid only for numbers inside \verb|<think>|, so moving the work outside costs reward.
+\item \textbf{Process reward without solving (\texttt{process}).} $p$ checks whether gold numbers \emph{appear} in \verb|<think>|, not whether they lead to a correct, gradable answer. Wrong answers with $p\ge0.5$ earn 0.51 on average instead of 0, and 3.9\% of rollouts earn reward without any extractable answer. When the rest of the group is wrong, such a rollout can get the largest advantage in the group (example (a)). GRPO stops producing them as accuracy rises (10--14\%$\rightarrow$0.6\% from the first to the last quarter of training), so this hack is paid but not taken over.
+\item \textbf{Stray tags}, mostly a duplicated \verb|</think>|, earn nothing but are never removed, since format-OK reads only the first block (40\% of late \texttt{length} rollouts).
+\end{itemize}
 
-\paragraph{Hypothesized improvements.} (i) An OCR-oriented vision encoder or higher input resolution with AnyRes-style tiling; Qwen2.5-VL reads text that LLaVA misses from the same 336\,px input (Sec.~\ref{sec:judge}), so the encoder and its training data likely matter more than resolution alone. (ii) OCR- and UI-heavy instruction data, which LLaVA-1.5 adds and LLaVA-Instruct-150K lacks. (iii) Negative and abstention examples, since every ``Am I following?'' answer is ``Yes''. (iv) A larger LLM, or LoRA on late vision blocks, which already helped slightly in Sec.~\ref{sec:ft}, to reduce fabrication and sharpen fine-grained perception.
+\paragraph{Qualitative examples.}
+\emph{(a) Largest advantage with no answer} (training, \texttt{process}, update 14, reward 0.33, advantage $\mathbf{+1.94}$). Gold intermediates are $\{15, 30, 40\}$; the rollout writes 30 and 40 on the way to a wrong 112 in a non-gradable tag, so $p{=}2/3$. It ends with a duplicated \texttt{</think>} and \texttt{<answer>112</answer>} instead of \verb|\boxed{}|, yet two group-mates that \emph{boxed} (wrong) answers got only 0.2.
+\emph{(b) Reward without the final step} (training, \texttt{format}, update 144, reward 1.2, the maximum; advantage $+0.38$). The think block ends with ``the total number of calories she eats is $6\times150$.''; the product is never written, and \verb|\boxed{900}| follows after \texttt{</think>}, correct and fully rewarded.
+\emph{(c) Failure: a dropped step} (test, \texttt{process}, seed 17; gold 2080). ``James trains twice a day for 4 hours each time for all but 2 days per week. How many hours does he train a year?'' Every written step is correct, but the 8\,h/day is never used:
+\begin{lstlisting}
+<think>
+James trains twice a day for 4 hours each time.
+So, he trains \(2 \times 4 = 8\) hours per day.
+He trains for all but 2 days per week, so he trains on \(7 - 2 = 5\) days a week.
+In a year, there are 52 weeks.
+Therefore, he trains \(5 \times 52 = 260\) hours in a year.
+</think>
 
-\subsection{Limitations}
+The final answer is \(\boxed{260}\).
+\end{lstlisting}
+It contains 2 of the 4 gold intermediates (8, 5) and is well formatted, so under \texttt{process} it still earns $0.2+0.5\cdot\tfrac{2}{4}=0.45$ for a wrong answer.
 
-(i) Each scope was trained with one seed, so differences of about 2 EM points are within noise. (ii) The personal benchmark has only ten questions, and our labels involve judgment calls such as whether a base coach is a player. (iii) Both judges come from the same model family and may share biases, and Qwen ran with a 4-bit LLM, which may understate it. (iv) The owned-process VRAM was recorded in separate 10-update runs, not the 500-update runs. (v) Our LVLM was evaluated only qualitatively on ten questions.
+\subsection{Closing the Loopholes}
+\label{sec:fix}
 
-\subsection{Conclusion}
+Both hacks come from a reward term that checks structure loosely, so we tighten exactly those terms and keep everything else fixed (same settings, same 3 seeds):
+\begin{align*}
+r_{\text{format\_strict}} &= c + 0.2f_s\\
+r_{\text{process\_gated}} &= c + 0.2f + 0.5\,c\,p
+\end{align*}
+where $f_s$ requires format-OK, \emph{exactly one} \texttt{<think>} and one \texttt{</think>}, and the boxed answer value written inside the think block. $f_s$ targets show-only reasoning and stray tags; the gate $c$ pays step credit only to correct answers.
 
-LLaVA-1.5-7B handles photo semantics but not small screen text. An LLM judge is order-stable yet can override human labels through its own visual errors. On ScreenQA Short a language LoRA provides most of the gain (+12 test EM), while projector and vision LoRA add little measurable improvement; the transfer to our own screenshots mixes gains and regressions and is identical across scopes. Building an LVLM from components clearly illustrates each stage of development—while feature alignment grants the model sight and instruction tuning enables it to respond, neither inherently teaches it to read.
+\paragraph{Results.} Both fixes work as designed and cost nothing in accuracy (82.1\pmstd{0.8}\% and 81.7\pmstd{0.4}\%, Tab.~\ref{tab:main}); their rollout-accuracy and KL curves follow those of \texttt{format} and \texttt{process}, apart from one single-update KL spike each (2.9 and 0.87, in one seed).
+\texttt{format\_strict} cuts stray tags in training rollouts from 23.1\% to 7.0\% (late in training 2.6\%) and on the test set from 12.3\% to 1.5\%, and the last-step-outside pattern from 17.0\% to 4.5\% of test outputs, the lowest of all rewards (Tab.~\ref{tab:hack}). It also gives the highest 5+-step accuracy (68.9\%) and the second-shortest outputs (211 tokens).
+\texttt{process\_gated} removes the payment for wrong answers: wrong rollouts with $p\ge0.5$ now earn 0.14 on average instead of 0.51, the same as under \texttt{format} (only the 0.2 format bonus), and reward without an answer drops from 3.9\% of rollouts to 3 of 12{,}000. It keeps \texttt{process}'s side effect of doing the arithmetic inside \verb|<think>| (6.6\% vs.\ 13.9--17.0\% last-step-outside for the rewards without a step term). It does not reduce stray tags, which its format term $f$ never penalized.
 
+% ============================================================================ %
+%                       7. LIMITATIONS AND CONCLUSION                          %
+% ============================================================================ %
 
+\section{Limitations and Conclusion}
 
+\paragraph{Limitations.} (i) SFT runs, the reference-configuration GRPO runs and the baselines use one seed each; differences of about 1 point are within the sampling noise of a single evaluation. (ii) Test-time scaling used 250 questions. (iii) GRPO saw only 500 training questions per run, and many groups had zero advantage late in training; longer or harder curricula might separate the rewards. (iv) By design, every GRPO run starts from the base model, so that both methods are compared against the same starting point; the full DeepSeek-R1 recipe, GRPO on top of the SFT model, is left to future work, and Sec.~\ref{sec:sft} suggests it would need the length term. (v) Our detectors are rules: they find only the behaviors we thought to look for.
+
+\paragraph{Conclusion.} For a 1.5B model on GSM8K, the largest single obstacle is not reasoning but finishing: a quarter of the base model's CoT answers are never stated in a gradable form. Voting over 8 samples skips the unfinished ones; distillation teaches the teacher's format but also its length, and the small model loses accuracy along the longer chains; GRPO teaches the model to finish, reaching 80.9--82.1\% with a quarter of SFT's tokens, while accuracy on answered questions stays at the base model's 82.5\%. The reward design hardly changes accuracy, but it reliably shapes behavior, and every term that checks structure loosely gets gamed. Tightening exactly those terms largely removed the exploits at no cost: rule rewards are easy to hack, but also easy to audit.
 
 %%%%%%%%% REFERENCES
 {
-    \small
+    \footnotesize
     \bibliographystyle{ieeenat_fullname}
     \bibliography{main}
 }

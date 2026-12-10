@@ -1,0 +1,242 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=2cm]{geometry}
+\usepackage{xeCJK}
+\usepackage{fontspec}
+\setCJKmainfont{Noto Serif CJK TC}[Script=CJK]
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{fancyhdr}
+\setlength{\headheight}{14.5pt}
+\addtolength{\topmargin}{-2.5pt}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{indentfirst}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{float}
+\usepackage{minted}
+\setlength{\parindent}{2em}
+\pagestyle{fancy}
+\fancyhf{}
+\cfoot{\thepage}
+\linespread{1.3}
+\setminted{
+    linenos,                % 行號
+    frame=lines,            % 上下框線
+    framesep=5pt,           % 程式碼與邊框距離
+    numbersep=8pt,          % 行號與程式碼距離
+    fontsize=\scriptsize,   % 字體大小
+    breaklines,             % 自動換行
+    tabsize=4,              % tab 寬度
+    rulecolor=\color{black},% 框線顏色
+    xleftmargin=1.5em       % 左側縮排
+}
+
+\title{Time Frequency Analysis and Wavelet Transforms Homework 4}
+\author{B12508026戴偉璿}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\lhead{TFW HW 4}
+\rhead{B12508026戴偉璿}
+
+\begin{enumerate}
+
+%=====================================================================
+\item
+\begin{enumerate}[label=(\alph*)]
+  \item \textbf{Use the filter designed by the FRFT with the cutoff line $3t+f=2$:}
+  \[
+  x_o(t)=O_F^{-\phi}\Big\{O_F^{\phi}\big[x_i(t)\big]H(u)\Big\}.
+  \]
+  The FRFT with angle $\phi$ rotates the WDF clockwise by $\phi$, so the point $(t,f)$ is moved to
+  \[
+  u=t\cos\phi+f\sin\phi,\qquad v=-t\sin\phi+f\cos\phi .
+  \]
+  Hence the cutoff line $u=u_0$ in the FRFT domain is the line $t\cos\phi+f\sin\phi=u_0$ on the time-frequency plane.
+
+  \textbf{Step 1 (normalize the cutoff line):} divide $3t+f=2$ by $\sqrt{3^2+1^2}=\sqrt{10}$:
+  \[
+  \frac{3}{\sqrt{10}}\,t+\frac{1}{\sqrt{10}}\,f=\frac{2}{\sqrt{10}}
+  \ \Rightarrow\ \cos\phi=\frac3{\sqrt{10}},\quad \sin\phi=\frac1{\sqrt{10}},
+  \]
+  \[
+  \phi=\tan^{-1}\frac13\approx0.1024\pi,\qquad u_0=\frac{2}{\sqrt{10}}\approx0.6325 .
+  \]
+
+  \textbf{Step 2 (choose the step function):} $3t+f>2\iff u>u_0$ should be removed, so
+  \[
+  H(u)=S(-u+u_0)=\begin{cases}1,&u<u_0\\0,&u>u_0\end{cases}.
+  \]
+
+  \textbf{Step 3 (filter):}
+  \[
+  \boxed{\begin{gathered}x_o(t)=O_F^{-\phi}\Big\{O_F^{\phi}\big[x_i(t)\big]\,S\Big(\tfrac{2}{\sqrt{10}}-u\Big)\Big\},\\ \phi=\tan^{-1}\tfrac13\approx0.1024\pi,\qquad u_0=\tfrac{2}{\sqrt{10}}\approx0.6325\end{gathered}}
+  \]
+  i.e., perform the FRFT with $\phi$, set the part $u>u_0$ to zero, and perform the FRFT with $-\phi$.
+
+  \item We \textbf{cannot} use the FRFT when:
+  \begin{itemize}
+    \item \textbf{The noise and the signal overlap on the time-frequency plane} (e.g., white noise inside the signal region). The FRFT only rotates the distribution, so it can only remove noise that does not overlap with the signal in 2-D.
+    \item \textbf{They cannot be separated by straight cutoff lines}, i.e., the boundary must be curved (e.g., noise with higher-order phase $e^{j(n_3t^3+\cdots)}$, or a non-convex signal region). Then the STFT mask or the generalized modulation is needed.
+  \end{itemize}
+\end{enumerate}
+
+%=====================================================================
+\item \textbf{Use the STFT (Gabor transform) as a time-variant filter: keep only the region $-2\le t\le2,\ |f|\le28+t^2-t^4$ and set the other part to zero.}
+
+The boundary $f=\pm(28+t^2-t^4)$ is curved, so neither the FT nor the FRFT can be used. The white noise spreads over the whole plane, so we remove all the noise outside the signal region.
+
+\textbf{Step 1 (STFT):} for $y(t)=x(t)+n(t)$,
+\[
+Y(t,f)=\int w(t-\tau)\,y(\tau)\,e^{-j2\pi f\tau}d\tau ,\qquad w(0)\neq0 .
+\]
+
+\textbf{Step 2 (mask):}
+\[
+H(t,f)=\begin{cases}1,&-2\le t\le2\ \text{and}\ |f|\le B(t)\\0,&\text{otherwise}\end{cases},\qquad B(t)=28+t^2-t^4 .
+\]
+
+\textbf{Step 3 (inverse STFT):} for a fixed $t$, $Y(t,f)$ is the FT of $w(t-\tau)y(\tau)$, so
+\[
+\int Y(t,f)e^{j2\pi f\tau}df=w(t-\tau)\,y(\tau)\ \xrightarrow{\ \tau=t\ }\ y(t)=\frac{1}{w(0)}\int Y(t,f)e^{j2\pi ft}df .
+\]
+Thus
+\[
+\boxed{x_o(t)=\begin{cases}\dfrac{1}{w(0)}\displaystyle\int_{-B(t)}^{B(t)}Y(t,f)\,e^{j2\pi ft}\,df,&-2\le t\le2\\[2mm]0,&\text{otherwise}\end{cases}}
+\]
+
+\textbf{SNR:} $\mathrm{SNR}=10\log_{10}\frac{E_{signal}}{\sigma A}$, where
+\[
+A=\int_{-2}^{2}2\big(28+t^2-t^4\big)dt=2\Big[28t+\frac{t^3}{3}-\frac{t^5}{5}\Big]_{-2}^{2}
+=4\Big(56+\frac83-\frac{32}5\Big)=\frac{3136}{15}\approx209.07 .
+\]
+A conventional lowpass filter must use $\max B(t)=28.25$ (at $t^2=\frac12$). Its noise area is infinite without a time gate, and $4\times56.5=226$ even with the gate $|t|\le2$. Thus the time-frequency mask is $10\log_{10}\frac{226}{209.07}\approx0.34$ dB better.
+
+%=====================================================================
+\item
+\begin{enumerate}[label=(\alph*)]
+  \item IMF: (1) the numbers of extremes and zero-crossings are equal or differ at most by one; (2) the mean of the upper and lower envelopes is near zero.
+
+  \textbf{Similarities:} both oscillate around zero (maxima $>0$, minima $<0$, extremes and zero-crossings alternate), have symmetric envelopes, and are single-component; a sinusoid is a special IMF.
+
+  \textbf{Differences:}
+  \begin{center}
+  \small
+  \begin{tabular}{lll}
+  \toprule
+   & Sinusoid & IMF \\
+  \midrule
+  Amplitude / Frequency & constant & varying with time \\
+  Basis & fixed, orthogonal & data-driven (by EMD) \\
+  Applicability & stationary, linear & non-stationary, nonlinear \\
+  \bottomrule
+  \end{tabular}
+  \end{center}
+
+  \item[(c)] \textbf{(i) is not an IMF; (ii) is an IMF.}
+  \begin{enumerate}[label=(\roman*)]
+    \item $x(t)=t+\cos(t^2)$: $x'(t)=1-2t\sin(t^2)=0$ has many solutions, so there are many extremes. However, for $t>1$, $x(t)\ge t-1>0$, so the \textbf{local minima are positive} and there are \textbf{no zero-crossings}; the mean of the envelopes is about $t\neq0$. Thus it is \textbf{not} an IMF (an IMF $\cos(t^2)$ plus a trend $t$).
+    \item $x(t)=\sin(\theta(t))$, $\theta(t)=t^3+t^2+t$:
+    \[
+    \theta'(t)=3t^2+2t+1=3\Big(t+\frac13\Big)^2+\frac23>0,
+    \]
+    so $\theta(t)$ is strictly increasing. Then $x'(t)=\theta'(t)\cos\theta(t)=0\iff\theta(t)=\frac\pi2+m\pi$, where $x(t)=\pm1$ alternately, and the zero-crossings $\theta(t)=m\pi$ lie between them. Hence maxima $=1>0$, minima $=-1<0$, and the envelopes $u_1=1$, $u_0=-1$ have mean $0$. Thus it \textbf{is} an IMF.
+  \end{enumerate}
+\end{enumerate}
+
+%=====================================================================
+\item
+\begin{enumerate}[label=(\alph*)]
+  \item \textbf{Very low computational complexity with local (time-variant) analysis.} The Haar transform needs \textbf{no multiplications} (only additions and subtractions), and its fast algorithm is $O(N)$, faster than the FFT. Each row is localized in time, so it can analyze the localized features of a signal. It is the simplest wavelet and the basis of the multiresolution (DWT) structure.
+
+  \item For $N=2^k$, the 1st row is $[1,1,\dots,1]$ and the $(2^p+q)$-th row is
+  \[
+  h_{p,q}[n]=\begin{cases}1,&(q-1)2^{k-p}<n\le(q-\frac12)2^{k-p}\\-1,&(q-\frac12)2^{k-p}<n\le q\,2^{k-p}\\0,&\text{otherwise}\end{cases}.
+  \]
+  For $N=32$: $k=5$, and $15=2^3+7\Rightarrow p=3,\ q=7$, so $2^{k-p}=4$:
+  \[
+  h_{3,7}[n]=1 \text{ for } 24<n\le26,\qquad h_{3,7}[n]=-1 \text{ for } 26<n\le28 .
+  \]
+  Therefore, the 15th row is
+  \[
+  \boxed{[\,\underbrace{0,0,\dots,0}_{24},\;1,\;1,\;-1,\;-1,\;\underbrace{0,0,0,0}_{4}\,]}
+  \]
+\end{enumerate}
+
+%=====================================================================
+\item
+\begin{enumerate}[label=(\alph*)]
+  \item The $k$-th moment is $m_k=\int t^k\psi(t)dt$. If $m_0=\cdots=m_{p-1}=0$ but $m_p\neq0$, $\psi(t)$ has $p$ vanishing moments. The roles are:
+  \begin{enumerate}
+    \item \textbf{$m_0=0$ is necessary for reversibility.} $m_0=\Psi(0)$, and the admissibility criterion $C_\psi=\int_0^\infty\frac{|\Psi(f)|^2}{|f|}df<\infty$ requires $\Psi(0)=0$.
+    \item \textbf{Removing low-frequency (smooth) components.} Since $FT[t^k\psi(t)]=(\frac{j}{2\pi})^k\frac{d^k}{df^k}\Psi(f)$, $m_k=0$ for $k<p$ $\iff$ $\frac{d^k\Psi}{df^k}\big|_{f=0}=0$, i.e., $\Psi(f)\approx cf^p$ near $f=0$. The higher the vanishing moment, the more low-frequency components are filtered out. In the time domain, letting $s=(t-a)/b$:
+    \[
+    \frac1{\sqrt b}\int(t-a)^k\psi\Big(\frac{t-a}b\Big)dt=b^{k+\frac12}\int s^k\psi(s)ds=b^{k+\frac12}m_k ,
+    \]
+    so all polynomial parts of degree $<p$ give \textbf{zero} wavelet coefficients.
+    \item \textbf{Sparsity, compression and edge detection.} Most coefficients are near zero and only those near singularities (edges) are large.
+    \item \textbf{Design trade-off.} It becomes $\frac{d^kH(f)}{df^k}\big|_{f=0}=0$, $k=0,\dots,p-1$. A higher vanishing moment needs a longer filter (the $2p$-point Daubechies wavelet has $p$ vanishing moments; Haar has only 1).
+  \end{enumerate}
+
+  \item $f(x)=1-|x|$ for $|x|<2$. $f$ is even, so $m_1=m_3=\cdots=0$.
+  \[
+  m_0=2\int_0^2(1-x)dx=2\Big[x-\frac{x^2}{2}\Big]_0^2=2(2-2)=0,\qquad m_1=0\ \text{(odd)},
+  \]
+  \[
+  m_2=2\int_0^2(x^2-x^3)dx=2\Big[\frac{x^3}{3}-\frac{x^4}{4}\Big]_0^2=2\Big(\frac83-4\Big)=-\frac83\neq0 .
+  \]
+  Therefore, $\boxed{\text{the vanishing moment is }2}$.
+
+  \item $\psi(x)=(2x^3-3x)e^{-x^2}$ is odd, so $m_0=m_2=0$. For odd $k$, we need $I_{2n}=\int_{-\infty}^{\infty}x^{2n}e^{-x^2}dx$. By integration by parts ($u=x^{2n-1}$, $dv=xe^{-x^2}dx$, $v=-\frac12e^{-x^2}$):
+  \[
+  I_{2n}=\frac{2n-1}{2}I_{2n-2},\qquad I_0=\sqrt\pi\ \Rightarrow\ I_2=\frac{\sqrt\pi}{2},\ I_4=\frac{3\sqrt\pi}{4},\ I_6=\frac{15\sqrt\pi}{8}.
+  \]
+  Then
+  \[
+  m_1=2I_4-3I_2=\frac{3\sqrt\pi}{2}-\frac{3\sqrt\pi}{2}=0,\qquad
+  m_3=2I_6-3I_4=\frac{15\sqrt\pi}{4}-\frac{9\sqrt\pi}{4}=\frac{3\sqrt\pi}{2}\neq0 .
+  \]
+  Therefore, $\boxed{\text{the vanishing moment is }3}$.
+\end{enumerate}
+
+%=====================================================================
+\item
+\begin{enumerate}[label=(\alph*)]
+  \item \textbf{Climate data analysis: the HHT.} Climate data are non-stationary and nonlinear, consist of a few oscillations with very different amplitudes and periods, and contain a long-term \textbf{trend}. The EMD separates them into IMFs whose amplitude and frequency vary with time, and the residue $x_0(t)$ directly gives the trend. The other methods cannot extract the trend explicitly.
+  \item \textbf{Image compression: the wavelet transform (DWT).} The 2-D DWT has a multiresolution structure, and because of the vanishing moments most highpass coefficients of smooth regions are near zero (sparse); it is reversible and its complexity is linear with $MN$. It is the core of JPEG 2000. The Gabor transform and the WDF are redundant (more output data than input).
+  \item \textbf{Tone analysis: the Gabor transform.} The tone is determined by how the fundamental frequency and its harmonics change with time. The Gabor transform has the best clarity among the STFTs, \textbf{no cross terms}, and uniform frequency resolution, so the pitch curve and harmonics can be clearly observed. The WDF has serious cross terms since tones contain many harmonics.
+\end{enumerate}
+
+%=====================================================================
+\item The code (i.e., \texttt{hht.py}) is uploaded to NTU Cool. It implements Steps 1--8 (EMD), and each row of the output \texttt{y} is one IMF of \texttt{x}.
+
+\begin{itemize}
+  \item \textbf{Envelopes and boundary:} the non-boundary peaks and dips are connected by the cubic B-spline. The two boundary points are added as interpolation points with the value of the nearest peak (dip), so the envelopes do not diverge at the two ends.
+  \item \textbf{Stopping criteria:} in Step 7, $h_k(t)$ is accepted as an IMF if all maxima $>0$, all minima $<0$, and $\big|\frac{u_1(t)+u_0(t)}{2}\big|\le$ \texttt{thr} for all $t$, or if the number of iterations reaches $K=100$. In Step 8, the EMD stops when $x_0(t)$ has no more than 3 non-boundary extremes.
+\end{itemize}
+
+Using the example $t=0:0.01:10$, $x=0.2t+\cos(2\pi t)+0.4\cos(10\pi t)$, \texttt{thr} $=0.2$, the output has \textbf{2 IMFs}:
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{HHT_result.png}
+\caption{EMD of $x(t)=0.2t+\cos(2\pi t)+0.4\cos(10\pi t)$ with \texttt{thr} $=0.2$.}
+\end{figure}
+
+IMF1 $\approx0.4\cos(10\pi t)$, IMF2 $\approx\cos(2\pi t)$, and $x_0(t)\approx0.2t$. For $1\le t\le9$, the RMS errors are $0.0099$, $0.0118$, and $0.0069$, respectively. Larger errors appear only near $t=0$ and $t=10$ because of the boundary problem of the spline envelopes.
+
+The running time is 0.0038 s.
+
+\end{enumerate}
+
+\end{document}

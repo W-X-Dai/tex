@@ -1,0 +1,96 @@
+\documentclass[10pt,twocolumn,letterpaper]{article}
+\usepackage[rebuttal]{cvpr}
+
+% cvpr.sty loads `times' (no TU encoding); under XeLaTeX/LuaLaTeX use a Times clone
+\usepackage{iftex}
+\ifPDFTeX\else
+  \usepackage{fontspec}
+  \setmainfont{TeX Gyre Termes}
+  \setsansfont{TeX Gyre Heros}
+  \setmonofont{TeX Gyre Cursor}
+\fi
+
+% Include other packages here, before hyperref.
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage{microtype}
+
+\usepackage[pagebackref,breaklinks,colorlinks,bookmarks=false]{hyperref}
+
+% Support for easy cross-referencing
+\usepackage[capitalize]{cleveref}
+\crefname{section}{Sec.}{Secs.}
+\Crefname{section}{Section}{Sections}
+\Crefname{table}{Table}{Tables}
+\crefname{table}{Tab.}{Tabs.}
+
+%%%%%%%%% PAPER ID  - PLEASE UPDATE
+\def\cvprPaperID{}
+\def\confName{MAI}
+\def\confYear{Fall 2026}
+
+\begin{document}
+
+%%%%%%%%% TITLE - PLEASE UPDATE
+\title{Pixel Reasoner: Incentivizing Pixel-Space Reasoning with Curiosity-Driven Reinforcement Learning \\ B12508026 Tai, Wei-Hsuan}
+
+\maketitle
+\thispagestyle{empty}
+
+%%%%%%%%% BODY TEXT
+\section{Summary}
+The paper introduces \emph{pixel-space reasoning}, a mechanism that allows a VLM to invoke visual operations and append their outputs as new visual tokens, forming an interleaved multimodal CoT.
+
+However, training models to effectively use this mechanism reveals a critical ``learning trap.'' Because a VLM's mature textual reasoning is initially much stronger than its nascent tool-use ability, and many queries remain solvable without tools, standard RL quickly abandons visual operations and drives the tool-use rate (RaPR) to zero.
+
+To fix this, they leverage template-synthesized SFT trajectories, injected self-correction with loss masking, and a curiosity-driven GRPO reward. Collectively, these methods enable a 7B model to reach 84.3 on V* and 84.0 on InfoVQA, setting a new open-source state of the art.
+
+\section{Strengths}
+\begin{enumerate}
+    \item \textbf{Clear diagnosis of RL tool abandonment.} By comparing three initializations with and without incentives, the paper cleanly separates insufficient competence from insufficient incentive using RaPR, tool-error, and correctness-gap curves (Fig.~7).
+    \item \textbf{Careful SFT data synthesis.} Free-form GPT-4o distillation yields ``bypassing'' trajectories (the tool fails but the answer is still correct). Instead, the authors use templates anchored on ground-truth visual cues, so every answer depends on a correct tool output, and inject loss-masked errors, teaching the model to \emph{react} to errors without learning to \emph{produce} them.
+    \item \textbf{Principled, self-annealing reward.} Derived from a constrained objective via clipped Lagrangian relaxation: clipping prevents over-satisfaction, the indicator provides a response-level signal that survives GRPO's group normalization, and the bonus vanishes once RaPR exceeds $H$.
+    \item \textbf{Unified image-and-video formulation.} A single interleaved-CoT formulation covers both zoom-in and frame selection, with gains on both images (V*) and videos (MVBench, +4.0).
+\end{enumerate}
+
+\section{Major Weaknesses}
+\begin{enumerate}
+    \item \textbf{Small and confounded gains from pixel-space reasoning.} Since ``RL w/o Warm-Start'' drives the training RaPR to $\approx 0$ (Fig.~7), it is effectively a \emph{text-only} RL baseline, yet it already achieves 81.7/72.2/65.6/81.2 (+11.3 on V* over the base model), leaving the full method with only marginal gains of 2.6/1.6/2.2/2.8. Most of the improvement thus stems from RL on curated queries, necessitating a clean text-only RL baseline on identical data and accuracy breakdowns conditioned on tool invocation.
+    \item \textbf{Unconditioned curiosity bonus invites reward hacking.} Because the bonus rewards \emph{attempts} regardless of answer correctness or output utility, robustness relies entirely on SFT data---as evidenced by the No-Correction run, where RaPR rises alongside tool errors. Comparisons against a correctness-conditioned bonus~\cite{deepeyes} or a grounding-quality reward (e.g., IoU with SFT reference cues) are needed.
+    \item \textbf{Weak theoretical and statistical rigor.} Fixed $\alpha,\beta$ are not the optimal KKT multipliers, so the relaxed objective no longer guarantees $\mathrm{RaPR}\ge H$. Moreover, RaPR is estimated from only 8 rollouts without sensitivity analyses on $H,\alpha,\beta,N$, and all ablation gains (1.5--4 points) rely on single runs lacking error bars.
+    \item \textbf{(2026) Unreconciled conflict with RL-only successes.} DeepEyes~\cite{deepeyes} induces zoom-in purely via RL---reaching 90.1 on V* through difficulty/perception-utility filtering and correctness-gated tool rewards---suggesting the learning trap partly stems from queries solvable without tools. While later studies~\cite{deepeyesv2,minio3} adopt cold-start SFT, ablating data filtering against SFT warm-start is essential to clarify \emph{when} SFT is truly required.
+    \item \textbf{(2026) $N{=}1$ penalty restricts deep visual search.} Mini-o3~\cite{minio3} demonstrates that hard visual search requires multi-turn trial-and-error, with accuracy scaling over tens of test-time turns. Penalizing every call beyond the first biases the model toward shallow, single-crop reasoning, calling for evaluation on harder benchmarks beyond near-saturated V* (e.g., VisualProbe-Hard, HR-Bench).
+    \item \textbf{(2026) Narrow action space and untested scalability.} Modern agents execute arbitrary image code~\cite{thyme}, integrate web search~\cite{deepeyesv2,o3}, or perform multi-turn video zooming~\cite{framethinker}. Whether the unconditioned curiosity reward scales to these multi-tool settings---where reward hacking is more severe~\cite{deepeyesv2}---remains untested.
+\end{enumerate}
+
+\section{Minor Weaknesses}
+\begin{enumerate}
+    \item \textbf{Overstated novelty and benchmark claims.} Claiming to ``introduce \dots\ for the first time'' overlooks prior region-focused reasoning works, including Visual CoT~\cite{visualcot}, training-free cropping methods (ViCrop~\cite{vicrop}, ZoomEye~\cite{zoomeye}), RL-based visual tool use (OpenThinkIMG~\cite{openthinkimg}), and concurrent Chain-of-Focus~\cite{cof}. Furthermore, the claim of achieving the ``highest scores amongst all models'' contradicts Table~1, where Gemini-2.5-Pro leads on TallyQA (74.0 vs.\ 73.8) and Gemini-2.0-Flash leads on InfoVQA (86.5 vs.\ 84.0).
+    \item \textbf{Internal inconsistencies and unaddressed regressions.} Several details conflict across sections: the RL training set size is stated as 7,500 in Sec.~1 versus 15,000 in Sec.~5, and compute is listed as $8\times$A800 in Sec.~5 versus $4\times8$ in App.~C.3. Additionally, Gemini-2.5-Pro incorrectly cites the Gemini~1.5 report, and the SFT-only model underperforms the base model on three benchmarks (dropping by 6.4 on InfoVQA) without explanation.
+    \item \textbf{Misleading terminology and typos.} Since the exploration bonus enforces a behavioral quota rather than Pathak-style prediction-error curiosity, the naming is misleading. Several typos also appear in the manuscript, including ``Trainig,'' ``constrast,'' ``erroroneous,'' and ``over-statisfaction.''
+\end{enumerate}
+
+\section{Justification}
+\textbf{2025:} This paper presents a practical open-source recipe for pixel-space reasoning. Loss-masked SFT error injection and the self-annealing curiosity reward form an effective pipeline, and the controlled diagnosis of the learning trap offers valuable insights. Since Weaknesses~1--3 primarily concern isolating the source of gains rather than the system's effectiveness, I suggest Weak Accept. Adding a clean text-only RL baseline and tool-conditioned accuracy breakdowns in the rebuttal could raise my rating.
+
+\textbf{2026:} Its fixed two-tool action space and $N{=}1$ length penalty are now overly restrictive compared to modern multi-turn visual search and code-driven agents~\cite{minio3,thyme}. These limits lie in the framework itself, and the claimed necessity of SFT warm-start conflicts with pure-RL successes~\cite{deepeyes}. However, its diagnostic findings on why RL abandons nascent tools and how error masking prevents reward hacking remain informative today. Weighing the dated design against the lasting analysis, I recommend Weak Reject in its current form.
+
+\section{Final Rating}
+\textbf{Original (2025): 4 -- Weak Accept}
+
+\textbf{(2026): 2 -- Weak Reject}
+
+\section{Reflections}
+The most important takeaway for me is that experimental gains in complex systems cannot be taken at face value without rigorous attribution. Ablation studies are not a silver bullet: when modules interact strongly (for instance, the curiosity reward here only works safely when paired with self-correction SFT data), the drop from removing one component does not equal its standalone contribution.
+
+Furthermore, scaling up compute does not solve everything. When training incentives are misaligned, additional training can reinforce undesirable shortcuts rather than fix them, as demonstrated by the learning trap in this paper. Instead of blindly scaling, one should first diagnose failure modes through training-time metrics, design targeted interventions for those root causes, and then validate them through controlled ablations.
+%%%%%%%%% REFERENCES
+{\small
+\bibliographystyle{ieee_fullname}
+\bibliography{egbib}
+}
+
+\end{document}

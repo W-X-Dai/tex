@@ -1,0 +1,1635 @@
+% $ biblatex auxiliary file $
+% $ biblatex bbl format version 3.2 $
+% Do not modify the above lines!
+%
+% This is an auxiliary file used by the 'biblatex' package.
+% This file may safely be deleted. It will be recreated by
+% biber as required.
+%
+\begingroup
+\makeatletter
+\@ifundefined{ver@biblatex.sty}
+  {\@latex@error
+     {Missing 'biblatex' package}
+     {The bibliography requires the 'biblatex' package.}
+      \aftergroup\endinput}
+  {}
+\endgroup
+
+
+\refsection{0}
+  \datalist[entry]{apa/apasortcite//global/global}
+    \entry{chang2024talent}{article}{}
+      \true{moreauthor}
+      \true{morelabelname}
+      \name{author}{1}{}{%
+        {{un=0,uniquepart=base,hash=8df6dda5da38051d988befd97f85fb39}{%
+           family={Chang},
+           familyi={C\bibinitperiod},
+           given={Gee-Chen},
+           giveni={G\bibinithyphendelim C\bibinitperiod},
+           givenun=0}}%
+      }
+      \strng{namehash}{2396584fbafe33b938b606270f20753c}
+      \strng{fullhash}{2396584fbafe33b938b606270f20753c}
+      \strng{bibnamehash}{2396584fbafe33b938b606270f20753c}
+      \strng{authorbibnamehash}{2396584fbafe33b938b606270f20753c}
+      \strng{authornamehash}{2396584fbafe33b938b606270f20753c}
+      \strng{authorfullhash}{2396584fbafe33b938b606270f20753c}
+      \field{sortinit}{C}
+      \field{sortinithash}{4d103a86280481745c9c897c925753c0}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \true{uniqueprimaryauthor}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{The Lancet Respiratory Medicine}
+      \field{number}{2}
+      \field{title}{Low-dose {CT} screening among never-smokers with or without a family history of lung cancer in {Taiwan}: a prospective cohort study}
+      \field{volume}{12}
+      \field{year}{2024}
+      \field{pages}{141\bibrangedash 152}
+      \range{pages}{12}
+    \endentry
+    \entry{diazgay2025mutagenic}{article}{}
+      \true{moreauthor}
+      \true{morelabelname}
+      \name{author}{3}{}{%
+        {{un=0,uniquepart=base,hash=3df45e6fbdeb745e55dfd95bf78384cf}{%
+           family={Díaz-Gay},
+           familyi={D\bibinithyphendelim G\bibinitperiod},
+           given={Marcos},
+           giveni={M\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=c23bf8977db4becbbd5b8aaf0823b043}{%
+           family={Zhang},
+           familyi={Z\bibinitperiod},
+           given={Tongwu},
+           giveni={T\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=edda25ee729414021efb7568bdb071e6}{%
+           family={Hoang},
+           familyi={H\bibinitperiod},
+           given={Phuc\bibnamedelima H.},
+           giveni={P\bibinitperiod\bibinitdelim H\bibinitperiod},
+           givenun=0}}%
+      }
+      \strng{namehash}{f8411ac9e0d59c135e8bafe1f18117cb}
+      \strng{fullhash}{5a710f6fc0ca8ddd8b976e44f1f7b38a}
+      \strng{bibnamehash}{5a710f6fc0ca8ddd8b976e44f1f7b38a}
+      \strng{authorbibnamehash}{5a710f6fc0ca8ddd8b976e44f1f7b38a}
+      \strng{authornamehash}{f8411ac9e0d59c135e8bafe1f18117cb}
+      \strng{authorfullhash}{5a710f6fc0ca8ddd8b976e44f1f7b38a}
+      \field{sortinit}{D}
+      \field{sortinithash}{6f385f66841fb5e82009dc833c761848}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \true{uniqueprimaryauthor}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Nature}
+      \field{number}{8075}
+      \field{title}{The mutagenic forces shaping the genomes of lung cancer in never smokers}
+      \field{volume}{644}
+      \field{year}{2025}
+      \field{pages}{133\bibrangedash 144}
+      \range{pages}{12}
+      \verb{doi}
+      \verb 10.1038/s41586-025-09219-0
+      \endverb
+    \endentry
+    \entry{dong2017egfr}{article}{}
+      \name{author}{13}{}{%
+        {{un=0,uniquepart=base,hash=11e591e511b382bc5626a83ac71be910}{%
+           family={Dong},
+           familyi={D\bibinitperiod},
+           given={Zhong-Yi},
+           giveni={Z\bibinithyphendelim Y\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=bcaed2710324d3048a3870c46f3e7ca3}{%
+           family={Zhang},
+           familyi={Z\bibinitperiod},
+           given={Jia-Tao},
+           giveni={J\bibinithyphendelim T\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=8d101db7e6975d4b4dcaab0f35901d9c}{%
+           family={Liu},
+           familyi={L\bibinitperiod},
+           given={Si-Yang},
+           giveni={S\bibinithyphendelim Y\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=db4d1a8f4e413bf3334d60a4e29c64e0}{%
+           family={Su},
+           familyi={S\bibinitperiod},
+           given={Jian},
+           giveni={J\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=03ae9f31823ca904e5b163319d310224}{%
+           family={Zhang},
+           familyi={Z\bibinitperiod},
+           given={Chao},
+           giveni={C\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=e6f29a95013a4d2fea928d474f2c6704}{%
+           family={Xie},
+           familyi={X\bibinitperiod},
+           given={Zhi},
+           giveni={Z\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=8319cc9196cb287cd85a7eeb8cce7c3f}{%
+           family={Zhou},
+           familyi={Z\bibinitperiod},
+           given={Qing},
+           giveni={Q\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=a4b123e4c659b3393a40231f3238ae5a}{%
+           family={Tu},
+           familyi={T\bibinitperiod},
+           given={Hai-Yan},
+           giveni={H\bibinithyphendelim Y\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=2bd4c920a0a447d4f50762fa980f7102}{%
+           family={Xu},
+           familyi={X\bibinitperiod},
+           given={Chong-Rui},
+           giveni={C\bibinithyphendelim R\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=da2cd618fb23c150ec7dd97453528077}{%
+           family={Yan},
+           familyi={Y\bibinitperiod},
+           given={Li-Xu},
+           giveni={L\bibinithyphendelim X\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=4cca5ed0ae567aa384657dc6863f9395}{%
+           family={Li},
+           familyi={L\bibinitperiod},
+           given={Yu-Fa},
+           giveni={Y\bibinithyphendelim F\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=307e51b6f4d84788908992e9552f635f}{%
+           family={Zhong},
+           familyi={Z\bibinitperiod},
+           given={Wen-Zhao},
+           giveni={W\bibinithyphendelim Z\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=b73374f8d146676210b9574b6dfb8a79}{%
+           family={Wu},
+           familyi={W\bibinitperiod},
+           given={Yi-Long},
+           giveni={Y\bibinithyphendelim L\bibinitperiod},
+           givenun=0}}%
+      }
+      \strng{namehash}{a6d6cae2bb947a6690cc1e446dc53470}
+      \strng{fullhash}{f8e561686fcc7d1af75f9e04ebf1b637}
+      \strng{bibnamehash}{f8e561686fcc7d1af75f9e04ebf1b637}
+      \strng{authorbibnamehash}{f8e561686fcc7d1af75f9e04ebf1b637}
+      \strng{authornamehash}{a6d6cae2bb947a6690cc1e446dc53470}
+      \strng{authorfullhash}{f8e561686fcc7d1af75f9e04ebf1b637}
+      \field{sortinit}{D}
+      \field{sortinithash}{6f385f66841fb5e82009dc833c761848}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \true{uniqueprimaryauthor}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{OncoImmunology}
+      \field{number}{11}
+      \field{title}{{EGFR} mutation correlates with uninflamed phenotype and weak immunogenicity, causing impaired response to {PD-1} blockade in non-small cell lung cancer}
+      \field{volume}{6}
+      \field{year}{2017}
+      \field{pages}{e1356145}
+      \range{pages}{-1}
+      \verb{doi}
+      \verb 10.1080/2162402X.2017.1356145
+      \endverb
+    \endentry
+    \entry{gao2022overdiagnosis}{article}{}
+      \true{moreauthor}
+      \true{morelabelname}
+      \name{author}{1}{}{%
+        {{un=0,uniquepart=base,hash=e941c8e3f9d8b31403ab502ae3e4bf08}{%
+           family={Gao},
+           familyi={G\bibinitperiod},
+           given={Wayne},
+           giveni={W\bibinitperiod},
+           givenun=0}}%
+      }
+      \strng{namehash}{51583be8b987161ec4a3b35ab259f805}
+      \strng{fullhash}{51583be8b987161ec4a3b35ab259f805}
+      \strng{bibnamehash}{51583be8b987161ec4a3b35ab259f805}
+      \strng{authorbibnamehash}{51583be8b987161ec4a3b35ab259f805}
+      \strng{authornamehash}{51583be8b987161ec4a3b35ab259f805}
+      \strng{authorfullhash}{51583be8b987161ec4a3b35ab259f805}
+      \field{sortinit}{G}
+      \field{sortinithash}{32d67eca0634bf53703493fb1090a2e8}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \true{uniqueprimaryauthor}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{JAMA Internal Medicine}
+      \field{number}{3}
+      \field{title}{Association of computed tomographic screening promotion with lung cancer overdiagnosis among {Asian} women}
+      \field{volume}{182}
+      \field{year}{2022}
+      \field{pages}{283\bibrangedash 290}
+      \range{pages}{8}
+    \endentry
+    \entry{hein2022peatland}{article}{}
+      \name{author}{10}{}{%
+        {{un=0,uniquepart=base,hash=ad897f570859c32c657c3453f844dcd4}{%
+           family={Hein},
+           familyi={H\bibinitperiod},
+           given={Lars},
+           giveni={L\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=14a515592cdd1f8ca184414310bc1a4c}{%
+           family={Spadaro},
+           familyi={S\bibinitperiod},
+           given={Joseph\bibnamedelima V.},
+           giveni={J\bibinitperiod\bibinitdelim V\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=0d9b917783511ded9f960b3d8d377325}{%
+           family={Ostro},
+           familyi={O\bibinitperiod},
+           given={Bart},
+           giveni={B\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=375bc708a8c2e2ed01f31b661efbf38b}{%
+           family={Hammer},
+           familyi={H\bibinitperiod},
+           given={Melanie},
+           giveni={M\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=f750071de36cfa0bb9ac5421c9822346}{%
+           family={Sumarga},
+           familyi={S\bibinitperiod},
+           given={Elham},
+           giveni={E\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=3b3d71315356513e1dee36b81b020a7d}{%
+           family={Salmayenti},
+           familyi={S\bibinitperiod},
+           given={Resti},
+           giveni={R\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=260a76191e9f57533b1b33b1ad5f35b2}{%
+           family={Boer},
+           familyi={B\bibinitperiod},
+           given={Rizaldi},
+           giveni={R\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=c50e93fdfd0bc4c8b242dd5bc2703a78}{%
+           family={Tata},
+           familyi={T\bibinitperiod},
+           given={Hesti},
+           giveni={H\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=1a344053eb8839da603116d8c5a4b398}{%
+           family={Atmoko},
+           familyi={A\bibinitperiod},
+           given={Dwi},
+           giveni={D\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=40d23a53644260ab6b99bb15ef1e0055}{%
+           family={Castañeda},
+           familyi={C\bibinitperiod},
+           given={Juan-Pablo},
+           giveni={J\bibinithyphendelim P\bibinitperiod},
+           givenun=0}}%
+      }
+      \strng{namehash}{f79b60899a2f3f5a3a6fa0d98df42283}
+      \strng{fullhash}{8bf9a91a3d6a717b26d390f288029bbb}
+      \strng{bibnamehash}{8bf9a91a3d6a717b26d390f288029bbb}
+      \strng{authorbibnamehash}{8bf9a91a3d6a717b26d390f288029bbb}
+      \strng{authornamehash}{f79b60899a2f3f5a3a6fa0d98df42283}
+      \strng{authorfullhash}{8bf9a91a3d6a717b26d390f288029bbb}
+      \field{sortinit}{H}
+      \field{sortinithash}{23a3aa7c24e56cfa16945d55545109b5}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \true{uniqueprimaryauthor}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Environmental Health}
+      \field{title}{The health impacts of Indonesian peatland fires}
+      \field{volume}{21}
+      \field{year}{2022}
+      \field{pages}{62}
+      \range{pages}{1}
+      \verb{doi}
+      \verb 10.1186/s12940-022-00872-w
+      \endverb
+    \endentry
+    \entry{hill2023lung}{article}{}
+      \true{moreauthor}
+      \true{morelabelname}
+      \name{author}{1}{}{%
+        {{un=0,uniquepart=base,hash=208c61bd172674b1c489592a5b4e9c0c}{%
+           family={Hill},
+           familyi={H\bibinitperiod},
+           given={William},
+           giveni={W\bibinitperiod},
+           givenun=0}}%
+      }
+      \strng{namehash}{9a402c6fac2ce3b6f1a844b8cc63a9e1}
+      \strng{fullhash}{9a402c6fac2ce3b6f1a844b8cc63a9e1}
+      \strng{bibnamehash}{9a402c6fac2ce3b6f1a844b8cc63a9e1}
+      \strng{authorbibnamehash}{9a402c6fac2ce3b6f1a844b8cc63a9e1}
+      \strng{authornamehash}{9a402c6fac2ce3b6f1a844b8cc63a9e1}
+      \strng{authorfullhash}{9a402c6fac2ce3b6f1a844b8cc63a9e1}
+      \field{sortinit}{H}
+      \field{sortinithash}{23a3aa7c24e56cfa16945d55545109b5}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \true{uniqueprimaryauthor}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Nature}
+      \field{title}{Lung adenocarcinoma promotion by air pollutants}
+      \field{volume}{616}
+      \field{year}{2023}
+      \field{pages}{159\bibrangedash 167}
+      \range{pages}{9}
+    \endentry
+    \entry{lee2025sybil}{article}{}
+      \name{author}{8}{}{%
+        {{un=0,uniquepart=base,hash=574d2afad34e0f2b1c422274c60a9891}{%
+           family={Lee},
+           familyi={L\bibinitperiod},
+           given={Jong\bibnamedelima Hyuk},
+           giveni={J\bibinitperiod\bibinitdelim H\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=f809e6bf18fb691d532ae813c44d74da}{%
+           family={Chae},
+           familyi={C\bibinitperiod},
+           given={Kum\bibnamedelima Ju},
+           giveni={K\bibinitperiod\bibinitdelim J\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=19275262ecb7437f10b83360f25e97a4}{%
+           family={Lu},
+           familyi={L\bibinitperiod},
+           given={Michael\bibnamedelima T.},
+           giveni={M\bibinitperiod\bibinitdelim T\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=dcd80d82fa52253ba8514334fa25834a}{%
+           family={Chang},
+           familyi={C\bibinitperiod},
+           given={Yeun-Chung},
+           giveni={Y\bibinithyphendelim C\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=e8e6d303b289e87b4fbd19235b9ad864}{%
+           family={Lee},
+           familyi={L\bibinitperiod},
+           given={Seungho},
+           giveni={S\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=f79f0220fdae90fb6b1e3a823b022e0b}{%
+           family={Goo},
+           familyi={G\bibinitperiod},
+           given={Jin\bibnamedelima Mo},
+           giveni={J\bibinitperiod\bibinitdelim M\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=43de49942d8914e862deb84202459834}{%
+           family={Choi},
+           familyi={C\bibinitperiod},
+           given={Seung\bibnamedelima Ho},
+           giveni={S\bibinitperiod\bibinitdelim H\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=dc97cbc27f4d8b60bad069b220215e7c}{%
+           family={Kim},
+           familyi={K\bibinitperiod},
+           given={Hyungjin},
+           giveni={H\bibinitperiod},
+           givenun=0}}%
+      }
+      \strng{namehash}{2006ab79bf46224ab74cf059270c1ef0}
+      \strng{fullhash}{7c69409db0c0bfd3216e01d8f12ba06c}
+      \strng{bibnamehash}{7c69409db0c0bfd3216e01d8f12ba06c}
+      \strng{authorbibnamehash}{7c69409db0c0bfd3216e01d8f12ba06c}
+      \strng{authornamehash}{2006ab79bf46224ab74cf059270c1ef0}
+      \strng{authorfullhash}{7c69409db0c0bfd3216e01d8f12ba06c}
+      \field{sortinit}{L}
+      \field{sortinithash}{7c47d417cecb1f4bd38d1825c427a61a}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \true{uniqueprimaryauthor}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Radiology}
+      \field{number}{2}
+      \field{title}{External testing of a deep learning model for lung cancer risk from low-dose chest {CT}}
+      \field{volume}{316}
+      \field{year}{2025}
+      \field{pages}{e243393}
+      \range{pages}{-1}
+      \verb{doi}
+      \verb 10.1148/radiol.243393
+      \endverb
+    \endentry
+    \entry{lisberg2018pembrolizumab}{article}{}
+      \true{moreauthor}
+      \true{morelabelname}
+      \name{author}{1}{}{%
+        {{un=0,uniquepart=base,hash=c817e7baa2c84d7027b1e31c1f35a4ee}{%
+           family={Lisberg},
+           familyi={L\bibinitperiod},
+           given={Aaron},
+           giveni={A\bibinitperiod},
+           givenun=0}}%
+      }
+      \strng{namehash}{f4b23888e82eae9f9862ba201fda2a3b}
+      \strng{fullhash}{f4b23888e82eae9f9862ba201fda2a3b}
+      \strng{bibnamehash}{f4b23888e82eae9f9862ba201fda2a3b}
+      \strng{authorbibnamehash}{f4b23888e82eae9f9862ba201fda2a3b}
+      \strng{authornamehash}{f4b23888e82eae9f9862ba201fda2a3b}
+      \strng{authorfullhash}{f4b23888e82eae9f9862ba201fda2a3b}
+      \field{sortinit}{L}
+      \field{sortinithash}{7c47d417cecb1f4bd38d1825c427a61a}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \true{uniqueprimaryauthor}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Journal of Thoracic Oncology}
+      \field{number}{8}
+      \field{title}{A phase {II} study of pembrolizumab in {EGFR}-mutant, {PD-L1}+, tyrosine kinase inhibitor naive patients with advanced {NSCLC}}
+      \field{volume}{13}
+      \field{year}{2018}
+      \field{pages}{1138\bibrangedash 1145}
+      \range{pages}{8}
+    \endentry
+    \entry{mikhael2023sybil}{article}{}
+      \true{moreauthor}
+      \true{morelabelname}
+      \name{author}{1}{}{%
+        {{un=0,uniquepart=base,hash=784a6ce33f6fdd54aaea1eb2901a80dd}{%
+           family={Mikhael},
+           familyi={M\bibinitperiod},
+           given={Peter\bibnamedelima G.},
+           giveni={P\bibinitperiod\bibinitdelim G\bibinitperiod},
+           givenun=0}}%
+      }
+      \strng{namehash}{2bc0aa184421720d2603a8b09336ef2b}
+      \strng{fullhash}{2bc0aa184421720d2603a8b09336ef2b}
+      \strng{bibnamehash}{2bc0aa184421720d2603a8b09336ef2b}
+      \strng{authorbibnamehash}{2bc0aa184421720d2603a8b09336ef2b}
+      \strng{authornamehash}{2bc0aa184421720d2603a8b09336ef2b}
+      \strng{authorfullhash}{2bc0aa184421720d2603a8b09336ef2b}
+      \field{sortinit}{M}
+      \field{sortinithash}{4625c616857f13d17ce56f7d4f97d451}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \true{uniqueprimaryauthor}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Journal of Clinical Oncology}
+      \field{number}{12}
+      \field{title}{Sybil: A validated deep learning model to predict future lung cancer risk from a single low-dose chest computed tomography}
+      \field{volume}{41}
+      \field{year}{2023}
+      \field{pages}{2191\bibrangedash 2200}
+      \range{pages}{10}
+    \endentry
+    \entry{wang2026typhoon}{online}{}
+      \name{author}{1}{}{%
+        {{un=0,uniquepart=base,hash=ad052edea9aa7058e1447c54e9ab9462}{%
+           family={{Reggae Wang}},
+           familyi={R\bibinitperiod}}}%
+      }
+      \strng{namehash}{ad052edea9aa7058e1447c54e9ab9462}
+      \strng{fullhash}{ad052edea9aa7058e1447c54e9ab9462}
+      \strng{bibnamehash}{ad052edea9aa7058e1447c54e9ab9462}
+      \strng{authorbibnamehash}{ad052edea9aa7058e1447c54e9ab9462}
+      \strng{authornamehash}{ad052edea9aa7058e1447c54e9ab9462}
+      \strng{authorfullhash}{ad052edea9aa7058e1447c54e9ab9462}
+      \field{sortinit}{R}
+      \field{sortinithash}{5e1c39a9d46ffb6bebd8f801023a9486}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \true{uniqueprimaryauthor}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{Facebook Reels 短影音；底圖為 Windy.com 空氣污染圖層}
+      \field{title}{薔琵颱風把印尼火燒山的嚴重空污吸上來了}
+      \field{year}{2026}
+      \verb{urlraw}
+      \verb https://www.facebook.com/reel/1440737998160362
+      \endverb
+      \verb{url}
+      \verb https://www.facebook.com/reel/1440737998160362
+      \endverb
+    \endentry
+    \entry{seyyed2021underdiagnosis}{article}{}
+      \true{moreauthor}
+      \true{morelabelname}
+      \name{author}{1}{}{%
+        {{un=0,uniquepart=base,hash=e7060fd3237c4ee2feb4ef57de63010a}{%
+           family={Seyyed-Kalantari},
+           familyi={S\bibinithyphendelim K\bibinitperiod},
+           given={Laleh},
+           giveni={L\bibinitperiod},
+           givenun=0}}%
+      }
+      \strng{namehash}{021f9b28c5020ffe406e53578c3830db}
+      \strng{fullhash}{021f9b28c5020ffe406e53578c3830db}
+      \strng{bibnamehash}{021f9b28c5020ffe406e53578c3830db}
+      \strng{authorbibnamehash}{021f9b28c5020ffe406e53578c3830db}
+      \strng{authornamehash}{021f9b28c5020ffe406e53578c3830db}
+      \strng{authorfullhash}{021f9b28c5020ffe406e53578c3830db}
+      \field{sortinit}{S}
+      \field{sortinithash}{b164b07b29984b41daf1e85279fbc5ab}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \true{uniqueprimaryauthor}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Nature Medicine}
+      \field{title}{Underdiagnosis bias of artificial intelligence algorithms applied to chest radiographs in under-served patient populations}
+      \field{volume}{27}
+      \field{year}{2021}
+      \field{pages}{2176\bibrangedash 2182}
+      \range{pages}{7}
+    \endentry
+    \entry{wang2019emphysema}{article}{}
+      \true{moreauthor}
+      \true{morelabelname}
+      \name{author}{1}{}{%
+        {{un=1,uniquepart=given,hash=00b734eb3fb588e4c6c94e4271080d0b}{%
+           family={Wang},
+           familyi={W\bibinitperiod},
+           given={Meng},
+           giveni={M\bibinitperiod},
+           givenun=1}}%
+      }
+      \strng{namehash}{e05375cd51d39eb30204ed89af5135f3}
+      \strng{fullhash}{e05375cd51d39eb30204ed89af5135f3}
+      \strng{bibnamehash}{e05375cd51d39eb30204ed89af5135f3}
+      \strng{authorbibnamehash}{e05375cd51d39eb30204ed89af5135f3}
+      \strng{authornamehash}{e05375cd51d39eb30204ed89af5135f3}
+      \strng{authorfullhash}{e05375cd51d39eb30204ed89af5135f3}
+      \field{sortinit}{W}
+      \field{sortinithash}{4315d78024d0cea9b57a0c6f0e35ed0d}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \true{uniqueprimaryauthor}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{JAMA}
+      \field{number}{6}
+      \field{title}{Association between long-term exposure to ambient air pollution and change in quantitatively assessed emphysema and lung function}
+      \field{volume}{322}
+      \field{year}{2019}
+      \field{pages}{546\bibrangedash 556}
+      \range{pages}{11}
+    \endentry
+    \entry{wilson2025peat}{article}{}
+      \name{author}{8}{}{%
+        {{un=0,uniquepart=base,hash=884191aabe264d3d14bc3eef99903190}{%
+           family={Wilson},
+           familyi={W\bibinitperiod},
+           given={Amy\bibnamedelima L.},
+           giveni={A\bibinitperiod\bibinitdelim L\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=02850df7612612bec237ef5a6f756789}{%
+           family={Cui},
+           familyi={C\bibinitperiod},
+           given={Wuquan},
+           giveni={W\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=edb5d0a1efebef52c3072111d8eefe6a}{%
+           family={Hu},
+           familyi={H\bibinitperiod},
+           given={Yuqi},
+           giveni={Y\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=e5fd8122d1a62ce0501b75043e070332}{%
+           family={Chiapasco},
+           familyi={C\bibinitperiod},
+           given={Marta},
+           giveni={M\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=ca41744bf2379567baec27e185ada3ae}{%
+           family={Rein},
+           familyi={R\bibinitperiod},
+           given={Guillermo},
+           giveni={G\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=737433ff4f78a81a7362487f4c46200c}{%
+           family={Porter},
+           familyi={P\bibinitperiod},
+           given={Alexandra\bibnamedelima E.},
+           giveni={A\bibinitperiod\bibinitdelim E\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=c02e50446229173fd09a0f2c039661f9}{%
+           family={Fowler},
+           familyi={F\bibinitperiod},
+           given={Geoff},
+           giveni={G\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=d7fbc83dd8c247db69af4bd14f8226e4}{%
+           family={Stettler},
+           familyi={S\bibinitperiod},
+           given={Marc\bibnamedelimb E.\bibnamedelimi J.},
+           giveni={M\bibinitperiod\bibinitdelim E\bibinitperiod\bibinitdelim J\bibinitperiod},
+           givenun=0}}%
+      }
+      \strng{namehash}{b1208c31e1e6fc25ba3e4af82efd27c3}
+      \strng{fullhash}{1c0460f775808225f1b64bf3e626dc6c}
+      \strng{bibnamehash}{1c0460f775808225f1b64bf3e626dc6c}
+      \strng{authorbibnamehash}{1c0460f775808225f1b64bf3e626dc6c}
+      \strng{authornamehash}{b1208c31e1e6fc25ba3e4af82efd27c3}
+      \strng{authorfullhash}{1c0460f775808225f1b64bf3e626dc6c}
+      \field{sortinit}{W}
+      \field{sortinithash}{4315d78024d0cea9b57a0c6f0e35ed0d}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \true{uniqueprimaryauthor}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Environmental Science: Atmospheres}
+      \field{title}{Particles emitted from smouldering peat: size-resolved composition and emission factors}
+      \field{volume}{5}
+      \field{year}{2025}
+      \field{pages}{348\bibrangedash 366}
+      \range{pages}{19}
+      \verb{doi}
+      \verb 10.1039/d4ea00124a
+      \endverb
+    \endentry
+    \entry{wrangle2013azacytidine}{article}{}
+      \true{moreauthor}
+      \true{morelabelname}
+      \name{author}{3}{}{%
+        {{un=0,uniquepart=base,hash=d83c618b26c5f6a5d2ce013c06459343}{%
+           family={Wrangle},
+           familyi={W\bibinitperiod},
+           given={John},
+           giveni={J\bibinitperiod},
+           givenun=0}}%
+        {{un=1,uniquepart=given,hash=f27ec46ccd272a021fd78bdac92dd490}{%
+           family={Wang},
+           familyi={W\bibinitperiod},
+           given={Wei},
+           giveni={W\bibinitperiod},
+           givenun=1}}%
+        {{un=0,uniquepart=base,hash=7bc27ab8ee7e3f0e7d5bfc9609b799c8}{%
+           family={Koch},
+           familyi={K\bibinitperiod},
+           given={Alexander},
+           giveni={A\bibinitperiod},
+           givenun=0}}%
+      }
+      \strng{namehash}{043440ce5173f5239734597f2a584b2f}
+      \strng{fullhash}{2589716efce788bbdcea39ac293fdff6}
+      \strng{bibnamehash}{2589716efce788bbdcea39ac293fdff6}
+      \strng{authorbibnamehash}{2589716efce788bbdcea39ac293fdff6}
+      \strng{authornamehash}{043440ce5173f5239734597f2a584b2f}
+      \strng{authorfullhash}{2589716efce788bbdcea39ac293fdff6}
+      \field{sortinit}{W}
+      \field{sortinithash}{4315d78024d0cea9b57a0c6f0e35ed0d}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \true{uniqueprimaryauthor}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Oncotarget}
+      \field{title}{Alterations of immune response of non-small cell lung cancer with azacytidine}
+      \field{year}{2013}
+      \verb{doi}
+      \verb 10.18632/oncotarget.1542
+      \endverb
+    \endentry
+    \entry{ye2026mtmae}{article}{}
+      \name{author}{11}{}{%
+        {{un=0,uniquepart=base,hash=982635ac505e247050cf9b81acd24dbf}{%
+           family={Ye},
+           familyi={Y\bibinitperiod},
+           given={Ying-Zhen},
+           giveni={Y\bibinithyphendelim Z\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=03ec4628cf39b92c5425ead2927b703c}{%
+           family={Chou},
+           familyi={C\bibinitperiod},
+           given={Pei-Yu},
+           giveni={P\bibinithyphendelim Y\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=e6def4445d0f5757a343b28d198017d2}{%
+           family={Ou},
+           familyi={O\bibinitperiod},
+           given={De-Xiang},
+           giveni={D\bibinithyphendelim X\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=35fe425b45cc9116f9c213d75d79c295}{%
+           family={Tai},
+           familyi={T\bibinitperiod},
+           given={Wei-Hsuan},
+           giveni={W\bibinithyphendelim H\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=ce95d4c98680eb58d0534a8ab86a0d94}{%
+           family={Yu},
+           familyi={Y\bibinitperiod},
+           given={Chong-Jen},
+           giveni={C\bibinithyphendelim J\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=7823f8bc3108df85425e502b15bced9b}{%
+           family={Lin},
+           familyi={L\bibinitperiod},
+           given={Shu-Yung},
+           giveni={S\bibinithyphendelim Y\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=42af8301e8c69b64959dfba7aa83370c}{%
+           family={Chen},
+           familyi={C\bibinitperiod},
+           given={Yen-Fu},
+           giveni={Y\bibinithyphendelim F\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=65e7287a6715dff8f224841cd2213788}{%
+           family={Wang},
+           familyi={W\bibinitperiod},
+           given={Cheng-Yi},
+           giveni={C\bibinithyphendelim Y\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=7f3a6cc55ed5438b9133e9a57e3025b6}{%
+           family={Liu},
+           familyi={L\bibinitperiod},
+           given={Chin-Hsin},
+           giveni={C\bibinithyphendelim H\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=50b9dbea4f386384f2ac59ff23777eec}{%
+           family={Lee},
+           familyi={L\bibinitperiod},
+           given={Chi-En},
+           giveni={C\bibinithyphendelim E\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=593f1d04dba277767ccc82b195c0b765}{%
+           family={Chen},
+           familyi={C\bibinitperiod},
+           given={Chung-Ming},
+           giveni={C\bibinithyphendelim M\bibinitperiod},
+           givenun=0}}%
+      }
+      \strng{namehash}{23277f9d50f123438ea62875cc5b5a3b}
+      \strng{fullhash}{5133098e9f2c92820c1d9f5a6ae154d9}
+      \strng{bibnamehash}{5133098e9f2c92820c1d9f5a6ae154d9}
+      \strng{authorbibnamehash}{5133098e9f2c92820c1d9f5a6ae154d9}
+      \strng{authornamehash}{23277f9d50f123438ea62875cc5b5a3b}
+      \strng{authorfullhash}{5133098e9f2c92820c1d9f5a6ae154d9}
+      \field{sortinit}{Y}
+      \field{sortinithash}{fd67ad5a9ef0f7456bdd9aab10fe1495}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \true{uniqueprimaryauthor}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Scientific Reports}
+      \field{title}{A multi-task masked autoencoder with {GAN}-based augmentation for {PD-L1} prediction from chest {CT} images}
+      \field{volume}{16}
+      \field{year}{2026}
+      \field{pages}{18617}
+      \range{pages}{1}
+      \verb{doi}
+      \verb 10.1038/s41598-026-49064-3
+      \endverb
+    \endentry
+    \entry{cna2026dust}{online}{}
+      \name{author}{1}{}{%
+        {{un=0,uniquepart=base,hash=a506ee098edf2000b4c2af013add570a}{%
+           family={{中央社}},
+           familyi={中\bibinitperiod}}}%
+      }
+      \strng{namehash}{a506ee098edf2000b4c2af013add570a}
+      \strng{fullhash}{a506ee098edf2000b4c2af013add570a}
+      \strng{bibnamehash}{a506ee098edf2000b4c2af013add570a}
+      \strng{authorbibnamehash}{a506ee098edf2000b4c2af013add570a}
+      \strng{authornamehash}{a506ee098edf2000b4c2af013add570a}
+      \strng{authorfullhash}{a506ee098edf2000b4c2af013add570a}
+      \field{sortinit}{中}
+      \field{sortinithash}{172bfecf596f0f4c156f1720d835724a}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \true{uniqueprimaryauthor}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{day}{22}
+      \field{month}{10}
+      \field{title}{強風引發揚塵 雲林麥寮罕見空氣品質褐紅警報}
+      \field{year}{2026}
+      \field{dateera}{ce}
+      \verb{urlraw}
+      \verb https://cna.com.tw/news/ahel/202610220211.aspx
+      \endverb
+      \verb{url}
+      \verb https://cna.com.tw/news/ahel/202610220211.aspx
+      \endverb
+    \endentry
+  \enddatalist
+  \datalist[entry]{apa/global//global/global}
+    \entry{chang2024talent}{article}{}
+      \true{moreauthor}
+      \true{morelabelname}
+      \name{author}{1}{}{%
+        {{un=0,uniquepart=base,hash=8df6dda5da38051d988befd97f85fb39}{%
+           family={Chang},
+           familyi={C\bibinitperiod},
+           given={Gee-Chen},
+           giveni={G\bibinithyphendelim C\bibinitperiod},
+           givenun=0}}%
+      }
+      \strng{namehash}{2396584fbafe33b938b606270f20753c}
+      \strng{fullhash}{2396584fbafe33b938b606270f20753c}
+      \strng{bibnamehash}{2396584fbafe33b938b606270f20753c}
+      \strng{authorbibnamehash}{2396584fbafe33b938b606270f20753c}
+      \strng{authornamehash}{2396584fbafe33b938b606270f20753c}
+      \strng{authorfullhash}{2396584fbafe33b938b606270f20753c}
+      \field{sortinit}{C}
+      \field{sortinithash}{4d103a86280481745c9c897c925753c0}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \true{uniqueprimaryauthor}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{The Lancet Respiratory Medicine}
+      \field{number}{2}
+      \field{title}{Low-dose {CT} screening among never-smokers with or without a family history of lung cancer in {Taiwan}: a prospective cohort study}
+      \field{volume}{12}
+      \field{year}{2024}
+      \field{pages}{141\bibrangedash 152}
+      \range{pages}{12}
+    \endentry
+    \entry{diazgay2025mutagenic}{article}{}
+      \true{moreauthor}
+      \true{morelabelname}
+      \name{author}{3}{}{%
+        {{un=0,uniquepart=base,hash=3df45e6fbdeb745e55dfd95bf78384cf}{%
+           family={Díaz-Gay},
+           familyi={D\bibinithyphendelim G\bibinitperiod},
+           given={Marcos},
+           giveni={M\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=c23bf8977db4becbbd5b8aaf0823b043}{%
+           family={Zhang},
+           familyi={Z\bibinitperiod},
+           given={Tongwu},
+           giveni={T\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=edda25ee729414021efb7568bdb071e6}{%
+           family={Hoang},
+           familyi={H\bibinitperiod},
+           given={Phuc\bibnamedelima H.},
+           giveni={P\bibinitperiod\bibinitdelim H\bibinitperiod},
+           givenun=0}}%
+      }
+      \strng{namehash}{f8411ac9e0d59c135e8bafe1f18117cb}
+      \strng{fullhash}{5a710f6fc0ca8ddd8b976e44f1f7b38a}
+      \strng{bibnamehash}{5a710f6fc0ca8ddd8b976e44f1f7b38a}
+      \strng{authorbibnamehash}{5a710f6fc0ca8ddd8b976e44f1f7b38a}
+      \strng{authornamehash}{f8411ac9e0d59c135e8bafe1f18117cb}
+      \strng{authorfullhash}{5a710f6fc0ca8ddd8b976e44f1f7b38a}
+      \field{sortinit}{D}
+      \field{sortinithash}{6f385f66841fb5e82009dc833c761848}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \true{uniqueprimaryauthor}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Nature}
+      \field{number}{8075}
+      \field{title}{The mutagenic forces shaping the genomes of lung cancer in never smokers}
+      \field{volume}{644}
+      \field{year}{2025}
+      \field{pages}{133\bibrangedash 144}
+      \range{pages}{12}
+      \verb{doi}
+      \verb 10.1038/s41586-025-09219-0
+      \endverb
+    \endentry
+    \entry{dong2017egfr}{article}{}
+      \name{author}{13}{}{%
+        {{un=0,uniquepart=base,hash=11e591e511b382bc5626a83ac71be910}{%
+           family={Dong},
+           familyi={D\bibinitperiod},
+           given={Zhong-Yi},
+           giveni={Z\bibinithyphendelim Y\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=bcaed2710324d3048a3870c46f3e7ca3}{%
+           family={Zhang},
+           familyi={Z\bibinitperiod},
+           given={Jia-Tao},
+           giveni={J\bibinithyphendelim T\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=8d101db7e6975d4b4dcaab0f35901d9c}{%
+           family={Liu},
+           familyi={L\bibinitperiod},
+           given={Si-Yang},
+           giveni={S\bibinithyphendelim Y\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=db4d1a8f4e413bf3334d60a4e29c64e0}{%
+           family={Su},
+           familyi={S\bibinitperiod},
+           given={Jian},
+           giveni={J\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=03ae9f31823ca904e5b163319d310224}{%
+           family={Zhang},
+           familyi={Z\bibinitperiod},
+           given={Chao},
+           giveni={C\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=e6f29a95013a4d2fea928d474f2c6704}{%
+           family={Xie},
+           familyi={X\bibinitperiod},
+           given={Zhi},
+           giveni={Z\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=8319cc9196cb287cd85a7eeb8cce7c3f}{%
+           family={Zhou},
+           familyi={Z\bibinitperiod},
+           given={Qing},
+           giveni={Q\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=a4b123e4c659b3393a40231f3238ae5a}{%
+           family={Tu},
+           familyi={T\bibinitperiod},
+           given={Hai-Yan},
+           giveni={H\bibinithyphendelim Y\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=2bd4c920a0a447d4f50762fa980f7102}{%
+           family={Xu},
+           familyi={X\bibinitperiod},
+           given={Chong-Rui},
+           giveni={C\bibinithyphendelim R\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=da2cd618fb23c150ec7dd97453528077}{%
+           family={Yan},
+           familyi={Y\bibinitperiod},
+           given={Li-Xu},
+           giveni={L\bibinithyphendelim X\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=4cca5ed0ae567aa384657dc6863f9395}{%
+           family={Li},
+           familyi={L\bibinitperiod},
+           given={Yu-Fa},
+           giveni={Y\bibinithyphendelim F\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=307e51b6f4d84788908992e9552f635f}{%
+           family={Zhong},
+           familyi={Z\bibinitperiod},
+           given={Wen-Zhao},
+           giveni={W\bibinithyphendelim Z\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=b73374f8d146676210b9574b6dfb8a79}{%
+           family={Wu},
+           familyi={W\bibinitperiod},
+           given={Yi-Long},
+           giveni={Y\bibinithyphendelim L\bibinitperiod},
+           givenun=0}}%
+      }
+      \strng{namehash}{a6d6cae2bb947a6690cc1e446dc53470}
+      \strng{fullhash}{f8e561686fcc7d1af75f9e04ebf1b637}
+      \strng{bibnamehash}{f8e561686fcc7d1af75f9e04ebf1b637}
+      \strng{authorbibnamehash}{f8e561686fcc7d1af75f9e04ebf1b637}
+      \strng{authornamehash}{a6d6cae2bb947a6690cc1e446dc53470}
+      \strng{authorfullhash}{f8e561686fcc7d1af75f9e04ebf1b637}
+      \field{sortinit}{D}
+      \field{sortinithash}{6f385f66841fb5e82009dc833c761848}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \true{uniqueprimaryauthor}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{OncoImmunology}
+      \field{number}{11}
+      \field{title}{{EGFR} mutation correlates with uninflamed phenotype and weak immunogenicity, causing impaired response to {PD-1} blockade in non-small cell lung cancer}
+      \field{volume}{6}
+      \field{year}{2017}
+      \field{pages}{e1356145}
+      \range{pages}{-1}
+      \verb{doi}
+      \verb 10.1080/2162402X.2017.1356145
+      \endverb
+    \endentry
+    \entry{gao2022overdiagnosis}{article}{}
+      \true{moreauthor}
+      \true{morelabelname}
+      \name{author}{1}{}{%
+        {{un=0,uniquepart=base,hash=e941c8e3f9d8b31403ab502ae3e4bf08}{%
+           family={Gao},
+           familyi={G\bibinitperiod},
+           given={Wayne},
+           giveni={W\bibinitperiod},
+           givenun=0}}%
+      }
+      \strng{namehash}{51583be8b987161ec4a3b35ab259f805}
+      \strng{fullhash}{51583be8b987161ec4a3b35ab259f805}
+      \strng{bibnamehash}{51583be8b987161ec4a3b35ab259f805}
+      \strng{authorbibnamehash}{51583be8b987161ec4a3b35ab259f805}
+      \strng{authornamehash}{51583be8b987161ec4a3b35ab259f805}
+      \strng{authorfullhash}{51583be8b987161ec4a3b35ab259f805}
+      \field{sortinit}{G}
+      \field{sortinithash}{32d67eca0634bf53703493fb1090a2e8}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \true{uniqueprimaryauthor}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{JAMA Internal Medicine}
+      \field{number}{3}
+      \field{title}{Association of computed tomographic screening promotion with lung cancer overdiagnosis among {Asian} women}
+      \field{volume}{182}
+      \field{year}{2022}
+      \field{pages}{283\bibrangedash 290}
+      \range{pages}{8}
+    \endentry
+    \entry{hein2022peatland}{article}{}
+      \name{author}{10}{}{%
+        {{un=0,uniquepart=base,hash=ad897f570859c32c657c3453f844dcd4}{%
+           family={Hein},
+           familyi={H\bibinitperiod},
+           given={Lars},
+           giveni={L\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=14a515592cdd1f8ca184414310bc1a4c}{%
+           family={Spadaro},
+           familyi={S\bibinitperiod},
+           given={Joseph\bibnamedelima V.},
+           giveni={J\bibinitperiod\bibinitdelim V\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=0d9b917783511ded9f960b3d8d377325}{%
+           family={Ostro},
+           familyi={O\bibinitperiod},
+           given={Bart},
+           giveni={B\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=375bc708a8c2e2ed01f31b661efbf38b}{%
+           family={Hammer},
+           familyi={H\bibinitperiod},
+           given={Melanie},
+           giveni={M\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=f750071de36cfa0bb9ac5421c9822346}{%
+           family={Sumarga},
+           familyi={S\bibinitperiod},
+           given={Elham},
+           giveni={E\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=3b3d71315356513e1dee36b81b020a7d}{%
+           family={Salmayenti},
+           familyi={S\bibinitperiod},
+           given={Resti},
+           giveni={R\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=260a76191e9f57533b1b33b1ad5f35b2}{%
+           family={Boer},
+           familyi={B\bibinitperiod},
+           given={Rizaldi},
+           giveni={R\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=c50e93fdfd0bc4c8b242dd5bc2703a78}{%
+           family={Tata},
+           familyi={T\bibinitperiod},
+           given={Hesti},
+           giveni={H\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=1a344053eb8839da603116d8c5a4b398}{%
+           family={Atmoko},
+           familyi={A\bibinitperiod},
+           given={Dwi},
+           giveni={D\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=40d23a53644260ab6b99bb15ef1e0055}{%
+           family={Castañeda},
+           familyi={C\bibinitperiod},
+           given={Juan-Pablo},
+           giveni={J\bibinithyphendelim P\bibinitperiod},
+           givenun=0}}%
+      }
+      \strng{namehash}{f79b60899a2f3f5a3a6fa0d98df42283}
+      \strng{fullhash}{8bf9a91a3d6a717b26d390f288029bbb}
+      \strng{bibnamehash}{8bf9a91a3d6a717b26d390f288029bbb}
+      \strng{authorbibnamehash}{8bf9a91a3d6a717b26d390f288029bbb}
+      \strng{authornamehash}{f79b60899a2f3f5a3a6fa0d98df42283}
+      \strng{authorfullhash}{8bf9a91a3d6a717b26d390f288029bbb}
+      \field{sortinit}{H}
+      \field{sortinithash}{23a3aa7c24e56cfa16945d55545109b5}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \true{uniqueprimaryauthor}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Environmental Health}
+      \field{title}{The health impacts of Indonesian peatland fires}
+      \field{volume}{21}
+      \field{year}{2022}
+      \field{pages}{62}
+      \range{pages}{1}
+      \verb{doi}
+      \verb 10.1186/s12940-022-00872-w
+      \endverb
+    \endentry
+    \entry{hill2023lung}{article}{}
+      \true{moreauthor}
+      \true{morelabelname}
+      \name{author}{1}{}{%
+        {{un=0,uniquepart=base,hash=208c61bd172674b1c489592a5b4e9c0c}{%
+           family={Hill},
+           familyi={H\bibinitperiod},
+           given={William},
+           giveni={W\bibinitperiod},
+           givenun=0}}%
+      }
+      \strng{namehash}{9a402c6fac2ce3b6f1a844b8cc63a9e1}
+      \strng{fullhash}{9a402c6fac2ce3b6f1a844b8cc63a9e1}
+      \strng{bibnamehash}{9a402c6fac2ce3b6f1a844b8cc63a9e1}
+      \strng{authorbibnamehash}{9a402c6fac2ce3b6f1a844b8cc63a9e1}
+      \strng{authornamehash}{9a402c6fac2ce3b6f1a844b8cc63a9e1}
+      \strng{authorfullhash}{9a402c6fac2ce3b6f1a844b8cc63a9e1}
+      \field{sortinit}{H}
+      \field{sortinithash}{23a3aa7c24e56cfa16945d55545109b5}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \true{uniqueprimaryauthor}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Nature}
+      \field{title}{Lung adenocarcinoma promotion by air pollutants}
+      \field{volume}{616}
+      \field{year}{2023}
+      \field{pages}{159\bibrangedash 167}
+      \range{pages}{9}
+    \endentry
+    \entry{lee2025sybil}{article}{}
+      \name{author}{8}{}{%
+        {{un=0,uniquepart=base,hash=574d2afad34e0f2b1c422274c60a9891}{%
+           family={Lee},
+           familyi={L\bibinitperiod},
+           given={Jong\bibnamedelima Hyuk},
+           giveni={J\bibinitperiod\bibinitdelim H\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=f809e6bf18fb691d532ae813c44d74da}{%
+           family={Chae},
+           familyi={C\bibinitperiod},
+           given={Kum\bibnamedelima Ju},
+           giveni={K\bibinitperiod\bibinitdelim J\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=19275262ecb7437f10b83360f25e97a4}{%
+           family={Lu},
+           familyi={L\bibinitperiod},
+           given={Michael\bibnamedelima T.},
+           giveni={M\bibinitperiod\bibinitdelim T\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=dcd80d82fa52253ba8514334fa25834a}{%
+           family={Chang},
+           familyi={C\bibinitperiod},
+           given={Yeun-Chung},
+           giveni={Y\bibinithyphendelim C\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=e8e6d303b289e87b4fbd19235b9ad864}{%
+           family={Lee},
+           familyi={L\bibinitperiod},
+           given={Seungho},
+           giveni={S\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=f79f0220fdae90fb6b1e3a823b022e0b}{%
+           family={Goo},
+           familyi={G\bibinitperiod},
+           given={Jin\bibnamedelima Mo},
+           giveni={J\bibinitperiod\bibinitdelim M\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=43de49942d8914e862deb84202459834}{%
+           family={Choi},
+           familyi={C\bibinitperiod},
+           given={Seung\bibnamedelima Ho},
+           giveni={S\bibinitperiod\bibinitdelim H\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=dc97cbc27f4d8b60bad069b220215e7c}{%
+           family={Kim},
+           familyi={K\bibinitperiod},
+           given={Hyungjin},
+           giveni={H\bibinitperiod},
+           givenun=0}}%
+      }
+      \strng{namehash}{2006ab79bf46224ab74cf059270c1ef0}
+      \strng{fullhash}{7c69409db0c0bfd3216e01d8f12ba06c}
+      \strng{bibnamehash}{7c69409db0c0bfd3216e01d8f12ba06c}
+      \strng{authorbibnamehash}{7c69409db0c0bfd3216e01d8f12ba06c}
+      \strng{authornamehash}{2006ab79bf46224ab74cf059270c1ef0}
+      \strng{authorfullhash}{7c69409db0c0bfd3216e01d8f12ba06c}
+      \field{sortinit}{L}
+      \field{sortinithash}{7c47d417cecb1f4bd38d1825c427a61a}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \true{uniqueprimaryauthor}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Radiology}
+      \field{number}{2}
+      \field{title}{External testing of a deep learning model for lung cancer risk from low-dose chest {CT}}
+      \field{volume}{316}
+      \field{year}{2025}
+      \field{pages}{e243393}
+      \range{pages}{-1}
+      \verb{doi}
+      \verb 10.1148/radiol.243393
+      \endverb
+    \endentry
+    \entry{lisberg2018pembrolizumab}{article}{}
+      \true{moreauthor}
+      \true{morelabelname}
+      \name{author}{1}{}{%
+        {{un=0,uniquepart=base,hash=c817e7baa2c84d7027b1e31c1f35a4ee}{%
+           family={Lisberg},
+           familyi={L\bibinitperiod},
+           given={Aaron},
+           giveni={A\bibinitperiod},
+           givenun=0}}%
+      }
+      \strng{namehash}{f4b23888e82eae9f9862ba201fda2a3b}
+      \strng{fullhash}{f4b23888e82eae9f9862ba201fda2a3b}
+      \strng{bibnamehash}{f4b23888e82eae9f9862ba201fda2a3b}
+      \strng{authorbibnamehash}{f4b23888e82eae9f9862ba201fda2a3b}
+      \strng{authornamehash}{f4b23888e82eae9f9862ba201fda2a3b}
+      \strng{authorfullhash}{f4b23888e82eae9f9862ba201fda2a3b}
+      \field{sortinit}{L}
+      \field{sortinithash}{7c47d417cecb1f4bd38d1825c427a61a}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \true{uniqueprimaryauthor}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Journal of Thoracic Oncology}
+      \field{number}{8}
+      \field{title}{A phase {II} study of pembrolizumab in {EGFR}-mutant, {PD-L1}+, tyrosine kinase inhibitor naive patients with advanced {NSCLC}}
+      \field{volume}{13}
+      \field{year}{2018}
+      \field{pages}{1138\bibrangedash 1145}
+      \range{pages}{8}
+    \endentry
+    \entry{mikhael2023sybil}{article}{}
+      \true{moreauthor}
+      \true{morelabelname}
+      \name{author}{1}{}{%
+        {{un=0,uniquepart=base,hash=784a6ce33f6fdd54aaea1eb2901a80dd}{%
+           family={Mikhael},
+           familyi={M\bibinitperiod},
+           given={Peter\bibnamedelima G.},
+           giveni={P\bibinitperiod\bibinitdelim G\bibinitperiod},
+           givenun=0}}%
+      }
+      \strng{namehash}{2bc0aa184421720d2603a8b09336ef2b}
+      \strng{fullhash}{2bc0aa184421720d2603a8b09336ef2b}
+      \strng{bibnamehash}{2bc0aa184421720d2603a8b09336ef2b}
+      \strng{authorbibnamehash}{2bc0aa184421720d2603a8b09336ef2b}
+      \strng{authornamehash}{2bc0aa184421720d2603a8b09336ef2b}
+      \strng{authorfullhash}{2bc0aa184421720d2603a8b09336ef2b}
+      \field{sortinit}{M}
+      \field{sortinithash}{4625c616857f13d17ce56f7d4f97d451}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \true{uniqueprimaryauthor}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Journal of Clinical Oncology}
+      \field{number}{12}
+      \field{title}{Sybil: A validated deep learning model to predict future lung cancer risk from a single low-dose chest computed tomography}
+      \field{volume}{41}
+      \field{year}{2023}
+      \field{pages}{2191\bibrangedash 2200}
+      \range{pages}{10}
+    \endentry
+    \entry{wang2026typhoon}{online}{}
+      \name{author}{1}{}{%
+        {{un=0,uniquepart=base,hash=ad052edea9aa7058e1447c54e9ab9462}{%
+           family={{Reggae Wang}},
+           familyi={R\bibinitperiod}}}%
+      }
+      \strng{namehash}{ad052edea9aa7058e1447c54e9ab9462}
+      \strng{fullhash}{ad052edea9aa7058e1447c54e9ab9462}
+      \strng{bibnamehash}{ad052edea9aa7058e1447c54e9ab9462}
+      \strng{authorbibnamehash}{ad052edea9aa7058e1447c54e9ab9462}
+      \strng{authornamehash}{ad052edea9aa7058e1447c54e9ab9462}
+      \strng{authorfullhash}{ad052edea9aa7058e1447c54e9ab9462}
+      \field{sortinit}{R}
+      \field{sortinithash}{5e1c39a9d46ffb6bebd8f801023a9486}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \true{uniqueprimaryauthor}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{Facebook Reels 短影音；底圖為 Windy.com 空氣污染圖層}
+      \field{title}{薔琵颱風把印尼火燒山的嚴重空污吸上來了}
+      \field{year}{2026}
+      \verb{urlraw}
+      \verb https://www.facebook.com/reel/1440737998160362
+      \endverb
+      \verb{url}
+      \verb https://www.facebook.com/reel/1440737998160362
+      \endverb
+    \endentry
+    \entry{seyyed2021underdiagnosis}{article}{}
+      \true{moreauthor}
+      \true{morelabelname}
+      \name{author}{1}{}{%
+        {{un=0,uniquepart=base,hash=e7060fd3237c4ee2feb4ef57de63010a}{%
+           family={Seyyed-Kalantari},
+           familyi={S\bibinithyphendelim K\bibinitperiod},
+           given={Laleh},
+           giveni={L\bibinitperiod},
+           givenun=0}}%
+      }
+      \strng{namehash}{021f9b28c5020ffe406e53578c3830db}
+      \strng{fullhash}{021f9b28c5020ffe406e53578c3830db}
+      \strng{bibnamehash}{021f9b28c5020ffe406e53578c3830db}
+      \strng{authorbibnamehash}{021f9b28c5020ffe406e53578c3830db}
+      \strng{authornamehash}{021f9b28c5020ffe406e53578c3830db}
+      \strng{authorfullhash}{021f9b28c5020ffe406e53578c3830db}
+      \field{sortinit}{S}
+      \field{sortinithash}{b164b07b29984b41daf1e85279fbc5ab}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \true{uniqueprimaryauthor}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Nature Medicine}
+      \field{title}{Underdiagnosis bias of artificial intelligence algorithms applied to chest radiographs in under-served patient populations}
+      \field{volume}{27}
+      \field{year}{2021}
+      \field{pages}{2176\bibrangedash 2182}
+      \range{pages}{7}
+    \endentry
+    \entry{wang2019emphysema}{article}{}
+      \true{moreauthor}
+      \true{morelabelname}
+      \name{author}{1}{}{%
+        {{un=1,uniquepart=given,hash=00b734eb3fb588e4c6c94e4271080d0b}{%
+           family={Wang},
+           familyi={W\bibinitperiod},
+           given={Meng},
+           giveni={M\bibinitperiod},
+           givenun=1}}%
+      }
+      \strng{namehash}{e05375cd51d39eb30204ed89af5135f3}
+      \strng{fullhash}{e05375cd51d39eb30204ed89af5135f3}
+      \strng{bibnamehash}{e05375cd51d39eb30204ed89af5135f3}
+      \strng{authorbibnamehash}{e05375cd51d39eb30204ed89af5135f3}
+      \strng{authornamehash}{e05375cd51d39eb30204ed89af5135f3}
+      \strng{authorfullhash}{e05375cd51d39eb30204ed89af5135f3}
+      \field{sortinit}{W}
+      \field{sortinithash}{4315d78024d0cea9b57a0c6f0e35ed0d}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \true{uniqueprimaryauthor}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{JAMA}
+      \field{number}{6}
+      \field{title}{Association between long-term exposure to ambient air pollution and change in quantitatively assessed emphysema and lung function}
+      \field{volume}{322}
+      \field{year}{2019}
+      \field{pages}{546\bibrangedash 556}
+      \range{pages}{11}
+    \endentry
+    \entry{wilson2025peat}{article}{}
+      \name{author}{8}{}{%
+        {{un=0,uniquepart=base,hash=884191aabe264d3d14bc3eef99903190}{%
+           family={Wilson},
+           familyi={W\bibinitperiod},
+           given={Amy\bibnamedelima L.},
+           giveni={A\bibinitperiod\bibinitdelim L\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=02850df7612612bec237ef5a6f756789}{%
+           family={Cui},
+           familyi={C\bibinitperiod},
+           given={Wuquan},
+           giveni={W\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=edb5d0a1efebef52c3072111d8eefe6a}{%
+           family={Hu},
+           familyi={H\bibinitperiod},
+           given={Yuqi},
+           giveni={Y\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=e5fd8122d1a62ce0501b75043e070332}{%
+           family={Chiapasco},
+           familyi={C\bibinitperiod},
+           given={Marta},
+           giveni={M\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=ca41744bf2379567baec27e185ada3ae}{%
+           family={Rein},
+           familyi={R\bibinitperiod},
+           given={Guillermo},
+           giveni={G\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=737433ff4f78a81a7362487f4c46200c}{%
+           family={Porter},
+           familyi={P\bibinitperiod},
+           given={Alexandra\bibnamedelima E.},
+           giveni={A\bibinitperiod\bibinitdelim E\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=c02e50446229173fd09a0f2c039661f9}{%
+           family={Fowler},
+           familyi={F\bibinitperiod},
+           given={Geoff},
+           giveni={G\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=d7fbc83dd8c247db69af4bd14f8226e4}{%
+           family={Stettler},
+           familyi={S\bibinitperiod},
+           given={Marc\bibnamedelimb E.\bibnamedelimi J.},
+           giveni={M\bibinitperiod\bibinitdelim E\bibinitperiod\bibinitdelim J\bibinitperiod},
+           givenun=0}}%
+      }
+      \strng{namehash}{b1208c31e1e6fc25ba3e4af82efd27c3}
+      \strng{fullhash}{1c0460f775808225f1b64bf3e626dc6c}
+      \strng{bibnamehash}{1c0460f775808225f1b64bf3e626dc6c}
+      \strng{authorbibnamehash}{1c0460f775808225f1b64bf3e626dc6c}
+      \strng{authornamehash}{b1208c31e1e6fc25ba3e4af82efd27c3}
+      \strng{authorfullhash}{1c0460f775808225f1b64bf3e626dc6c}
+      \field{sortinit}{W}
+      \field{sortinithash}{4315d78024d0cea9b57a0c6f0e35ed0d}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \true{uniqueprimaryauthor}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Environmental Science: Atmospheres}
+      \field{title}{Particles emitted from smouldering peat: size-resolved composition and emission factors}
+      \field{volume}{5}
+      \field{year}{2025}
+      \field{pages}{348\bibrangedash 366}
+      \range{pages}{19}
+      \verb{doi}
+      \verb 10.1039/d4ea00124a
+      \endverb
+    \endentry
+    \entry{wrangle2013azacytidine}{article}{}
+      \true{moreauthor}
+      \true{morelabelname}
+      \name{author}{3}{}{%
+        {{un=0,uniquepart=base,hash=d83c618b26c5f6a5d2ce013c06459343}{%
+           family={Wrangle},
+           familyi={W\bibinitperiod},
+           given={John},
+           giveni={J\bibinitperiod},
+           givenun=0}}%
+        {{un=1,uniquepart=given,hash=f27ec46ccd272a021fd78bdac92dd490}{%
+           family={Wang},
+           familyi={W\bibinitperiod},
+           given={Wei},
+           giveni={W\bibinitperiod},
+           givenun=1}}%
+        {{un=0,uniquepart=base,hash=7bc27ab8ee7e3f0e7d5bfc9609b799c8}{%
+           family={Koch},
+           familyi={K\bibinitperiod},
+           given={Alexander},
+           giveni={A\bibinitperiod},
+           givenun=0}}%
+      }
+      \strng{namehash}{043440ce5173f5239734597f2a584b2f}
+      \strng{fullhash}{2589716efce788bbdcea39ac293fdff6}
+      \strng{bibnamehash}{2589716efce788bbdcea39ac293fdff6}
+      \strng{authorbibnamehash}{2589716efce788bbdcea39ac293fdff6}
+      \strng{authornamehash}{043440ce5173f5239734597f2a584b2f}
+      \strng{authorfullhash}{2589716efce788bbdcea39ac293fdff6}
+      \field{sortinit}{W}
+      \field{sortinithash}{4315d78024d0cea9b57a0c6f0e35ed0d}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \true{uniqueprimaryauthor}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Oncotarget}
+      \field{title}{Alterations of immune response of non-small cell lung cancer with azacytidine}
+      \field{year}{2013}
+      \verb{doi}
+      \verb 10.18632/oncotarget.1542
+      \endverb
+    \endentry
+    \entry{ye2026mtmae}{article}{}
+      \name{author}{11}{}{%
+        {{un=0,uniquepart=base,hash=982635ac505e247050cf9b81acd24dbf}{%
+           family={Ye},
+           familyi={Y\bibinitperiod},
+           given={Ying-Zhen},
+           giveni={Y\bibinithyphendelim Z\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=03ec4628cf39b92c5425ead2927b703c}{%
+           family={Chou},
+           familyi={C\bibinitperiod},
+           given={Pei-Yu},
+           giveni={P\bibinithyphendelim Y\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=e6def4445d0f5757a343b28d198017d2}{%
+           family={Ou},
+           familyi={O\bibinitperiod},
+           given={De-Xiang},
+           giveni={D\bibinithyphendelim X\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=35fe425b45cc9116f9c213d75d79c295}{%
+           family={Tai},
+           familyi={T\bibinitperiod},
+           given={Wei-Hsuan},
+           giveni={W\bibinithyphendelim H\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=ce95d4c98680eb58d0534a8ab86a0d94}{%
+           family={Yu},
+           familyi={Y\bibinitperiod},
+           given={Chong-Jen},
+           giveni={C\bibinithyphendelim J\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=7823f8bc3108df85425e502b15bced9b}{%
+           family={Lin},
+           familyi={L\bibinitperiod},
+           given={Shu-Yung},
+           giveni={S\bibinithyphendelim Y\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=42af8301e8c69b64959dfba7aa83370c}{%
+           family={Chen},
+           familyi={C\bibinitperiod},
+           given={Yen-Fu},
+           giveni={Y\bibinithyphendelim F\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=65e7287a6715dff8f224841cd2213788}{%
+           family={Wang},
+           familyi={W\bibinitperiod},
+           given={Cheng-Yi},
+           giveni={C\bibinithyphendelim Y\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=7f3a6cc55ed5438b9133e9a57e3025b6}{%
+           family={Liu},
+           familyi={L\bibinitperiod},
+           given={Chin-Hsin},
+           giveni={C\bibinithyphendelim H\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=50b9dbea4f386384f2ac59ff23777eec}{%
+           family={Lee},
+           familyi={L\bibinitperiod},
+           given={Chi-En},
+           giveni={C\bibinithyphendelim E\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=593f1d04dba277767ccc82b195c0b765}{%
+           family={Chen},
+           familyi={C\bibinitperiod},
+           given={Chung-Ming},
+           giveni={C\bibinithyphendelim M\bibinitperiod},
+           givenun=0}}%
+      }
+      \strng{namehash}{23277f9d50f123438ea62875cc5b5a3b}
+      \strng{fullhash}{5133098e9f2c92820c1d9f5a6ae154d9}
+      \strng{bibnamehash}{5133098e9f2c92820c1d9f5a6ae154d9}
+      \strng{authorbibnamehash}{5133098e9f2c92820c1d9f5a6ae154d9}
+      \strng{authornamehash}{23277f9d50f123438ea62875cc5b5a3b}
+      \strng{authorfullhash}{5133098e9f2c92820c1d9f5a6ae154d9}
+      \field{sortinit}{Y}
+      \field{sortinithash}{fd67ad5a9ef0f7456bdd9aab10fe1495}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \true{uniqueprimaryauthor}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Scientific Reports}
+      \field{title}{A multi-task masked autoencoder with {GAN}-based augmentation for {PD-L1} prediction from chest {CT} images}
+      \field{volume}{16}
+      \field{year}{2026}
+      \field{pages}{18617}
+      \range{pages}{1}
+      \verb{doi}
+      \verb 10.1038/s41598-026-49064-3
+      \endverb
+    \endentry
+    \entry{cna2026dust}{online}{}
+      \name{author}{1}{}{%
+        {{un=0,uniquepart=base,hash=a506ee098edf2000b4c2af013add570a}{%
+           family={{中央社}},
+           familyi={中\bibinitperiod}}}%
+      }
+      \strng{namehash}{a506ee098edf2000b4c2af013add570a}
+      \strng{fullhash}{a506ee098edf2000b4c2af013add570a}
+      \strng{bibnamehash}{a506ee098edf2000b4c2af013add570a}
+      \strng{authorbibnamehash}{a506ee098edf2000b4c2af013add570a}
+      \strng{authornamehash}{a506ee098edf2000b4c2af013add570a}
+      \strng{authorfullhash}{a506ee098edf2000b4c2af013add570a}
+      \field{sortinit}{中}
+      \field{sortinithash}{172bfecf596f0f4c156f1720d835724a}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{}
+      \true{uniqueprimaryauthor}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{day}{22}
+      \field{month}{10}
+      \field{title}{強風引發揚塵 雲林麥寮罕見空氣品質褐紅警報}
+      \field{year}{2026}
+      \field{dateera}{ce}
+      \verb{urlraw}
+      \verb https://cna.com.tw/news/ahel/202610220211.aspx
+      \endverb
+      \verb{url}
+      \verb https://cna.com.tw/news/ahel/202610220211.aspx
+      \endverb
+    \endentry
+  \enddatalist
+\endrefsection
+\endinput
+

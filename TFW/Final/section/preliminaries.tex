@@ -1,0 +1,173 @@
+\section{Preliminaries}
+\label{sec:prelim}
+
+\subsection{Denoising diffusion probabilistic models}
+Let $x_0$ be a clean volume.
+The forward process mixes it with white Gaussian noise $\varepsilon\sim\mathcal{N}(0,I)$:
+\begin{equation}
+  x_t=\sqrt{\bar\alpha_t}\,x_0+\sqrt{1-\bar\alpha_t}\,\varepsilon,\qquad t=1,\dots,T,
+  \label{eq:forward}
+\end{equation}
+where $\alpha_t=1-\beta_t$, $\bar\alpha_t=\prod_{i\le t}\alpha_i$, and $\beta_t$ increases linearly from $10^{-4}$ to $2\times10^{-2}$ over $T=1000$ steps.
+A network is trained to predict $\varepsilon$ from $x_t$.
+Its prediction $\hat\varepsilon$ is equivalent to an estimate $\hat x_0$ of the clean volume, and with a squared-error loss the best possible estimate is the conditional mean $\mathbb{E}[x_0\mid x_t]$.
+
+Generation runs backwards.
+At each step, the sampler computes \cite{ho2020}
+\[
+  x_{t-1}=\frac{1}{\sqrt{\alpha_t}}\left(x_t-\frac{\beta_t}{\sqrt{1-\bar\alpha_t}}\,\hat\varepsilon\right)+\sqrt{\tilde\beta_t}\,z,\qquad
+  \tilde\beta_t=\frac{1-\bar\alpha_{t-1}}{1-\bar\alpha_t}\,\beta_t,
+\]
+with fresh white noise $z$.
+We call the choice $\tilde\beta_t$ the \emph{standard sampler}.
+At the last step, $\tilde\beta_1=0$ and no noise is added.
+
+In our task the model fills in a nodule.
+The input consists of $x_t$, the surrounding CT with the nodule removed, and the nodule mask; only voxels inside the mask are generated.
+All expectations below are conditional on this surrounding context, which we omit from the notation.
+
+\subsection{Spectrum and spatial correlation of CT texture}
+The power spectra of natural images approximately follow a power law \cite{field1987}.
+We use the same model for the texture inside nodules, with the spatial frequency $k$:
+\begin{equation}
+  S(k)\propto |k|^{-\beta}.
+  \label{eq:powerlaw}
+\end{equation}
+Here $\beta$, without a subscript, is the spectral exponent and should not be confused with the noise schedule $\beta_t$.
+We estimate it from the ratio of the power in two successive wavelet levels, which gives $\hat\beta=3.23$ with a 95\% confidence interval (CI) of $[2.95,3.48]$ on the real nodules used in this report.
+The spectrum is steep, so most of the power lies at low frequencies.
+
+By the Wiener--Khinchin theorem \cite{wiener1930}, the spectrum also determines the autocorrelation function $R(\tau)=\mathcal{F}^{-1}\{S(\omega)\}$.
+We use the correlation between neighboring voxels along axis $j$,
+\begin{equation}
+  \rho_j(1)=\frac{\int S(\omega)\cos\omega_j\,d\omega}{\int S(\omega)\,d\omega},
+  \label{eq:rho}
+\end{equation}
+as a simple measure of smoothness.
+A texture that is too smooth has too large a $\rho_j(1)$, and white noise has $\rho_j(1)=0$.
+Equation~\eqref{eq:rho} is the reason why matching the total power is not sufficient: two textures with equal power but different spectra can have different neighbor correlations.
+
+\subsection{Resolution in space and frequency: why wavelets}
+\label{sec:why}
+We want to know in which frequency range texture is lost, but only inside the nodule, and also where in the nodule.
+The Fourier spectrum of the whole patch cannot answer this, since each of its coefficients mixes the nodule with its surroundings.
+An analysis function that is local in space is needed, and its resolution is limited by the uncertainty principle: if $\sigma_x$ and $\sigma_\omega$ are the standard deviations of the energy of a function in space and in frequency, then
+\begin{equation}
+  \sigma_x\,\sigma_\omega\ge\tfrac12,
+  \label{eq:uncertainty}
+\end{equation}
+with equality only for Gaussian windows \cite{gabor1946}.
+
+The short-time Fourier transform (STFT) uses one window $g$ for all frequencies,
+\[
+  \mathrm{STFT}(x,\omega)=\int f(u)\,g(u-x)\,e^{-i\omega u}\,du ,
+\]
+so $\sigma_x$ and $\sigma_\omega$ are the same everywhere.
+A window long enough to separate low frequencies would leave the nodule, and a window short enough for a small nodule would separate them poorly.
+A wavelet at level $j$ is a dilated copy of one function, $\psi_j(x)=2^{-j/2}\psi(2^{-j}x)$.
+Its width is proportional to $2^{j}$ and its bandwidth to $2^{-j}$: fine detail is measured with short filters, and only coarser structure requires longer ones.
+
+\paragraph{Multiresolution and filter bank.} In a multiresolution analysis \cite{mallat1989}, the scaling function $\varphi$ and the wavelet $\psi$ satisfy
+\begin{equation}
+  \varphi(x)=\sqrt2\sum_n h[n]\,\varphi(2x-n),\qquad
+  \psi(x)=\sqrt2\sum_n g[n]\,\varphi(2x-n),
+  \label{eq:mra}
+\end{equation}
+where $h$ is a low-pass and $g$ a high-pass filter with frequency responses $L(\omega)$ and $H(\omega)$.
+The transform can therefore be computed by filtering alone.
+The first level applies $h$ and $g$ to the image; the second applies them again to the low-pass output, with their taps spread by a factor of two.
+Along one axis, the high-pass channel of level~2 thus has the squared response $|L(\omega)|^2\,|H(2\omega)|^2$, a band-pass filter below that of level~1.
+For orthonormal filters $|L(\omega)|^2+|H(\omega)|^2=2$.
+Multiplying this identity over three axes shows that, at the first level, the squared responses of all eight undecimated sub-bands add up to 8 at every frequency.
+At the second level the input is already low-pass filtered, and the sum becomes $8\prod_{j=1}^{3}|L(\omega_j)|^2$, which is no longer constant.
+These identities hold for the complete filter bank on the full grid.
+Our measurements use only the seven detail bands and only positions inside the eroded mask, so they do not conserve the total power; we therefore always compare a generated and a real nodule in the same band and at the same positions.
+
+\paragraph{Vanishing moments and filter length.} A wavelet is said to have $M$ vanishing moments if it is orthogonal to all polynomials of degree below $M$, that is, $\int x^m\psi(x)\,dx=0$ for $0\le m<M$.
+Equivalently, $|H(\omega)|^2\sim\omega^{2M}$ as $\omega\to0$, so a larger $M$ keeps low frequencies out of the detail bands more strongly.
+The price is length: an orthonormal wavelet with $M$ vanishing moments needs at least $2M$ filter taps \cite{daubechies1988}.
+Haar has $M=1$ and 2 taps, and db2 has $M=2$ and 4 taps.
+This is the trade-off between space and frequency in practice: Haar is the shortest wavelet, but it jumps, so its spectrum decays only like $1/\omega$ and $\sigma_\omega$ in \eqref{eq:uncertainty} is even infinite.
+Our texture has a steep spectrum, which asks for a large $M$, but the nodules are small, which asks for short filters.
+Of the 84 nodules that can be measured with Haar at level~1, only 67 can hold a filter of length 4, whether this is db2 at level~1 or Haar at level~2.
+We therefore use Haar as the main tool, include its leakage from low frequencies exactly in the theory through \eqref{eq:bandpower}, and use db2 as a check (Appendix~\ref{app:robust}).
+
+\subsection{Three-dimensional Haar sub-bands}
+The Haar transform \cite{haar1910, mallat1989} applies a low-pass filter (letter \texttt{a}) and a high-pass filter (letter \texttt{d}) along each axis.
+For a frequency $\omega$ along one axis, their squared responses are
+\[
+  |L(\omega)|^2=2\cos^2(\omega/2),\qquad |H(\omega)|^2=2\sin^2(\omega/2).
+\]
+Combining the two filters along three axes yields one approximation and seven detail sub-bands.
+We group the latter by the number of high-pass filters: three \emph{one-axis} bands (\texttt{daa}, \texttt{ada}, \texttt{aad}), three \emph{two-axis} bands (\texttt{dda}, \texttt{dad}, \texttt{add}), and one \emph{three-axis} band (\texttt{ddd}), which we call HHH because all three filters are high-pass.
+All seven belong to the same decomposition level, so they share one wavelet scale in the strict sense and differ in orientation and in frequency content.
+When we call the one-axis bands \emph{coarser} and HHH the \emph{finest}, we refer to this order in frequency, which can be derived as follows.
+
+Since $|H(\omega)|^2=2\sin^2(\omega/2)\sim\omega^2/2$ and $|L(\omega)|^2\to2$ as $\omega\to0$, every high-pass axis contributes a factor $\omega^2$ at low frequencies, the case $M=1$ above.
+For a band with $r$ high-pass axes, the average of its squared response $H_b(k)$ over a sphere of radius $\kappa=|k|$ therefore satisfies
+\begin{equation}
+  \langle H_b\rangle(\kappa)\propto\kappa^{2r},\qquad \kappa\to0.
+  \label{eq:lowfreq}
+\end{equation}
+With the power law \eqref{eq:powerlaw} and the volume element $\kappa^2\,d\kappa$, the power that the band receives from frequencies below a small cutoff $\kappa_c$ is
+\begin{equation}
+  P_{b,\mathrm{low}}\propto\int_0^{\kappa_c}\kappa^{2r+2-\beta}\,d\kappa\;\propto\;\kappa_c^{\,2r+3-\beta}.
+  \label{eq:lowpower}
+\end{equation}
+For $\hat\beta=3.23$ the integrand is $\kappa^{0.77}$, $\kappa^{2.77}$ and $\kappa^{4.77}$ for $r=1,2,3$.
+The more high-pass axes a band has, the faster its low-frequency content vanishes.
+Evaluated on the full frequency grid with this spectrum, the power-weighted mean of $|k|$ is 1.78, 2.82 and 3.53 radians per voxel for the three groups, which confirms the order beyond the low-frequency limit.
+The limit itself only motivates the order; all predictions in this report use the full responses.
+The three groups overlap in frequency, so they are not separate frequency channels.
+In Section~\ref{sec:flip} we therefore add the second decomposition level, whose filters are twice as long, as a scale axis in the strict sense.
+
+We use the undecimated transform \cite{nason1995}, which keeps a coefficient at every voxel and does not depend on the alignment of a sampling grid.
+With $H_b(k)$, the product of the three squared responses for band $b$, the power in this band is
+\begin{equation}
+  P_b=\frac{1}{N^3}\sum_{k}H_b(k)\,S(k),
+  \label{eq:bandpower}
+\end{equation}
+where $N^3$ is the number of voxels.
+White noise of variance $\sigma^2$ has power $\sigma^2$ in every band.
+
+Figure~\ref{fig:bands} shows the seven sub-bands of one nodule, with their sizes in Hounsfield units (HU).
+The orientation of each filter is visible: \texttt{daa} contains horizontal stripes, because its high-pass filter acts across the rows; that \texttt{daa} is twice as strong as \texttt{ada} is a feature of this nodule, since the median ratio over the test nodules is only 1.09.
+By contrast, HHH contains almost no structure larger than one voxel.
+The dark spot in \texttt{aad} is a change between neighboring slices, which the axial slice alone does not reveal.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.92\textwidth]{figures/fig_bands.png}
+  \caption{One real nodule and its seven Haar detail sub-bands in the same axial slice.
+The number above each band is the root-mean-square coefficient over the whole nodule.
+Every band has its own gray scale, and coefficients are shown only at the positions used in the measurement.
+The texture of this nodule is stronger than the medians in Table~\ref{tab:bands}, especially in HHH.}
+  \label{fig:bands}
+\end{figure}
+
+Table~\ref{tab:bands} lists the size of the real coefficients in HU.
+They span more than one order of magnitude.
+The bands with a high-pass filter along the third, through-slice axis combined with another axis (\texttt{dad}, \texttt{add}) are weaker than \texttt{dda}, as expected from the interpolation between slices described in Section~\ref{sec:setup}.
+The noise at the very first diffusion step, referred to the scale of the clean image, already has a standard deviation of 20.5~HU.
+It exceeds the HHH coefficients by a factor of 3.6.
+The table also gives the last step at which each band is stronger than the noise, that is, at which its signal-to-noise ratio (SNR) exceeds one.
+This never happens for HHH, but it does once the data are multiplied by four, a fact that we use in Section~\ref{sec:flip}.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Real nodule texture in the seven Haar detail sub-bands.
+The first row is the root-mean-square (RMS) coefficient of a nodule, as the median over a subset of 24 nodules.
+The lower rows give the last diffusion step $t$ at which the band has an SNR above one, computed from the unrounded RMS values; a dash means that this is not the case at any step.}
+  \label{tab:bands}
+  \begin{tabular}{lccccccc}
+    \toprule
+    & \multicolumn{3}{c}{one-axis} & \multicolumn{3}{c}{two-axis} & HHH\\
+    \cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-8}
+    & \texttt{daa} & \texttt{ada} & \texttt{aad} & \texttt{dda} & \texttt{dad} & \texttt{add} & \texttt{ddd}\\
+    \midrule
+    RMS coefficient (HU) & 88.3 & 67.1 & 69.4 & 35.5 & 18.4 & 15.4 & 5.8\\
+    Last $t$ with SNR $>1$ & 9 & 6 & 7 & 2 & -- & -- & --\\
+    Same, data $\times4$ & 49 & 37 & 38 & 17 & 7 & 5 & 1\\
+    \bottomrule
+  \end{tabular}
+\end{table}

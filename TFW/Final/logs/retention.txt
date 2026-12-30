@@ -1,0 +1,6 @@
+x1 one-axis  0.845
+x1 two-axis  0.710
+x1 HHH       0.609
+x4 one-axis  0.960
+x4 two-axis  0.921
+x4 HHH       0.889

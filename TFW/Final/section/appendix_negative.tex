@@ -1,0 +1,369 @@
+\section{Secondary and Negative Results}
+\label{app:negative}
+This appendix collects experiments that did not change the main conclusions, including those that failed.
+Table~\ref{tab:overview} gives an overview.
+``Yes'' in the second column means that the criterion was written down before the results were seen; all other analyses are exploratory.
+Unless stated otherwise, intervals are 95\% patient-bootstrap intervals as in Section~\ref{sec:setup}.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Overview of the secondary experiments.}
+  \label{tab:overview}
+  \footnotesize
+  \begin{tabularx}{\textwidth}{XcXc}
+    \toprule
+    Question & Fixed in advance & Outcome & Table\\
+    \midrule
+    Does more training on the last steps restore fine texture? & Yes & No & \ref{tab:lowt}\\
+    Does colored noise meet all criteria? & Yes & Amplitude yes, correlation no, in three models & \ref{tab:replication}\\
+    Do metrics of the whole distribution improve with colored noise? & No & No & \ref{tab:dist}\\
+    Does a separate noise filter for each type of CT reconstruction remove the remaining error? & Yes & Only a small part of it & \ref{tab:kernel}\\
+    Does data $\times4$ act exactly as the theory predicts? & Yes & Direction yes, step of the largest gain no & \ref{tab:accuracy}\\
+    Is the energy of a texture decided before its arrangement? & No & Not shown for the finer bands & \ref{tab:order}\\
+    Does a larger variance or data $\times4$ make the samples calibrated? & Yes (variance) & No & \ref{tab:remedies}\\
+    Can longer wavelets replace Haar? & No & Only one, on fewer nodules & \ref{tab:wavelets}\\
+    Does the model without augmentation reproduce training nodules? & Yes & Partly at epoch 1000, almost exactly at epoch 5000 & \ref{tab:memorization}\\
+    Do the main results depend on the training seed? & No & Values shift by up to 0.05, pattern unchanged & \ref{tab:seed}\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{More training on the last steps}
+\label{app:lowt}
+If the loss in the last steps were caused by too little training at small $t$, more training there should help.
+Two copies of \texttt{a42} were trained for another 200 epochs.
+In the first, half of the training samples were drawn from the last 25 steps; in the control, $t$ remained uniform.
+Both then reconstructed nodules from $s=1$ and $s=10$, and we compared the amplitude of the finest difference-of-Gaussians band defined in Section~\ref{sec:noise}.
+Table~\ref{tab:lowt} shows no useful gain.
+At $s=10$, the main comparison, the interval includes zero, and the criterion of a gain above zero was not met.
+The network did learn: near step 11 its noise error on unseen nodules was 11\% lower than that of the control, at the cost of a larger error at high noise levels.
+A lower denoising error therefore did not produce more texture, as expected if the sampler, and not the network, limits the finest band.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Extra training on the last 25 steps compared with uniform training: difference in the logarithm of the finest-band amplitude.}
+  \label{tab:lowt}
+  \small
+  \begin{tabular}{lc}
+    \toprule
+    Comparison & Difference\\
+    \midrule
+    87 unseen nodules, $s=10$ (main comparison) & $+0.003$ [$-0.001$, 0.009]\\
+    87 unseen nodules, $s=1$ & $+0.004$ [0.002, 0.005]\\
+    32 training nodules, $s=10$ & $+0.002$ [$-0.004$, 0.009]\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Colored noise in other models}
+\label{app:replication}
+The experiment of Section~\ref{sec:noise} was repeated with a second training run of \texttt{a42} that used another random seed, and with \texttt{x1}.
+The noise was calibrated separately for each model.
+Table~\ref{tab:replication} shows the results.
+Colored noise raises the amplitude by about 6\% and reduces the correlation error, but on at least one axis the interval leaves the required range of $\pm0.03$.
+White noise reverses the error along the through-slice axis (axis 2) in all three models.
+Within the slices the models differ: for \texttt{x1}, white noise is closer to the real correlation than colored noise on both axes.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Complete generation with three models and three samplers; 87 nodules.
+The first model is the one in Table~\ref{tab:noise}.}
+  \label{tab:replication}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{llcccc}
+    \toprule
+    & & Amplitude, & \multicolumn{3}{c}{Correlation error}\\
+    \cmidrule(lr){4-6}
+    Model & Sampler & finest band & axis 0 & axis 1 & axis 2\\
+    \midrule
+    \texttt{a42} & standard & 0.917 & $+0.097$ & $+0.074$ & $+0.028$\\
+     & $+$ colored & 0.974 & $+0.032$ [0.001, 0.063] & $+0.017$ [$-0.012$, 0.043] & $+0.000$ [$-0.021$, 0.021]\\
+     & $+$ white & 0.987 & $-0.008$ & $-0.038$ & $-0.104$\\
+    \midrule
+    \texttt{a42}, & standard & 0.895 & $+0.091$ & $+0.073$ & $+0.019$\\
+    second seed & $+$ colored & 0.954 & $+0.028$ [$-0.003$, 0.061] & $+0.020$ [$-0.005$, 0.045] & $-0.002$ [$-0.020$, 0.018]\\
+     & $+$ white & 0.962 & $-0.005$ & $-0.031$ & $-0.105$\\
+    \midrule
+    \texttt{x1} & standard & 0.917 & $+0.084$ & $+0.089$ & $+0.010$\\
+     & $+$ colored & 0.969 & $+0.026$ [$-0.001$, 0.053] & $+0.037$ [0.011, 0.062] & $-0.008$ [$-0.023$, 0.006]\\
+     & $+$ white & 0.976 & $-0.001$ & $-0.007$ & $-0.100$\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Metrics of the whole distribution}
+\label{app:dist}
+Retention compares each generated nodule with its real counterpart.
+Common metrics compare instead the distribution of all generated nodules with that of real ones.
+We computed six of them for the samples of \texttt{a42} in Table~\ref{tab:noise}, with the 93 nodules of the calibration fold as the reference.
+Three use features of an Inception network: the Fréchet inception distance (FID) \cite{heusel2017}, the accuracy of a one-nearest-neighbor classifier (1-NN), which is 0.5 if the sets cannot be told apart \cite{lopezpaz2017}, and the squared maximum mean discrepancy (MMD$^2$) \cite{gretton2007}.
+The other three are Wasserstein distances between texture features: Gabor filter responses, the gray-level co-occurrence matrix (GLCM) \cite{haralick1973} and the gray-level run-length matrix (GLRLM) \cite{galloway1975}.
+
+According to Table~\ref{tab:dist}, colored noise improves none of these metrics significantly.
+The column ``real'' explains why this says little: real test nodules are about as far from the reference as the generated ones are.
+With roughly 90 nodules in each set, these metrics do not even detect the loss of the standard sampler.
+The only significant change is the larger Gabor distance with white noise.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Distances to 93 real nodules for real test nodules and for samples of \texttt{a42}; smaller is better, except that 0.5 is ideal for 1-NN.
+The last two columns give paired differences from the standard sampler (500 bootstrap resamples).}
+  \label{tab:dist}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{lcccccc}
+    \toprule
+    & real & standard & colored & white & colored $-$ standard & white $-$ standard\\
+    \midrule
+    FID & 26.5 & 25.9 & 25.7 & 25.7 & $-0.20$ [$-1.11$, 0.63] & $-0.21$ [$-1.34$, 0.85]\\
+    1-NN & 0.574 & 0.605 & 0.605 & 0.584 & $+0.000$ [$-0.049$, 0.051] & $-0.021$ [$-0.063$, 0.038]\\
+    MMD$^2$ ($\times10^{3}$) & 2.2 & 3.2 & 3.0 & 3.0 & $-0.2$ [$-2.5$, 1.8] & $-0.2$ [$-3.0$, 2.4]\\
+    Gabor & 0.353 & 0.315 & 0.338 & 0.393 & $+0.024$ [$-0.007$, 0.035] & $+0.078$ [0.030, 0.101]\\
+    GLCM & 0.142 & 0.137 & 0.141 & 0.141 & $+0.004$ [$-0.006$, 0.008] & $+0.005$ [$-0.006$, 0.008]\\
+    GLRLM & 0.197 & 0.191 & 0.195 & 0.196 & $+0.004$ [$-0.003$, 0.006] & $+0.005$ [$-0.004$, 0.007]\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Separate noise filters for sharp and soft reconstructions}
+\label{app:kernel}
+A CT image is reconstructed with a filter, the reconstruction kernel, which is chosen to be sharp or soft.
+After the correction with colored noise, the remaining correlation error was found almost only in scans with sharp kernels.
+We therefore calibrated two noise filters, one for each class, and used the one that matches the scan.
+In a control with the same two filters, the classes were assigned at random.
+
+In sharp scans (Table~\ref{tab:kernel}), the matched filter reduced the mean error of the two in-plane axes by 0.025 $[0.016,0.036]$ compared with the common filter, and by 0.020 $[0.010,0.031]$ compared with the control.
+The match between filter and scan therefore matters.
+However, about 70\% of the error remained, and the criterion of $\pm0.03$ was again missed.
+Averaged over all nodules nothing changed, because the error in soft scans moved slightly upward.
+Most of the remaining error must thus arise before the last 25 steps.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Correlation error (generated minus real) of \texttt{a42} by reconstruction kernel, on axes 0 / 1 / 2.}
+  \label{tab:kernel}
+  \footnotesize
+  \begin{tabular}{lcc}
+    \toprule
+    & sharp kernel (36 nodules) & soft kernel (51 nodules)\\
+    \midrule
+    Standard sampler & $+0.117$ / $+0.125$ / $+0.028$ & $+0.083$ / $+0.039$ / $+0.028$\\
+    Colored noise, common filter & $+0.085$ / $+0.087$ / $+0.007$ & $-0.006$ / $-0.032$ / $-0.004$\\
+    Colored noise, matched filter & $+0.066$ / $+0.056$ / $-0.009$ & $+0.017$ / $-0.010$ / $+0.006$\\
+    Colored noise, random filter (control) & $+0.085$ / $+0.076$ / $+0.003$ & $-0.001$ / $-0.028$ / $-0.004$\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Coefficient accuracy and the shift of the SNR}
+\label{app:accuracy}
+Retention measures power and ignores whether the generated coefficients are the right ones.
+As a complement, we define the \emph{accuracy}
+\[
+  A_b=\frac{\sum_l\sum_pw_{l,p}\,\hat w_{l,p}}{\sum_l\sum_pw_{l,p}^2},
+\]
+which is 1 if the real coefficients are reproduced and close to 0 if the generated ones are unrelated to them.
+The theory predicts how much $A_b$ should rise when the data are multiplied by four.
+Before sampling, we required two things of the gain in HHH: that it be positive at all five levels of Table~\ref{tab:accuracy}, and that it be largest within one level of the predicted maximum.
+The first condition was met and the second was not.
+The largest gain was measured at $s=25$ but predicted at $s=5$, because both models are more accurate at intermediate levels than the Gaussian theory allows.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Accuracy of the HHH coefficients of 84 nodules.
+The last row replaces \texttt{x1} by a second training run with another random seed.}
+  \label{tab:accuracy}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{lccccc}
+    \toprule
+    & $s=5$ & $s=10$ & $s=25$ & $s=50$ & $s=100$\\
+    \midrule
+    \texttt{x1} & 0.607 & 0.446 & 0.225 & 0.114 & 0.084\\
+    \texttt{x4} & 0.942 & 0.884 & 0.700 & 0.492 & 0.300\\
+    \midrule
+    Gain, measured & $+0.335$ & $+0.439$ & $+0.476$ & $+0.379$ & $+0.216$\\
+     & [0.297, 0.346] & [0.333, 0.472] & [0.325, 0.528] & [0.260, 0.422] & [0.186, 0.224]\\
+    Gain, predicted & $+0.454$ & $+0.434$ & $+0.275$ & $+0.134$ & $+0.048$\\
+    \midrule
+    Second seed $-$ \texttt{x1} & $+0.003$ & $-0.002$ & $-0.003$ & $-0.003$ & $-0.003$\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+A comparison without the Gaussian assumption is also possible.
+If the scale of the data acts only through the SNR, \texttt{x4} at level $s$ should be as accurate as \texttt{x1} at the lower level $s'$ that has the same SNR.
+Table~\ref{tab:matched} shows that this explains most of the difference between the models.
+A small excess of about 0.05 remains in HHH.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Accuracy of \texttt{x4} at level $s$ and of \texttt{x1} at the level $s'$ with the same SNR, interpolated between measured levels.}
+  \label{tab:matched}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{cccccccc}
+    \toprule
+    & & \multicolumn{3}{c}{HHH} & \multicolumn{3}{c}{all seven bands}\\
+    \cmidrule(lr){3-5}\cmidrule(lr){6-8}
+    $s$ & $s'$ & \texttt{x4} & \texttt{x1} & difference & \texttt{x4} & \texttt{x1} & difference\\
+    \midrule
+    25 & 4.1 & 0.700 & 0.641 & $+0.059$ [0.020, 0.071] & 0.933 & 0.927 & $+0.006$ [$-0.000$, 0.011]\\
+    50 & 9.9 & 0.492 & 0.448 & $+0.044$ [0.005, 0.057] & 0.871 & 0.867 & $+0.004$ [$-0.005$, 0.013]\\
+    100 & 22.7 & 0.300 & 0.250 & $+0.051$ [0.015, 0.063] & 0.774 & 0.760 & $+0.014$ [$-0.001$, 0.026]\\
+    250 & 70.0 & 0.107 & 0.100 & $+0.007$ [$-0.007$, 0.058] & 0.598 & 0.588 & $+0.010$ [$-0.007$, 0.030]\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Is the energy decided before the arrangement?}
+\label{app:order}
+An early idea for this report was that a diffusion model first decides how strong a texture is and only later where its details lie.
+To test it, we define the \emph{undecided fraction} at level $s$ as the variance between four samples that start from the same noised nodule, divided by the variance between four complete generations.
+It is computed once for the coefficients and once for the logarithm of the band energy.
+At $s=100$ the energy indeed appears to be decided much earlier (upper half of Table~\ref{tab:order}).
+
+This only shows that the \emph{model} varies little.
+If the variance is replaced by the squared error with respect to the real nodule, corrected for the finite number of samples, the difference becomes much smaller, and in the two finer groups its interval includes zero (lower half).
+The model fixes the energy early, but often to a wrong value, in agreement with Table~\ref{tab:ssr}.
+In the one-axis bands a difference remains, but there low frequencies, which are decided early, contribute to the energy.
+We therefore dropped the idea.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Undecided fraction at $s=100$ for \texttt{x1}, 84 nodules.}
+  \label{tab:order}
+  \small
+  \begin{tabular}{llccc}
+    \toprule
+    Based on & band & coefficients & log energy & difference\\
+    \midrule
+    variation between samples & one-axis & 0.55 & 0.21 & $+0.35$ [0.16, 0.52]\\
+     & two-axis & 0.83 & 0.32 & $+0.51$ [0.31, 0.65]\\
+     & HHH & 0.92 & 0.46 & $+0.46$ [0.24, 0.63]\\
+    \midrule
+    error to the real nodule & one-axis & 0.71 & 0.37 & $+0.33$ [0.07, 0.47]\\
+     & two-axis & 0.89 & 0.72 & $+0.17$ [$-0.16$, 0.36]\\
+     & HHH & 0.95 & 0.79 & $+0.16$ [$-0.11$, 0.34]\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Two attempts to improve the calibration}
+\label{app:remedies}
+Table~\ref{tab:ssr} showed that the squared error of the band energy is larger than the spread of the samples suggests.
+The sampler alone can cause this.
+In a simulation with Gaussian textures and an ideal denoiser, the ratio in HHH is 17 with the standard sampler, and it falls to about 2 if $\tilde\beta_t$ is replaced by $\beta_t$ or if the data are multiplied by four.
+Table~\ref{tab:remedies} compares this with real models on the same 24 nodules, which are smaller than average.
+Neither change helps in HHH.
+With $\beta_t$ the ratio rises from 3.5 to 89, because the generated energy becomes much too high (Section~\ref{sec:noise}).
+With \texttt{x4} both the error and the spread shrink, and their ratio stays the same.
+The simulation is therefore not a reliable guide for HHH, and part of the overconfidence must come from the network.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Squared error of the logarithmic band energy divided by its expected value (SSR) at $s=100$; 1 is ideal, 24 nodules.}
+  \label{tab:remedies}
+  \small
+  \begin{tabular}{llccc}
+    \toprule
+    & & one-axis & two-axis & HHH\\
+    \midrule
+    Simulation, & standard & 2.5 & 15.6 & 16.7\\
+    ideal denoiser & variance $\beta_t$ & 1.1 & 1.3 & 1.8\\
+     & data $\times4$ & 1.1 & 1.8 & 1.7\\
+    \midrule
+    Real models & standard (\texttt{x1}) & 1.6 [0.9, 2.9] & 4.3 [2.6, 7.7] & 3.5 [1.5, 8.7]\\
+     & variance $\beta_t$ (\texttt{x1}) & 1.6 [1.0, 2.8] & 9.8 [3.7, 22.4] & 88.7 [43.4, 196.1]\\
+     & data $\times4$ (\texttt{x4}) & 1.9 [1.0, 3.2] & 3.4 [2.2, 5.5] & 3.8 [1.9, 7.9]\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Longer wavelets}
+\label{app:wavelets}
+The Haar filters overlap strongly in frequency.
+Section~\ref{sec:why} explained why longer wavelets are attractive and costly.
+Daubechies wavelets with more vanishing moments \cite{daubechies1988} separate the scales better, but their filters are longer, and fewer positions remain whose filter lies entirely inside a nodule.
+In the 24 nodules used here, the median number of usable positions falls from 440 with Haar (db1) to 97 with db2, 3 with db3 and 0 with db4 (Table~\ref{tab:wavelets}).
+Only db2 could be compared with Haar, on 16 nodules.
+
+The comparison uses \texttt{a42} and the undecided fraction defined above, here from continuations of partly generated nodules.
+The coefficients of all seven bands are less decided with db2, as expected when fewer low frequencies leak into the bands.
+With Haar, HHH is clearly less decided than the seven bands together; with db2 the difference has the same sign, but its interval includes zero.
+We kept Haar because it is the only wavelet that can be applied to most nodules, and because its overlap is included exactly in \eqref{eq:bandpower}.
+For the retention analysis, which has more nodules, db2 is used as a check in Appendix~\ref{app:robust}.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Wavelets with more vanishing moments.
+The undecided fractions refer to $s=100$ and the 16 nodules that are usable with both Haar and db2.}
+  \label{tab:wavelets}
+  \small
+  \begin{tabular}{lcccc}
+    \toprule
+    & Haar & db2 & db3 & db4\\
+    \midrule
+    Filter length (voxels per axis) & 2 & 4 & 6 & 8\\
+    Usable nodules (of 24) & 24 & 16 & 8 & 6\\
+    \midrule
+    Undecided, coefficients, all seven bands & 0.59 & 0.77 & -- & --\\
+    Undecided, coefficients, HHH & 0.89 & 0.91 & -- & --\\
+    HHH $-$ all seven bands & $+0.30$ [0.25, 0.43] & $+0.15$ [$-0.07$, 0.38] & -- & --\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Reproduction of training nodules}
+\label{app:memorization}
+Figure~\ref{fig:heldout} showed that \texttt{v2} is overfitted.
+A stricter test is whether a model reproduces a training nodule when it starts from pure noise and sees only the surrounding tissue.
+We generated 32 training nodules and 56 unseen ones and correlated their fine detail (the image minus a Gaussian-smoothed copy) with that of the real nodules, using only voxels more than five voxels from the edge of the mask.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Median correlation of fine detail between generated and real nodules after generation from pure noise.
+The last column is the 95\% interval of the difference between the two means.}
+  \label{tab:memorization}
+  \small
+  \begin{tabular}{lccc}
+    \toprule
+    Model & training nodules & unseen nodules & interval of the difference\\
+    \midrule
+    \texttt{v2}, epoch 1000 & 0.52 & 0.10 & [0.22, 0.41]\\
+    \texttt{v2}, epoch 5000 & 0.97 & 0.13 & [0.69, 0.81]\\
+    \texttt{a42}, epoch 1000 & 0.14 & 0.09 & [$-0.02$, 0.12]\\
+    \texttt{x1}, epoch 1000 & 0.20 & 0.10 & [$-0.01$, 0.16]\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+At epoch 1000, \texttt{v2} already reproduces part of the detail of its training nodules, and at epoch 5000 it reproduces nearly all of it (Table~\ref{tab:memorization}).
+For the augmented models there is no clear difference between training and unseen nodules.
+This supports the conclusion of Section~\ref{sec:fit} that augmentation acts by preventing overfitting.
+
+\subsection{Second training seed}
+\label{app:seed}
+Model \texttt{x1} was trained a second time with another random seed, and the 84 nodules were reconstructed with the same noise.
+The second model retains up to 0.05 less power (Table~\ref{tab:seed}).
+This is small compared with the effect of augmentation, but not compared with the gain of \texttt{x4} in the one-axis bands ($+0.08$), whose size is therefore uncertain.
+The difference between bands is stable.
+If the second model takes the place of \texttt{x1}, HHH gains less than the one-axis bands from augmentation ($-0.23$ $[-0.26,-0.17]$) and more from rescaling ($+0.14$ $[0.06,0.17]$), as in Table~\ref{tab:dissociation}.
+Models \texttt{v2} and \texttt{x4} were trained only once.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Retention at $s=100$ for two training runs of \texttt{x1}; 84 nodules.}
+  \label{tab:seed}
+  \small
+  \begin{tabular}{lcccc}
+    \toprule
+    & theory & \texttt{x1} & \texttt{x1}, second seed & difference\\
+    \midrule
+    one-axis & 0.88 & 0.88 [0.83, 0.94] & 0.83 [0.78, 0.90] & $-0.05$ [$-0.06$, $-0.03$]\\
+    two-axis & 0.69 & 0.67 [0.64, 0.75] & 0.63 [0.59, 0.72] & $-0.05$ [$-0.06$, $-0.03$]\\
+    HHH & 0.52 & 0.48 [0.44, 0.62] & 0.46 [0.42, 0.61] & $-0.02$ [$-0.04$, 0.00]\\
+    \bottomrule
+  \end{tabular}
+\end{table}

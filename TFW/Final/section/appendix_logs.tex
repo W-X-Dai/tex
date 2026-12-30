@@ -1,0 +1,78 @@
+\section{Experiment Logs}
+\label{app:logs}
+
+\subsection{Errors on unseen and training nodules}
+The following lines were written when the checkpoints of \texttt{v2} were evaluated for Figure~\ref{fig:heldout}.
+Each entry gives the network's step index, which is $t-1$ in the notation of this report, and the median squared noise error on unseen (\texttt{in}) and training (\texttt{tr}) nodules.
+The figure uses geometric means instead of medians, so the ratios differ: at step index 100 and epoch 1000, the medians give 4.7 and the geometric means 3.9.
+
+\inputminted[baselinestretch=1]{text}{logs/probe_v2.txt}
+
+\subsection{Reconstruction of the test nodules}
+The log below was written while \texttt{x1} and \texttt{x4} reconstructed the 84 test nodules from eight levels $s$.
+Before sampling, the program verified that its sampling step gives exactly the same result as the one used for the other experiments.
+A lesion-step is one evaluation of the network for one nodule.
+The total refers to a longer queue, which also contained the samples for Table~\ref{tab:ssr} and runs that are not part of this report.
+
+\inputminted[baselinestretch=1]{text}{logs/sampling.txt}
+
+\subsection{Theoretical prediction}
+Output of the first program in Appendix~\ref{app:code}; \texttt{x1} and \texttt{x4} denote the data scale.
+
+\inputminted[baselinestretch=1]{text}{logs/retention.txt}
+
+\subsection{Measured and predicted retention}
+Output of the third program in Appendix~\ref{app:code}.
+In the lines beginning with \texttt{theory}, \texttt{x1} and \texttt{x4} denote the data scale; elsewhere they denote the models.
+Brackets contain 95\% intervals from the patient bootstrap.
+
+\inputminted[baselinestretch=1]{text}{logs/measure.txt}
+
+\subsection{Numerical precision}
+Table~\ref{tab:precision} records the test that led to the choice of the \texttt{float16} format.
+Four nodules were reconstructed with \texttt{x1} in 16-bit and in 32-bit precision from identical noise.
+The table gives the median absolute difference divided by the median standard deviation between four samples.
+A separate test of \texttt{x4} in \texttt{float16} gave a largest ratio of 0.024.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Effect of 16-bit precision on the logarithmic band energy, relative to the variation between samples.}
+  \label{tab:precision}
+  \small
+  \begin{tabular}{lcccccc}
+    \toprule
+    & \multicolumn{3}{c}{\texttt{bfloat16}} & \multicolumn{3}{c}{\texttt{float16}}\\
+    \cmidrule(lr){2-4}\cmidrule(lr){5-7}
+    & $s=25$ & $s=100$ & $s=500$ & $s=25$ & $s=100$ & $s=500$\\
+    \midrule
+    one-axis & 0.018 & 0.019 & 0.006 & 0.003 & 0.003 & 0.001\\
+    two-axis & 0.067 & 0.037 & 0.085 & 0.005 & 0.005 & 0.005\\
+    HHH      & 1.016 & 0.957 & 0.391 & 0.006 & 0.014 & 0.010\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Added noise}
+Table~\ref{tab:noise} lists the recorded results of the experiment in Section~\ref{sec:noise}, including the two coarser difference-of-Gaussians bands, which the added noise was not meant to change.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Complete generation with \texttt{a42} and three samplers; 87 nodules, 95\% intervals where recorded.
+Amplitudes are relative to the real nodules, and correlation errors are generated minus real.}
+  \label{tab:noise}
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{lccc}
+    \toprule
+    & standard & $+$ colored noise & $+$ white noise\\
+    \midrule
+    Amplitude, finest band & 0.917 [0.868, 0.967] & 0.974 [0.918, 1.036] & 0.987 [0.929, 1.055]\\
+    Amplitude, second band & 1.027 & 1.039 & 1.030\\
+    Amplitude, third band & 1.041 & 1.044 & 1.041\\
+    \midrule
+    Correlation error, axis 0 & $+0.097$ [0.069, 0.125] & $+0.032$ [0.001, 0.063] & $-0.008$ [$-0.043$, 0.026]\\
+    Correlation error, axis 1 & $+0.074$ [0.048, 0.101] & $+0.017$ [$-0.012$, 0.043] & $-0.038$ [$-0.070$, $-0.007$]\\
+    Correlation error, axis 2 & $+0.028$ [0.006, 0.050] & $+0.000$ [$-0.021$, 0.021] & $-0.104$ [$-0.138$, $-0.071$]\\
+    \bottomrule
+  \end{tabular}
+\end{table}

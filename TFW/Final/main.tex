@@ -1,0 +1,78 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=2cm]{geometry}
+\usepackage{xeCJK}
+\usepackage{fontspec}
+\setCJKmainfont{Noto Serif CJK TC}[Script=CJK]
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{fancyhdr}
+\setlength{\headheight}{14.5pt}
+\addtolength{\topmargin}{-2.5pt}
+\usepackage[hidelinks]{hyperref}
+\usepackage{listings}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{indentfirst}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{float}
+\usepackage{minted}
+\setlength{\parindent}{2em}
+\pagestyle{fancy}
+\fancyhf{}
+\cfoot{\thepage}
+\linespread{1.3}
+\setminted{
+    linenos,                % 行號
+    frame=lines,            % 上下框線
+    framesep=5pt,           % 程式碼與邊框距離
+    numbersep=8pt,          % 行號與程式碼距離
+    fontsize=\scriptsize,   % 字體大小
+    breaklines,             % 自動換行
+    tabsize=4,              % tab 寬度
+    rulecolor=\color{black},% 框線顏色
+    xleftmargin=1.5em       % 左側縮排
+}
+
+\title{Why Do Diffusion Models Blur CT Texture?\\A Spectral Analysis of Sampler and Network Effects in 3D Wavelet Sub-bands}
+\author{B12508026戴偉璿}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\lhead{TFW Final Report}
+\rhead{B12508026戴偉璿}
+
+\input{section/abstract}
+
+\newpage
+\tableofcontents
+\newpage
+
+\input{section/introduction}
+\input{section/related_work}
+\input{section/preliminaries}
+\input{section/theory}
+\input{section/experiments}
+\input{section/discussion}
+\input{section/conclusion}
+\input{section/acknowledgement}
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\newpage
+\appendix
+\input{section/appendix_derivations}
+\input{section/appendix_results}
+\input{section/appendix_negative}
+\input{section/appendix_code}
+\input{section/appendix_logs}
+
+\end{document}

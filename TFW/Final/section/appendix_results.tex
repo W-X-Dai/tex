@@ -1,0 +1,349 @@
+\section{Additional Results}
+\label{app:results}
+
+\subsection{Other splice levels}
+\label{app:levels}
+Tables~\ref{tab:levels} and~\ref{tab:gains} repeat the main analysis at $s=50$ and $s=250$.
+The augmented models at data scale 1 agree with the theory at $s=250$.
+At $s=50$ the agreement holds for \texttt{a42}, whereas \texttt{x1} retains slightly more than predicted in the one-axis and two-axis bands.
+The contrast between the two interventions has the same sign and a similar size at all three levels.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Retention at $s=50$ and $s=250$, with 95\% intervals.}
+  \label{tab:levels}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{llcccccc}
+    \toprule
+    $s$ & band & theory & \texttt{v2} & \texttt{a42} & \texttt{x1} & theory $\times4$ & \texttt{x4}\\
+    \midrule
+    50 & one-axis & 0.88 & 0.53 [0.48, 0.60] & 0.90 [0.86, 0.94] & 0.92 [0.89, 0.95] & 0.97 & 0.98 [0.97, 0.99]\\
+       & two-axis & 0.69 & 0.44 [0.38, 0.48] & 0.68 [0.62, 0.77] & 0.74 [0.70, 0.81] & 0.91 & 0.91 [0.89, 0.93]\\
+       & HHH      & 0.52 & 0.36 [0.33, 0.48] & 0.47 [0.41, 0.66] & 0.51 [0.46, 0.67] & 0.82 & 0.77 [0.74, 0.83]\\
+    \midrule
+    250 & one-axis & 0.88 & 0.49 [0.42, 0.58] & 0.84 [0.77, 0.93] & 0.84 [0.78, 0.92] & 0.97 & 0.92 [0.89, 0.96]\\
+        & two-axis & 0.69 & 0.43 [0.35, 0.49] & 0.62 [0.57, 0.73] & 0.64 [0.60, 0.72] & 0.91 & 0.81 [0.77, 0.86]\\
+        & HHH      & 0.52 & 0.36 [0.32, 0.46] & 0.44 [0.39, 0.63] & 0.46 [0.42, 0.62] & 0.82 & 0.68 [0.65, 0.78]\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Gain in power retention and sampler share at $s=50$ and $s=250$ (point estimates).}
+  \label{tab:gains}
+  \small
+  \begin{tabular}{llccc}
+    \toprule
+    $s$ & & one-axis & two-axis & HHH\\
+    \midrule
+    50  & Augmentation (\texttt{v2} $\to$ \texttt{a42}) & $+0.37$ & $+0.24$ & $+0.10$\\
+        & Augmentation (\texttt{v2} $\to$ \texttt{x1})  & $+0.39$ & $+0.30$ & $+0.15$\\
+        & Data $\times4$ (\texttt{x1} $\to$ \texttt{x4}) & $+0.06$ & $+0.17$ & $+0.26$\\
+        & Sampler share of the loss of \texttt{v2} & 26\% & 55\% & 75\%\\
+    \midrule
+    250 & Augmentation (\texttt{v2} $\to$ \texttt{a42}) & $+0.35$ & $+0.19$ & $+0.08$\\
+        & Augmentation (\texttt{v2} $\to$ \texttt{x1})  & $+0.35$ & $+0.21$ & $+0.10$\\
+        & Data $\times4$ (\texttt{x1} $\to$ \texttt{x4}) & $+0.08$ & $+0.17$ & $+0.22$\\
+        & Sampler share of the loss of \texttt{v2} & 24\% & 54\% & 75\%\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Checks of the decomposition}
+\label{app:checks}
+Table~\ref{tab:gap} lists the gap between prediction and measurement, which \eqref{eq:decomp} calls the network part.
+The prediction depends on the real power of the same nodules, so it is resampled together with the measurements.
+For \texttt{v2} the gap is clearly positive in the one-axis and two-axis bands but not in HHH.
+For the augmented models every interval includes zero, but the intervals in HHH are wide, so the agreement there is not a strict test.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Predicted minus measured retention at $s=100$, with paired 95\% intervals.
+Model \texttt{x4} is compared with the prediction for data scale 4.}
+  \label{tab:gap}
+  \small
+  \begin{tabular}{lccc}
+    \toprule
+    & one-axis & two-axis & HHH\\
+    \midrule
+    \texttt{v2}  & $+0.38$ [$+0.28$, $+0.44$] & $+0.27$ [$+0.12$, $+0.33$] & $+0.17$ [$-0.18$, $+0.27$]\\
+    \texttt{a42} & $+0.01$ [$-0.06$, $+0.06$] & $+0.06$ [$-0.15$, $+0.16$] & $+0.08$ [$-0.34$, $+0.21$]\\
+    \texttt{x1}  & $0.00$ [$-0.08$, $+0.05$] & $+0.02$ [$-0.17$, $+0.11$] & $+0.04$ [$-0.34$, $+0.16$]\\
+    \texttt{x4}  & $+0.01$ [$-0.03$, $+0.03$] & $+0.02$ [$-0.05$, $+0.05$] & $+0.09$ [$-0.13$, $+0.16$]\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The groups in Section~\ref{sec:typical} are formed by the summed HHH power, which increases with the size of a nodule.
+Table~\ref{tab:meanstrata} forms them by the mean power per measured position instead.
+The prediction for HHH is again far too low in the middle and weak groups, and again reasonable only in the strong one.
+Augmentation still helps the one-axis bands more than HHH in the strong and middle groups; in the weak group the interval includes zero.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Results at $s=100$ for groups of 28 nodules formed by the mean HHH power per position, with 95\% intervals.
+The last two rows give the gain in retention in HHH minus that in the one-axis bands.}
+  \label{tab:meanstrata}
+  \small
+  \begin{tabular}{lccc}
+    \toprule
+    & strong & middle & weak\\
+    \midrule
+    Median number of positions & 750 & 1146 & 2319\\
+    HHH, theory & 0.57 & 0.15 & 0.04\\
+    HHH, \texttt{v2} & 0.33 [0.28, 0.45] & 0.38 [0.35, 0.43] & 0.85 [0.49, 1.71]\\
+    HHH, \texttt{x1} & 0.45 [0.42, 0.56] & 0.63 [0.51, 0.76] & 0.90 [0.69, 1.29]\\
+    One-axis, theory & 0.90 & 0.89 & 0.84\\
+    One-axis, \texttt{v2} & 0.37 [0.28, 0.46] & 0.44 [0.37, 0.51] & 0.74 [0.67, 0.81]\\
+    One-axis, \texttt{x1} & 0.79 [0.73, 0.85] & 0.88 [0.79, 0.98] & 1.00 [0.90, 1.10]\\
+    \midrule
+    \texttt{v2} $\to$ \texttt{x1} & $-0.30$ [$-0.35$, $-0.24$] & $-0.19$ [$-0.27$, $-0.11$] & $-0.21$ [$-0.75$, $+0.10$]\\
+    \texttt{x1} $\to$ \texttt{x4} & $+0.14$ [$+0.06$, $+0.17$] & $+0.08$ [$+0.03$, $+0.13$] & $-0.01$ [$-0.18$, $+0.08$]\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{The seven sub-bands separately}
+\label{app:sevenbands}
+Table~\ref{tab:sevenbands} lists the retention of each sub-band of the first level.
+The through-slice band \texttt{aad} behaves differently from the two in-plane bands: \texttt{v2} retains 0.68 of its power, but only 0.48 and 0.43 of that of \texttt{daa} and \texttt{ada}.
+The predicted order of the bands is not affected by averaging: the prediction for every one-axis band is higher than for every two-axis band, and HHH is lowest.
+Augmentation raises the retention of each band.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Retention of the single sub-bands at $s=100$ (84 nodules, 95\% intervals).
+The third letter refers to the through-slice axis.}
+  \label{tab:sevenbands}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{lccccc}
+    \toprule
+    & theory & \texttt{v2} & \texttt{x1} & theory $\times4$ & \texttt{x4}\\
+    \midrule
+    \texttt{daa} & 0.90 & 0.48 [0.43, 0.54] & 0.87 [0.82, 0.95] & 0.97 & 0.96 [0.94, 0.99]\\
+    \texttt{ada} & 0.89 & 0.43 [0.36, 0.53] & 0.84 [0.76, 0.94] & 0.97 & 0.95 [0.92, 0.99]\\
+    \texttt{aad} & 0.86 & 0.68 [0.60, 0.78] & 0.96 [0.90, 1.01] & 0.96 & 0.98 [0.96, 1.01]\\
+    \texttt{dda} & 0.78 & 0.43 [0.35, 0.48] & 0.68 [0.64, 0.76] & 0.94 & 0.92 [0.83, 0.97]\\
+    \texttt{dad} & 0.64 & 0.42 [0.38, 0.52] & 0.66 [0.60, 0.78] & 0.88 & 0.80 [0.73, 0.92]\\
+    \texttt{add} & 0.56 & 0.39 [0.32, 0.49] & 0.66 [0.60, 0.77] & 0.85 & 0.85 [0.82, 0.91]\\
+    \texttt{ddd} & 0.52 & 0.35 [0.32, 0.48] & 0.48 [0.44, 0.62] & 0.82 & 0.73 [0.70, 0.81]\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Robustness of the main contrasts}
+\label{app:robust}
+All analyses in this section were made after the main results were known.
+Table~\ref{tab:robust} repeats the two contrasts of Table~\ref{tab:dissociation} under different conditions.
+
+\paragraph{Influential nodules.} Without the 8 nodules that have the strongest HHH, or without their 6 patients, both contrasts become smaller but keep their sign, and their intervals exclude zero.
+The sampler share is less stable: leaving out one patient at a time moves it between 73\% and 109\% in HHH for the isotropic spectrum.
+
+\paragraph{Another wavelet.} The filters of db2 are twice as long as those of Haar and fit into 67 of the 84 nodules.
+For a fair comparison, Haar was evaluated at the same positions.
+Augmentation again favors the one-axis bands.
+For rescaling the interval includes zero, and the largest gain is found in the two-axis bands (0.17, 0.32 and 0.26 in the three groups).
+The statement that rescaling raises the retention most in HHH is therefore specific to the Haar bands.
+
+\paragraph{Slice spacing.} In 59 test nodules the slice thickness agrees with the distance between slices, and in 25 it does not.
+Both contrasts hold in the first group; in the second, smaller group they are uncertain.
+The theory fits HHH much better in the first group (0.54 predicted, 0.46 measured for \texttt{x1}) than in the second (0.12 and 0.80).
+The groups may also differ in scanner and texture, so this does not prove that the interpolation causes the mismatch.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Gain in retention in HHH minus gain in the one-axis bands at $s=100$, with 95\% intervals.}
+  \label{tab:robust}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{lccc}
+    \toprule
+    & nodules / patients & augmentation (\texttt{v2} $\to$ \texttt{x1}) & data $\times4$ (\texttt{x1} $\to$ \texttt{x4})\\
+    \midrule
+    All nodules & 84 / 65 & $-0.25$ [$-0.29$, $-0.18$] & $+0.17$ [$+0.09$, $+0.20$]\\
+    Without the 8 strongest in HHH & 76 / 61 & $-0.21$ [$-0.29$, $-0.13$] & $+0.08$ [$+0.04$, $+0.14$]\\
+    Without the 6 patients of these 8 & 74 / 59 & $-0.21$ [$-0.29$, $-0.14$] & $+0.08$ [$+0.04$, $+0.14$]\\
+    Thickness equal to spacing & 59 / 45 & $-0.25$ [$-0.29$, $-0.18$] & $+0.18$ [$+0.11$, $+0.21$]\\
+    Thickness different from spacing & 25 / 20 & $-0.20$ [$-0.58$, $+0.01$] & $+0.03$ [$-0.08$, $+0.12$]\\
+    \midrule
+    Haar at the positions of db2 & 67 / 57 & $-0.32$ [$-0.44$, $-0.23$] & $+0.16$ [$+0.06$, $+0.20$]\\
+    db2 & 67 / 57 & $-0.28$ [$-0.66$, $-0.20$] & $+0.09$ [$-0.08$, $+0.14$]\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Reference spectrum.} Table~\ref{tab:anisostrata} compares the two spectra in the three groups of Section~\ref{sec:typical}.
+Smoothing along the slices raises every prediction.
+This helps in the middle and weak groups, where the isotropic prediction is far too low, but neither spectrum explains the weak group.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Retention in HHH at $s=100$: two predictions and the measurement for \texttt{x1}.}
+  \label{tab:anisostrata}
+  \small
+  \begin{tabular}{lcccc}
+    \toprule
+    & strong & middle & weak & all\\
+    \midrule
+    Isotropic & 0.55 & 0.14 & 0.09 & 0.52\\
+    Smoothed along slices & 0.71 & 0.32 & 0.25 & 0.68\\
+    Measured & 0.46 & 0.69 & 1.05 & 0.48\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Other references for the split.} The prediction in the main text scales the spectrum to the local power of each group of bands separately, so it does not describe one consistent texture.
+For Table~\ref{tab:references} we fitted a single spectrum to all seven band powers of each nodule, and let only its overall local power vary.
+The first version is an isotropic power law with a free exponent.
+The second is a power law, with an optional white part, that is sampled at the slice positions and interpolated linearly to the voxel grid; the slice spacing is taken as the slice thickness divided by the pixel spacing, as in the preprocessing.
+The interpolation improves the fit: the median error of the logarithmic band powers falls from 0.63 to 0.35, which is still not a close fit.
+It also raises the predictions for HHH, to 0.71, 0.48 and 0.40 in the strong, middle and weak group.
+This is closer to \texttt{x1} in the middle and weak groups, but further away in the strong group.
+The last row of the table keeps the prediction of the main text except for the last step, for which it uses the loss of \texttt{v2} measured at $s=1$ (0.04, 0.10 and 0.19 in the three groups, against predictions of 0.05, 0.21 and 0.39).
+Since the network also contributes to the measured loss, this row is only a rough correction.
+The share is highest in HHH in every row, but only the isotropic references place it above one half.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Sampler share of the loss of \texttt{v2} at $s=100$ on the first wavelet level for different references, with 95\% intervals.}
+  \label{tab:references}
+  \small
+  \begin{tabular}{lccc}
+    \toprule
+    Reference & one-axis & two-axis & HHH\\
+    \midrule
+    Isotropic, one amplitude per group (main text) & 25\% [20, 33] & 53\% [44, 78] & 74\% [60, 136]\\
+    Smoothed along slices, \eqref{eq:aniso} & 18\% [15, 25] & 38\% [30, 56] & 49\% [38, 97]\\
+    Isotropic, one spectrum per nodule & 10\% [7, 13] & 53\% [47, 70] & 65\% [55, 114]\\
+    With slice interpolation, one spectrum per nodule & 12\% [9, 15] & 37\% [32, 51] & 47\% [38, 83]\\
+    Main text, last step as measured & 22\% [19, 27] & 35\% [31, 40] & 43\% [40, 49]\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Retention by depth}
+\label{app:spatial}
+Table~\ref{tab:spatial} gives the values of Figure~\ref{fig:spatial}.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Retention at $s=100$ in three layers of equal size, with 95\% intervals.
+The third column is the share of the real power of the group that lies in the layer.}
+  \label{tab:spatial}
+  \scriptsize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{llcccccc}
+    \toprule
+    & layer & power & theory & \texttt{v2} & \texttt{x1} & theory $\times4$ & \texttt{x4}\\
+    \midrule
+    one-axis & outer & 55\% & 0.88 & 0.59 [0.52, 0.68] & 0.92 [0.87, 0.99] & 0.97 & 0.98 [0.95, 1.01]\\
+     & middle & 29\% & 0.88 & 0.42 [0.36, 0.49] & 0.85 [0.79, 0.93] & 0.97 & 0.95 [0.92, 0.99]\\
+     & inner & 17\% & 0.87 & 0.34 [0.27, 0.41] & 0.78 [0.72, 0.87] & 0.96 & 0.93 [0.88, 0.96]\\
+    & inner $-$ outer & & $-0.01$ & $-0.25$ [$-0.35$, $-0.16$] & $-0.14$ [$-0.22$, $-0.05$] & & $-0.05$ [$-0.10$, $-0.01$]\\
+    \midrule
+    two-axis & outer & 44\% & 0.68 & 0.47 [0.40, 0.54] & 0.72 [0.67, 0.79] & 0.90 & 0.89 [0.86, 0.93]\\
+     & middle & 31\% & 0.70 & 0.38 [0.31, 0.43] & 0.66 [0.62, 0.77] & 0.91 & 0.88 [0.84, 0.93]\\
+     & inner & 25\% & 0.71 & 0.40 [0.28, 0.45] & 0.61 [0.56, 0.70] & 0.91 & 0.90 [0.77, 0.96]\\
+    & inner $-$ outer & & $+0.03$ & $-0.07$ [$-0.18$, $-0.01$] & $-0.11$ [$-0.18$, $-0.03$] & & $+0.01$ [$-0.12$, $+0.08$]\\
+    \midrule
+    HHH & outer & 36\% & 0.49 & 0.41 [0.37, 0.52] & 0.52 [0.48, 0.65] & 0.81 & 0.74 [0.70, 0.83]\\
+     & middle & 33\% & 0.53 & 0.32 [0.29, 0.46] & 0.45 [0.41, 0.64] & 0.83 & 0.72 [0.69, 0.85]\\
+     & inner & 31\% & 0.54 & 0.32 [0.28, 0.45] & 0.45 [0.42, 0.57] & 0.83 & 0.72 [0.64, 0.77]\\
+    & inner $-$ outer & & $+0.04$ & $-0.09$ [$-0.13$, $-0.05$] & $-0.07$ [$-0.14$, $-0.05$] & & $-0.02$ [$-0.14$, $+0.02$]\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Fine texture in nodules and in neighboring tissue}
+\label{app:tissue}
+This exploratory test uses real patches only.
+The control region consists of voxels at least three voxels away from the mask whose smoothed intensity lies between 0 and 150~HU, that is, soft tissue without air, fat and bone.
+It is eroded and evaluated in the same way as a nodule.
+We compare it with the whole nodule and with its \emph{uniform core}, the part of the nodule that satisfies the same intensity condition.
+Many nodules are surrounded by lung or are too small, so that only some of them can be used, and few have a large enough core.
+We therefore repeated the test on the nodules outside the test fold.
+
+According to Table~\ref{tab:tissue}, the HHH power of nodule and tissue rises and falls together from scan to scan.
+Within the scans with a sharp and with a soft reconstruction kernel, the correlations for the whole test nodules are 0.90 and 0.91.
+The uniform cores have slightly \emph{less} HHH power than the tissue.
+Before the test we had set two criteria for the test nodules: a ratio within $[0.8,1.25]$ would mean equal power, and one above 1.25 additional power in the nodule.
+The result, 0.72 $[0.53,1.03]$, meets neither, but it gives no sign of additional power.
+The larger power of whole nodules comes from regions outside the uniform core, such as edges and parts that contain air, and it is by far the largest in the one-axis bands.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Power per position in the nodule divided by that in neighboring soft tissue (geometric mean), and Spearman correlation $r_s$ between the two over nodules, with 95\% patient-bootstrap intervals; $n$ is the number of nodules.}
+  \label{tab:tissue}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{llcccc}
+    \toprule
+    & & \multicolumn{2}{c}{Test fold} & \multicolumn{2}{c}{Other folds}\\
+    \cmidrule(lr){3-4}\cmidrule(lr){5-6}
+    & & ratio & $r_s$ & ratio & $r_s$\\
+    \midrule
+    Whole nodule & one-axis & 4.94 [3.39, 7.36] & 0.66 [0.45, 0.80] & 6.24 [4.95, 7.78] & 0.54 [0.40, 0.66]\\
+    ($n=45$; 211) & two-axis & 2.14 [1.63, 2.84] & 0.91 [0.82, 0.95] & 2.45 [2.05, 2.95] & 0.83 [0.75, 0.88]\\
+    & HHH & 1.57 [1.24, 1.99] & 0.95 [0.87, 0.97] & 1.79 [1.51, 2.13] & 0.91 [0.87, 0.94]\\
+    \midrule
+    Uniform core & one-axis & 0.64 [0.41, 1.02] & 0.79 [0.22, 1.00] & 0.71 [0.63, 0.81] & 0.92 [0.87, 0.95]\\
+    ($n=10$; 72) & two-axis & 0.72 [0.55, 0.98] & 0.93 [0.66, 1.00] & 0.76 [0.68, 0.84] & 0.97 [0.94, 0.98]\\
+    & HHH & 0.72 [0.53, 1.03] & 0.95 [0.70, 1.00] & 0.78 [0.70, 0.87] & 0.97 [0.94, 0.98]\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Calibration of the band energy}
+\label{app:ssr}
+For each nodule we generated $K=4$ samples and computed the logarithm $y$ of the energy in a group of sub-bands.
+With $\bar y_l$ and $s_l^2$ the mean and variance over the samples of nodule $l$, and $y_l^\ast$ the real value, we report the squared-error-to-spread ratio (SSR)
+\[
+  \mathrm{SSR}=\frac{\sum_l(y_l^\ast-\bar y_l)^2}{\sum_l(1+1/K)\,s_l^2}.
+\]
+The factor $1+1/K$ accounts for the finite number of samples \cite{fortin2014}.
+If the real nodule and the samples came from the same distribution, the ratio would be close to 1.
+Table~\ref{tab:ssr} shows that it is larger at $s=25$ and $s=100$ in all groups.
+When nodules are generated entirely from noise, the interval of the one-axis bands includes 1, but those of the finer bands do not.
+A ratio above 1 can arise from too little spread or from a biased mean.
+Part of the excess is a constant bias, because generated texture is too smooth on average.
+If the mean of $y_l^\ast-\bar y_l$ over all nodules is removed, the ratios at $s=100$ fall to 2.30 [1.48, 3.72], 2.77 [1.74, 4.26] and 6.29 [3.85, 9.70] in the three groups.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Squared error of the logarithmic band energy divided by its expected value (SSR) for model \texttt{x1}; 84 nodules, 95\% intervals.}
+  \label{tab:ssr}
+  \small
+  \begin{tabular}{lccc}
+    \toprule
+    & $s=25$ & $s=100$ & full generation\\
+    \midrule
+    one-axis & 4.54 [3.16, 6.40] & 2.63 [1.73, 4.38] & 1.55 [0.87, 2.52]\\
+    two-axis & 10.35 [6.78, 15.33] & 6.06 [4.46, 8.53] & 2.82 [1.65, 4.42]\\
+    HHH      & 9.74 [6.66, 14.25] & 9.03 [5.75, 13.86] & 5.31 [3.32, 7.86]\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Training curves}
+\label{app:training}
+Figure~\ref{fig:loss} shows the training of the four models up to epoch 1000, or 75\,000 updates, as recorded with Weights \& Biases \cite{biewald2020}.
+All runs use the same settings: the learning rate rises linearly to $10^{-4}$ over the first 5000 updates, gradients are clipped to a norm of 1, and updates with an exceptionally large gradient are skipped, which happened once for \texttt{v2} and never for the other models.
+Three of the runs were continued beyond epoch 1000, but only the weights of epoch 1000 were used for the reconstructions.
+
+All four runs are stable.
+Over the last 100 epochs the mean loss is 0.0044 for \texttt{v2}, 0.0069 for \texttt{a42} and 0.0065 for \texttt{x1}.
+The model with the lowest training loss is therefore the one with the lowest retention, and the training loss alone would have given a misleading ranking; on unseen nodules (Figure~\ref{fig:heldout}), \texttt{v2} has the largest error of the three.
+The loss of \texttt{x4} (0.018) cannot be compared with the others, because at a higher SNR the noise is harder to predict.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_loss.png}
+  \caption{Training of the four models.
+(a)~Mean training loss in windows of 25 epochs.
+The fluctuations arise from the random choice of the step $t$; the three augmented models share them because they draw the same sequence of steps.
+(b)~Median norm of the gradient before clipping, in the same windows.}
+  \label{fig:loss}
+\end{figure}

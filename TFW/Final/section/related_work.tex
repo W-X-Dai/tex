@@ -1,0 +1,24 @@
+\section{Related Work}
+\label{sec:related}
+
+\subsection{Spectral analysis of diffusion models}
+Images have power spectra that decay with frequency, whereas the noise added by a diffusion model is white.
+High frequencies are therefore submerged first in the forward process and generated last in the reverse process \cite{dieleman2024}.
+Biroli et al.\ \cite{biroli2024} relate the time at which a structure is decided to the variance of the data along the corresponding direction, and Wang and Vastola \cite{wang2024} show that a Gaussian approximation describes trained models well at moderate and high noise levels.
+Falck et al.\ \cite{falck2025} study how the order in which frequencies are noised affects generation.
+Benita et al.\ \cite{benita2025} derive closed-form expressions for the spectrum produced by a sampler when the data are Gaussian, and use them to design noise schedules.
+Closest to our work, Lupin-Jimenez et al.\ \cite{lupin2026} study the loss of high wavenumbers in diffusion models of two-dimensional turbulence and compare the models with a single-step Wiener reference.
+We rely on the same Gaussian theory, but we apply it to the full reverse process in 3D wavelet sub-bands of CT, and use it to attribute the loss to the sampler or to the network.
+
+\subsection{Variance of the reverse process}
+The variance used by a DDPM at each reverse step is a design choice.
+Ho et al.\ \cite{ho2020} considered two fixed values and reported similar results for both.
+Bao et al.\ \cite{bao2022a} derived the optimal isotropic variance from the score function and showed that the fixed choices are suboptimal; a later work extended the analysis to imperfect networks and to diagonal covariances \cite{bao2022b}.
+These studies are mostly concerned with likelihood and with sampling in few steps.
+We examine instead how the missing variance is distributed over spatial scales, and whether it can be replaced by white noise.
+
+\subsection{Texture and wavelets in CT generation}
+Wavelets separate an image into local components of different scales and orientations \cite{mallat1989}, which makes them a natural tool for texture.
+In medical image synthesis, SALIENT (Structured Attention-Leveraged Inference for Edge-aware Neural Training) \cite{salient2026} performs diffusion in the wavelet domain for CT and reports that a conventional diffusion model distorts the variance of high-frequency sub-bands.
+That work proposes a new generative model.
+We keep the ordinary model unchanged and use wavelets as a measuring instrument, in order to find out where the distortion comes from.

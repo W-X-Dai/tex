@@ -1,0 +1,20 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+We asked why diffusion models blur the texture of lung nodules and whether one part of the system accounts for it.
+We compared real models with an ideal denoiser of Gaussian texture in 3D wavelet sub-bands and divided the lost power into a sampler part, which this reference predicts, and a remaining network part.
+The unaugmented model loses roughly half of the power or more in every group of sub-bands, but the reasons differ with frequency.
+Even with a perfect denoiser, the standard sampler ignores the remaining uncertainty about the clean image, and the predicted loss grows with frequency.
+In a model trained without augmentation, the network part is much the larger one in the one-axis sub-bands, and the sampler share rises towards the finest sub-band under all five references that we tested, but its estimate exceeds one half there only under the two isotropic ones.
+This rise comes from the predicted part, since the measured loss itself does not follow frequency.
+A second wavelet level confirmed the rise, and nodules generated from pure noise showed almost the same loss.
+The division depends on the reference, and the network part also contains the errors of that reference.
+Independently of it, two findings point to the network in the one-axis sub-bands: the model is overfitted to its training set, and augmentation, which leaves the sampler unchanged, removed about three quarters of the loss there but less than one fifth in the finest sub-band.
+The blur also depends on the position: in the one-axis sub-bands this model retains 0.59 of the power in the outer third of the nodule but only 0.34 in the inner third, although the reference predicts almost no difference.
+The statement about the finest sub-band concerns the total power, most of which belongs to a few nodules with strong fine texture; for the others the ideal-denoiser theory predicted too much loss.
+Fourfold input scaling, which raises the SNR, increased the retention most in the finest Haar sub-band, but that sub-band also remained the hardest to restore completely.
+A comparison with neighboring tissue suggests that acquisition and reconstruction contribute substantially to this finest texture.
+Noise added during sampling raised the amplitude of fine texture almost to the real one, but it recovered only about one third of the power that the isotropic theory predicts; white noise damaged the spatial correlation and flooded the finest sub-band, and even noise with an estimated spectrum did not meet all of our criteria.
+
+The next steps are to replace the isotropic power law by a model that also describes nodules with weak fine texture, to confirm the frequency dependence on new patients and with several training runs, and to exchange the fixed noise filter by a covariance that adapts to each nodule.
+More generally, the example shows the value of time-frequency analysis for generative models: an error that looks uniform in the image can behave differently from band to band and from the edge to the center, and respond to different remedies.

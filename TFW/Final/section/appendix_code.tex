@@ -1,0 +1,25 @@
+\section{Code}
+\label{app:code}
+The programs in this appendix are condensed versions of the scripts used for the experiments.
+Loading of models and data, logging and mixed-precision handling were removed.
+
+\subsection{Theoretical prediction}
+The first program evaluates \eqref{eq:bandpower}, \eqref{eq:recursion} and \eqref{eq:retention} for a single texture power, a root-mean-square detail coefficient of 57.3~HU.
+This is the median over the 24 nodules used in Table~\ref{tab:bands}; over all 84 nodules it is 52.5~HU.
+Its output is shown in Appendix~\ref{app:logs}.
+The numbers differ from the predictions in Table~\ref{tab:retention}, which use the local power at every position of the 84 nodules.
+
+\inputminted[baselinestretch=1]{python}{code/retention.py}
+
+\subsection{Training, sampling and added noise}
+The second program contains the training loss, the standard sampler, the reconstruction of a real nodule from level $s$, and the colored noise of Section~\ref{sec:noise}.
+For identical random numbers, its loss, its sampling step and its noise term agree with those of the original code to within rounding error.
+
+\inputminted[baselinestretch=1]{python}{code/diffusion.py}
+
+\subsection{Measurement and statistics}
+The third program computes the measured and predicted retention, the sampler share, and all bootstrap intervals.
+It is independent of the original scripts except for the choice of the random seed, and it computes the Haar transform directly from differences between neighboring voxels instead of using PyWavelets.
+It reproduces Tables~\ref{tab:retention} (except the last row, which follows from the three groups), \ref{tab:dissociation}, \ref{tab:levels} and~\ref{tab:gains}, and Figure~\ref{fig:strata}.
+
+\inputminted[baselinestretch=1]{python}{code/measure.py}

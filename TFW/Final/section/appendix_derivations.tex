@@ -1,0 +1,47 @@
+\section{Derivations}
+\label{app:cov}
+
+\paragraph{Equation \eqref{eq:cov}.} Let first $t\ge2$, so that $\bar\alpha_{t-1}<1$.
+Given both $x_t$ and $x_0$, Bayes' rule applied to the Gaussian forward process gives
+\[
+  x_{t-1}\mid x_t,x_0\sim\mathcal{N}\big(c_1x_0+c_2x_t,\;\tilde\beta_tI\big),
+\]
+with $c_1$ and $c_2$ as in \eqref{eq:cov} and \eqref{eq:recursion}.
+To see this, note that $x_t=\sqrt{\alpha_t}\,x_{t-1}+\sqrt{\beta_t}\,\varepsilon'$ and $x_{t-1}\mid x_0\sim\mathcal{N}(\sqrt{\bar\alpha_{t-1}}\,x_0,(1-\bar\alpha_{t-1})I)$.
+The precisions of the two Gaussian factors add:
+\[
+  \frac{1}{\tilde\beta_t}=\frac{\alpha_t}{\beta_t}+\frac{1}{1-\bar\alpha_{t-1}}
+  =\frac{\alpha_t(1-\bar\alpha_{t-1})+\beta_t}{\beta_t(1-\bar\alpha_{t-1})}
+  =\frac{1-\bar\alpha_t}{\beta_t(1-\bar\alpha_{t-1})},
+\]
+where we used $\alpha_t+\beta_t=1$ and $\alpha_t\bar\alpha_{t-1}=\bar\alpha_t$.
+The mean is the precision-weighted average
+\[
+  \tilde\beta_t\left(\frac{\sqrt{\alpha_t}}{\beta_t}\,x_t+\frac{\sqrt{\bar\alpha_{t-1}}}{1-\bar\alpha_{t-1}}\,x_0\right)=c_2x_t+c_1x_0 .
+\]
+In generation $x_0$ is unknown.
+Applying the law of total covariance over $x_0\mid x_t$,
+\[
+  \mathrm{Cov}(x_{t-1}\mid x_t)
+  =\mathbb{E}\big[\mathrm{Cov}(x_{t-1}\mid x_t,x_0)\mid x_t\big]+\mathrm{Cov}\big(\mathbb{E}[x_{t-1}\mid x_t,x_0]\mid x_t\big)
+  =\tilde\beta_tI+c_1^2\,\mathrm{Cov}(x_0\mid x_t),
+\]
+because $c_2x_t$ is constant given $x_t$.
+
+The last step, $t=1$, must be treated separately, because $1-\bar\alpha_0=0$ and the precision above is not defined.
+Here $x_{t-1}$ is $x_0$ itself, so that $\mathrm{Cov}(x_0\mid x_1)$ is the whole covariance.
+This agrees with \eqref{eq:cov}, since its coefficients take the values $\tilde\beta_1=0$, $c_1=1$ and $c_2=0$.
+
+\paragraph{Equation \eqref{eq:recursion}.} For stationary Gaussian data the Fourier modes are independent.
+For a mode of power $S$, $x_t$ has variance $\bar\alpha_tS+1-\bar\alpha_t$, and its covariance with $x_0$ is $\sqrt{\bar\alpha_t}\,S$.
+The conditional mean is therefore $g_tx_t$ with $g_t=\sqrt{\bar\alpha_t}\,S/(\bar\alpha_tS+1-\bar\alpha_t)$.
+The sampler replaces $x_0$ by this estimate,
+\[
+  x_{t-1}=c_1g_tx_t+c_2x_t+\sqrt{\tilde\beta_t}\,z,
+\]
+and since $z$ is independent of $x_t$, taking variances yields \eqref{eq:recursion}.
+
+\paragraph{The exact sampler loses nothing.} In the Gaussian case, $\mathrm{Var}(x_0\mid x_t)=S(1-\bar\alpha_t)/(\bar\alpha_tS+1-\bar\alpha_t)$.
+If $c_1^2\,\mathrm{Var}(x_0\mid x_t)$ is added to the noise variance in \eqref{eq:recursion}, each step follows the true conditional distribution of $x_{t-1}$ given $x_t$.
+Hence $v_t=\bar\alpha_tS+1-\bar\alpha_t$ for all $t$, and $v_0=S$.
+The loss predicted by \eqref{eq:retention} is thus entirely due to the omitted term.

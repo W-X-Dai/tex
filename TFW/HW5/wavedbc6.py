@@ -69,7 +69,7 @@ def imread_double(filename):
 
 
 if __name__ == "__main__":
-    x = i   mread_double("tiger.jpg")
+    x = imread_double("tiger.jpg")
     t0 = time.perf_counter()
     bands = wavedbc6(x)
     t1 = time.perf_counter()

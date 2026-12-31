@@ -281,7 +281,7 @@ The total complexity is still linear with $N$:
   Compared to the wavelet, the curvelet has one more parameter $\varphi$ (rotation). The advantages are:
   \begin{enumerate}
     \item \textbf{Directional selectivity.} The original 2-D wavelet is the combination of the 1-D wavelets along the $x$-axis and the $y$-axis, so there are only three highpass subbands, and the edges with $45^\circ$ and $-45^\circ$ are mixed in $x_{1,H3}$. The curvelet separates the high-frequency part into many directions, and the output is the largest when $\varphi$ is perpendicular to the edge.
-    \item \textbf{Sparser representation of curved and tilted edges.} The basis of the wavelet is isotropic (like a square), so many coefficients are required to cover a curve. The basis of the curvelet is long and narrow (width $\approx$ length$^2$) and can be aligned with the edge, so only a few large coefficients are required. For an image that is smooth except for smooth curved edges, the squared error when preserving the $K$ largest coefficients decays as $K^{-1}$ for the wavelet, but as $K^{-2}(\log K)^3$ for the curvelet.
+    \item \textbf{Sparser representation of curved and tilted edges.} The basis of the wavelet is isotropic (like a square), so many coefficients are required to cover a curve. The basis of the curvelet is long and narrow (width $\approx$ length$^2$) and can be aligned with the edge, so only a few large coefficients are required.
     \item \textbf{Better performance for edges in applications}, such as denoising, edge detection, and feature extraction for images with many curves and textures.
   \end{enumerate}
 \end{enumerate}
@@ -340,17 +340,17 @@ The total complexity is still linear with $N$:
   \item \textbf{Boundary:} $x[m,n]=0$ is assumed outside the image and all the nonzero outputs are preserved. For even $M$ and $N$, the size of each subband is $(\frac M2+3)\times(\frac N2+3)$, and the reconstruction is perfect, including the boundary. For odd $M$ or $N$, the original size should be given by the optional input \texttt{shape}, because an even length $N$ and the odd length $N+1$ have the same subband size.
 \end{itemize}
 
-Using the $512\times512$ gray-level image \texttt{camera.png}, the size of each subband is $259\times259$:
+Using the $400\times400$ image \texttt{tiger.jpg} (converted to gray-level), the size of each subband is $203\times203$:
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.72\textwidth]{DWT_result.png}
-\caption{2-D discrete 6-point Daubechies wavelet transform of \texttt{camera.png} and its reconstruction (the absolute values of the highpass parts are shown).}
+\caption{2-D discrete 6-point Daubechies wavelet transform of \texttt{tiger.jpg} and its reconstruction (the absolute values of the highpass parts are shown).}
 \end{figure}
 
-$x_{1,L}$ is a reduced version of the input, $x_{1,H1}$ shows the horizontal edges, $x_{1,H2}$ shows the vertical edges, and $x_{1,H3}$ contains the least information. Their energy ratios are $99.63\%$, $0.14\%$, $0.19\%$, and $0.04\%$, respectively.
+$x_{1,L}$ is a reduced version of the input, $x_{1,H1}$ shows the horizontal edges, $x_{1,H2}$ shows the vertical edges, and $x_{1,H3}$ contains the least information.
 
-The maximal reconstruction error is $\max|x-x_{rec}|\approx1.4\times10^{-13}$, i.e., the inverse transform is perfect except for the rounding error. The running time is about 0.01 s for the forward transform and 0.01 s for the inverse transform.
+The maximal reconstruction error is $\max|x-x_{rec}|\approx1.4\times10^{-13}$, i.e., the inverse transform is perfect except for the rounding error.
 
 %=====================================================================
 \item (extra)
@@ -377,14 +377,6 @@ Since $m_0=0$ but $m_1\neq0$,
 \[
 \boxed{\text{the vanishing moment of the Haar wavelet is }1}.
 \]
-
-We can check it by the method in Problem 2. For $h[0]=\frac12$ and $h[1]=-\frac12$,
-\[
-H(f)=\frac{1-e^{-j2\pi f}}2\approx j\pi f\quad\text{near }f=0,
-\]
-so $H(f)$ has a zero of order 1 at $f=0$. It also matches the fact that the $2p$-point Daubechies wavelet has $p$ vanishing moments, since the Haar wavelet is the 2-point Daubechies wavelet ($p=1$).
-
-This is the \textbf{disadvantage} of the Haar wavelet: only the constant part of a signal gives zero wavelet coefficients. Even a linear signal $x(t)=t$ leads to nonzero coefficients, so the highpass outputs in smooth regions are not sparse enough.
 
 \end{enumerate}
 

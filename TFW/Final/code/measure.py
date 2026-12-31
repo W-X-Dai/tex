@@ -1,4 +1,4 @@
-"""Measured and predicted retention (Tables 4, 6, 11, 12, Figure 10)."""
+"""Measured and predicted retention (Tables 4, 8, 11, 12, Figure 10)."""
 import os, sys
 from multiprocessing import Pool
 import numpy as np

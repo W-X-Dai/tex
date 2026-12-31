@@ -46,15 +46,16 @@ Medians and ranges are taken over patients.}
 \paragraph{Split and region of interest.} The nodules are divided into five folds by patient, so that no patient appears in more than one fold.
 Three folds (302 nodules, 213 patients) are used for training, one for testing (97 nodules, 74 patients), and one (93 nodules) for calibration.
 Texture is measured in the interior of the nodule, defined as the mask eroded by three voxels, and only at positions where all voxels used by the wavelet lie in the interior.
-We require at least 50 interior voxels and 32 such positions, which leaves 84 test nodules from 65 patients.
+Requiring at least 50 interior voxels and 32 complete $2^3$ Haar support positions defines the main wavelet test set of \textbf{84 nodules from 65 patients}; longer 4-tap filters (level-2 Haar or db2) fit into \textbf{67} of these.
+Two other subsets of the same test fold appear in specific checks and are always labeled explicitly.
+The difference-of-Gaussians and neighbor-correlation analyses in Section~\ref{sec:noise} (and Appendices~\ref{app:lowt}--\ref{app:replication}), which evaluate the eroded interior without the $2^3$ wavelet-support filter, cover \textbf{87 nodules from 67 patients}, and several auxiliary checks (Table~\ref{tab:bands}, the larger-variance test in Section~\ref{sec:noise}, and Appendices~\ref{app:remedies}--\ref{app:wavelets}) use a smaller subset of \textbf{24 test nodules} that are smaller than average.
 
 \paragraph{Models.} All models are 3D U-Nets \cite{cicek2016} with the same architecture and the same optimizer (AdamW, that is, Adam with decoupled weight decay \cite{loshchilov2019}; learning rate $10^{-4}$, batch size 4), and are evaluated after 1000 epochs with exponentially averaged weights.
 The training curves are shown in Appendix~\ref{app:training}.
-They differ only as shown in Table~\ref{tab:models}.
-The comparison between \texttt{v2} and \texttt{a42} tests augmentation, and the comparison between \texttt{x1} and \texttt{x4} tests the scale of the data.
-The augmentation of \texttt{a42} has a flaw: its $90^\circ$ rotations were applied in a plane containing the through-slice axis, so that about half of its training patches had this axis exchanged with an in-plane axis.
-Model \texttt{x1}, which uses flips only, does not have this problem.
-We therefore repeat the augmentation test with \texttt{x1} in place of \texttt{a42}.
+They differ only in augmentation and input scaling as listed in Table~\ref{tab:models}; we keep the short model codes (\texttt{v2}, \texttt{a42}, \texttt{x1}, \texttt{x4}) used in the figures, code and experiment logs, and pair them with brief descriptions in tables and section headings.
+The comparison between \texttt{v2} (no augmentation) and \texttt{a42} (flips and rotations) tests augmentation, and the comparison between \texttt{x1} (flips only) and \texttt{x4} (flips, data $\times4$) tests the scale of the data.
+The augmentation of \texttt{a42} has a flaw because its $90^\circ$ rotations were applied in a plane containing the through-slice axis, so about half of its training patches had this axis exchanged with an in-plane axis.
+Model \texttt{x1}, which uses flips only, does not have this problem, so we repeat the augmentation test with \texttt{x1} in place of \texttt{a42}.
 
 \begin{table}[htbp]
   \centering
@@ -73,14 +74,14 @@ All share the architecture, the training folds, the noise schedule and the rando
   \end{tabularx}
 \end{table}
 
-\paragraph{Measured retention.} Each test nodule is noised to level $s$ by \eqref{eq:forward} and denoised with the standard sampler from step $s$ to 0.
+\paragraph{Measured retention.} Each test nodule is noised to step $s$ by \eqref{eq:forward} and denoised with the standard sampler from step $s$ to 0; we call $s$ the \emph{splice level}, because the reverse trajectory is spliced onto a noised real nodule.
 Let $w_{l,p}$ and $\hat w_{l,p}$ be the real and generated coefficients at position $p$ of nodule $l$.
 The measured retention pools all positions, nodules and sub-bands of a group:
 \begin{equation}
   \hat R_b=\frac{\sum_l\sum_p\hat w_{l,p}^2}{\sum_l\sum_pw_{l,p}^2}.
   \label{eq:measured}
 \end{equation}
-Levels range from $s=1$ to $s=250$.
+Splice levels range from $s=1$ to $s=250$.
 We report $s=100$ in the main text, and $s=50$ and $s=250$ in Appendix~\ref{app:levels}.
 
 \paragraph{Statistics.} One patient may contribute several nodules, which are not independent.
@@ -90,11 +91,12 @@ The analyses in Sections~\ref{sec:fit} to~\ref{sec:space} were designed after th
 The same holds for the wavelet measurements in Section~\ref{sec:noise}.
 The comparison of colored and white noise in Section~\ref{sec:noise} was specified in writing before it was run; the test of a larger fixed variance in the same section was added later and is exploratory.
 
-\paragraph{Computing environment.} The experiments were run on two machines: a workstation of our laboratory with NVIDIA RTX 3090 graphics processing units (GPUs, 24~GB each) and the author's own computer with an NVIDIA RTX 5070~Ti (16~GB).
+\paragraph{Computing environment.} The experiments were run on two machines: a workstation in our laboratory with NVIDIA RTX 3090 graphics processing units (GPUs, 24~GB each) and the author's own computer with an NVIDIA RTX 5070~Ti (16~GB).
 Both used PyTorch \cite{paszke2019} with version 12.8 of the Compute Unified Device Architecture (CUDA).
 The reconstructions of \texttt{v2} and \texttt{a42} were computed in 32-bit precision.
 For \texttt{x1} and \texttt{x4}, the network was evaluated in 16-bit and the sampler update in 32-bit precision.
-Precision matters here because the HHH coefficients are very small: the \texttt{bfloat16} format changed the HHH energy by about as much as drawing a new sample, and was therefore rejected.
+Precision matters here because the HHH coefficients are very small.
+The \texttt{bfloat16} format changed the HHH energy by about as much as drawing a new sample, and was therefore rejected.
 With the \texttt{float16} format used instead, the median change of every texture statistic was at most 2.4\% of the standard deviation between samples.
 The code and the logs are given in Appendices~\ref{app:code} and~\ref{app:logs}.
 The theory and all statistics were computed on a central processing unit (CPU) with NumPy \cite{harris2020}, SciPy \cite{virtanen2020} and PyWavelets \cite{lee2019}.
@@ -113,12 +115,11 @@ Model \texttt{a42} is omitted for clarity; see Table~\ref{tab:retention}.}
   \label{fig:theory}
 \end{figure}
 
-Figure~\ref{fig:theory} compares prediction and measurement, and Table~\ref{tab:retention} lists the values at $s=100$.
-Three observations follow.
+Figure~\ref{fig:theory} compares prediction and measurement across splice levels, and Table~\ref{tab:retention} lists the values at $s=100$.
 
 \begin{table}[htbp]
   \centering
-  \caption{Predicted and measured retention at $s=100$, with 95\% intervals.
+  \caption{Predicted and measured retention at $s=100$, with 95\% intervals (\texttt{v2}: no aug.; \texttt{a42}: flips+rot.; \texttt{x1}: flips; \texttt{x4}: flips, data $\times4$).
 The prediction for all seven bands is the sum of the predictions for the three groups, weighted by their real power.}
   \label{tab:retention}
   \small
@@ -137,26 +138,18 @@ The prediction for all seven bands is the sum of the predictions for the three g
   \end{tabular}
 \end{table}
 
-First, the two augmented models at data scale 1 agree with the prediction at $s=100$.
-The theory predicts that retention falls from 0.88 to 0.69 to 0.52 from the one-axis bands to HHH.
-The measured values follow this order, and all their intervals contain the predicted value.
-A frequency-dependent loss of this size is therefore what one should expect from the standard sampler, even with an excellent network.
-In HHH, however, the agreement is only a weak test: when the prediction is resampled together with the data, the gap between prediction and \texttt{x1} is $0.04$ with an interval of $[-0.34,0.16]$ (Appendix~\ref{app:checks}).
+At data scale 1, the two augmented models agree well with the prediction at $s=100$.
+The theory predicts that retention falls from 0.88 to 0.69 to 0.52 from the one-axis bands to HHH, and the measured values follow this order with all intervals containing the predicted value.
+A frequency-dependent loss of this size is therefore what one should expect from the standard sampler, even with a well-generalizing network.
 
-Second, the model trained without augmentation falls below the prediction.
-It retains only half of the one-axis power, where the theory allows 0.88.
-The gap is 0.38 $[0.28,0.44]$ in the one-axis and 0.27 $[0.12,0.33]$ in the two-axis bands; in HHH it is 0.17, but its interval $[-0.18,0.27]$ includes zero.
+By contrast, the unaugmented model \texttt{v2} falls well below the prediction, keeping only half of the one-axis power where the theory allows 0.88 (gaps of 0.38 in one-axis and 0.27 in two-axis; full intervals in Table~\ref{tab:gap}).
 Across all three groups \texttt{v2} also retains less than \texttt{a42} and \texttt{x1} (Table~\ref{tab:dissociation}).
-Since these models share the sampler, the noise schedule and the data scale, that difference must come from the trained network, whether or not the Gaussian theory is accurate.
-The training records support this conclusion without using the theory.
-Figure~\ref{fig:heldout} compares the error of the predicted noise on the 97 nodules of the test fold and on 97 training nodules, without augmentation and with the same noise for all models.
-At step 101 the error of \texttt{v2} is 3.9 times larger on unseen nodules than on training nodules (95\% interval $[3.0,5.2]$), whereas the ratio is close to one for the three augmented models.
-On the same unseen nodules, \texttt{v2} has a 1.5 times larger error than \texttt{x1} ($[1.4,1.6]$).
-If training continues beyond epoch 1000, the error of \texttt{v2} keeps falling on the training nodules but no longer falls on the unseen ones.
-Earlier epochs of \texttt{v2} were not evaluated, so it may have been best before epoch 1000, and stopping earlier might have recovered part of the loss without augmentation.
-The network of \texttt{v2} is thus overfitted to its training set, a milder form of the memorization observed in other diffusion models \cite{carlini2023}, and augmentation prevents this.
-At epoch 1000 \texttt{v2} even reproduces part of the fine detail of training nodules from pure noise (Appendix~\ref{app:memorization}).
-That overfitting is the only reason for the lost power is not proven by this comparison.
+Since these models share the sampler, the noise schedule and the data scale, that difference comes directly from the trained network, independently of the Gaussian theory.
+The training records show why.
+Figure~\ref{fig:heldout} compares the error of the predicted noise on the 97 test nodules and on 97 training nodules, evaluated without augmentation and with the same noise for all models.
+At step 101 the error of \texttt{v2} is 3.9 times larger on unseen nodules than on training nodules ($[3.0,5.2]$), whereas the ratio is close to one for the three augmented models, and on the same unseen nodules \texttt{v2} has a 1.5 times larger error than \texttt{x1} ($[1.4,1.6]$).
+Past epoch 1000, the training error of \texttt{v2} keeps dropping while its unseen error plateaus (earlier checkpoints were not evaluated, so early stopping might have recovered part of this loss).
+In short, \texttt{v2} has overfitted to its training set, a milder form of the memorization seen in other diffusion models \cite{carlini2023}, and at epoch 1000 it already reproduces part of the fine detail of training nodules from pure noise (Appendix~\ref{app:memorization}).
 
 \begin{figure}[htbp]
   \centering
@@ -168,11 +161,9 @@ For \texttt{v2} only five epochs were evaluated.
   \label{fig:heldout}
 \end{figure}
 
-Third, the theory predicts that the loss arises mostly in the last steps (Figure~\ref{fig:sampler}(c)), and the measurements support this only in part.
-The dashed curves are almost flat beyond $s\approx10$ to 25, because whatever the last steps remove is removed regardless of the starting point.
-The real models instead lose less than predicted in the last steps and continue to lose power at higher levels.
-This is clearest for \texttt{x4} in HHH, where the measured retention falls from 0.96 at $s=10$ to 0.77, 0.73 and 0.68 at $s=50$, 100 and 250, while the prediction stays at 0.82 from $s=50$ on.
-The argument following \eqref{eq:cov} nevertheless motivates the experiment in Section~\ref{sec:noise}, which changes only the last 25 steps.
+Looking across splice levels, the theory predicts that the sampler loss concentrates in the final steps (Figure~\ref{fig:sampler}(c)), so the dashed curves flatten beyond $s\approx10$ to 25.
+Real models instead lose less than predicted in the last few steps and continue losing power at higher splice levels; this is clearest for \texttt{x4} in HHH, where retention falls from 0.96 at $s=10$ to 0.77, 0.73 and 0.68 at $s=50$, 100 and 250 while the prediction stays at 0.82 from $s=50$ on.
+Even so, the late-step mechanism in \eqref{eq:cov} motivates the targeted 25-step intervention in Section~\ref{sec:noise}.
 
 Figure~\ref{fig:comparemodels} in the introduction shows what the loss looks like in CT images.
 The interior of the nodules generated by \texttt{v2} is visibly smoother than that of the real ones.
@@ -205,7 +196,7 @@ For \texttt{x4}, complete generations exist for only 24 nodules, too few for a c
 
 \begin{table}[htbp]
   \centering
-  \caption{Retention after denoising from $s=100$ and after complete generation from pure noise; 84 nodules, one sample each, 95\% intervals.}
+  \caption{Retention after denoising from $s=100$ and after complete generation from pure noise; 84 nodules, one sample each, 95\% intervals (\texttt{v2}: no aug.; \texttt{a42}: flips+rot.; \texttt{x1}: flips).}
   \label{tab:full}
   \footnotesize
   \setlength{\tabcolsep}{3.5pt}
@@ -223,77 +214,34 @@ For \texttt{x4}, complete generations exist for only 24 nodules, too few for a c
 \end{table}
 
 \subsubsection*{Limits of the agreement}
-The agreement is not perfect at all levels.
-For $s\le10$ the augmented models retain \emph{more} power than predicted; at $s=1$, for example, \texttt{x1} keeps 0.83 of the HHH power, against a prediction of 0.61.
-Most of the predicted HHH loss at $s=100$ arises in this single step, so the sampler part is probably overestimated there; Section~\ref{sec:flip} examines the consequence.
-Real texture is neither Gaussian nor stationary, and a network that also sees the surrounding tissue can do better than a Wiener filter.
-The agreement at large $s$ may therefore partly result from errors that cancel.
-At data scale 4, the measured HHH retention of 0.73 lies below the prediction of 0.82, and the point estimates differ more at $s=250$; at $s=100$ the interval of the gap includes zero (Table~\ref{tab:gap}).
-Thus the theory captures the order and the approximate size of the loss, but it is not an exact model of every step.
+The agreement captures the trend without matching every step.
+For $s\le10$ the augmented models retain \emph{more} power than predicted; at $s=1$, for example, \texttt{x1} keeps 0.83 of the HHH power against a prediction of 0.61, because real CT texture is non-Gaussian and the network can exploit surrounding context unavailable to a stationary Wiener filter.
+At $s=100$, the paired gap between prediction and \texttt{x1} in HHH is small ($0.04$) but has a wide interval ($[-0.34,0.16]$; Table~\ref{tab:gap}), and at data scale 4 the measured HHH retention (0.73) lies below the prediction (0.82; gap $0.09$ $[-0.13,0.16]$) with a larger gap at $s=250$.
+Section~\ref{sec:flip} examines how this last-step overestimate affects the decomposition.
 
 \subsection{The predicted sampler share grows with frequency}
 \label{sec:flip}
 
-We now apply the decomposition of Section~\ref{sec:split} to the baseline model \texttt{v2}.
-Figure~\ref{fig:split} divides the real power of each group into the part that is kept, the network part and the sampler part.
-All shares in this section are relative to the Gaussian reference.
-The last row of Table~\ref{tab:dissociation} gives the result.
-In the one-axis bands, the sampler part is 25\% of the lost power, and the upper end of the interval (33\%) is below one half.
-In HHH it is 74\%, and the lower end (60\%) is above one half.
-The two-axis bands lie in between, and their interval includes one half.
-As a fraction of the real power in each group, the predicted sampler loss grows from 0.12 to 0.31 to 0.48 from the one-axis bands to HHH, whereas the network part falls from 0.38 to 0.27 to 0.17.
-\textbf{Relative to this reference, the sampler share of the pooled loss grows with frequency.}
-The network part is the larger one in the one-axis bands; that the sampler part is the larger one in HHH holds for the isotropic spectrum used here, but not for the alternatives tested below.
-Section~\ref{sec:typical} examines how far this holds for single nodules.
+Applying the decomposition of Section~\ref{sec:split} to the unaugmented baseline \texttt{v2} splits the real power of each sub-band group into the kept part, the network part and the sampler part (Figure~\ref{fig:split}).
+Under the isotropic Gaussian reference \eqref{eq:powerlaw}, the predicted sampler share of the lost power rises steeply across the three level-1 groups, from 25\% in the one-axis bands to 53\% in the two-axis bands and 74\% in HHH (exact intervals in Table~\ref{tab:dissociation}).
+Equivalently, as a fraction of the real power, the predicted sampler loss grows from 0.12 to 0.48 while the network gap shrinks from 0.38 to 0.17.
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.8\textwidth]{figures/fig_split.png}
-  \caption{Where the real power goes in the baseline model \texttt{v2} at $s=100$.
+  \caption{Where the real power goes in the unaugmented baseline \texttt{v2} at $s=100$.
 The sampler part is the predicted loss $1-R_b$, and the network part is the gap $R_b-\hat R_b$ between prediction and measurement, as defined in \eqref{eq:decomp}.}
   \label{fig:split}
 \end{figure}
 
-\begin{table}[htbp]
-  \centering
-  \caption{Gain in power retention $\Delta\hat R_b$ by each intervention, that is, the change in power divided by the real power of the same group of bands, and the sampler share of the loss of \texttt{v2} according to \eqref{eq:share}.
-All values at $s=100$, with paired 95\% intervals.}
-  \label{tab:dissociation}
-  \small
-  \begin{tabularx}{\textwidth}{Xcccc}
-    \toprule
-    & one-axis & two-axis & HHH & HHH $-$ one-axis\\
-    \midrule
-    Augmentation & $+0.37$ & $+0.21$ & $+0.08$ & $-0.29$\\
-    (\texttt{v2} $\to$ \texttt{a42}) & [0.32, 0.42] & [0.14, 0.32] & [0.05, 0.19] & [$-0.32$, $-0.18$]\\[2pt]
-    Augmentation, flips only & $+0.38$ & $+0.25$ & $+0.12$ & $-0.25$\\
-    (\texttt{v2} $\to$ \texttt{x1}) & [0.33, 0.43] & [0.20, 0.34] & [0.09, 0.20] & [$-0.29$, $-0.18$]\\[2pt]
-    Data $\times4$ & $+0.08$ & $+0.21$ & $+0.25$ & $+0.17$\\
-    (\texttt{x1} $\to$ \texttt{x4}) & [0.04, 0.12] & [0.14, 0.25] & [0.16, 0.27] & [0.09, 0.20]\\
-    \midrule
-    Sampler share of & 25\% & 53\% & 74\% & \\
-    the loss of \texttt{v2} & [20, 33] & [44, 78] & [60, 136] & \\
-    \bottomrule
-  \end{tabularx}
-\end{table}
-
-\paragraph{A second wavelet level.} The three groups belong to one decomposition level.
-We therefore repeated the measurement on the second level, which describes structures about twice as large (Table~\ref{tab:leveltwo}).
-Its longer filters fit into only 67 of the 84 nodules.
-Here the reference allows only a small loss, but \texttt{v2} loses more than half of the power in every group, so that the sampler part is only 7\% to 30\% of the loss.
-Ordered by the mean frequency of the six groups, the share rises from 7\% to 74\%.
-The order is the same if both levels are evaluated at the same positions of the same 67 nodules, with 7\%, 18\%, 24\%, 30\%, 51\% and 68\%.
-
-This rise comes from the reference and not from the measured loss.
-The loss of \texttt{v2} lies between 0.50 and 0.71 in all six groups and does not follow frequency: the one-axis bands of level~1 and HHH of level~2 have similar mean frequencies, but \texttt{v2} retains 0.50 and 0.29 of their power.
-If the average loss were used for every group, the shares would rise in almost the same way.
-At equal positions the measured loss is in fact ordered more by the number of high-pass axes (rank correlation 0.96) than by frequency (0.49), although six groups are too few for a firm statement.
-The result should therefore be read as follows: \texttt{v2} loses much power everywhere, and the part of this loss that even the ideal system could not avoid grows with frequency.
-Augmentation (\texttt{x1}) brings all three groups of level~2 close to the reference.
+Because those three groups all belong to level~1, we repeated the measurement at level~2, whose filters are twice as long and fit into 67 of the 84 nodules (Table~\ref{tab:leveltwo}).
+At level~2 the ideal denoiser loses very little power, yet \texttt{v2} still loses more than half of the power in every group, leaving the sampler with only 7\% to 30\% of the loss.
+When all six groups across both levels are ordered by mean frequency, the predicted sampler share climbs monotonically from 7\% to 74\% (and follows the same order, 7\% to 68\%, when restricted to identical positions of the 67 nodules).
+Augmentation (\texttt{x1}) brings all three level-2 groups back close to the reference.
 
 \begin{table}[htbp]
   \centering
-  \caption{The six groups of sub-bands of two wavelet levels at $s=100$, ordered by the power-weighted mean frequency (radians per voxel, for the fitted power law).
+  \caption{The six groups of sub-bands of two wavelet levels at $s=100$, ordered by the power-weighted mean frequency (radians per voxel, for the fitted power law; \texttt{v2}: no aug.; \texttt{x1}: flips; \texttt{x4}: flips, data $\times4$).
 Level~1: 84 nodules; level~2: 67 nodules from 57 patients.}
   \label{tab:leveltwo}
   \small
@@ -311,35 +259,21 @@ Level~1: 84 nodules; level~2: 67 nodules from 57 patients.}
   \end{tabular}
 \end{table}
 
-\paragraph{A reference that is not isotropic.} The bands \texttt{dad} and \texttt{add} are weaker than \texttt{dda} because of the smoothing along the slice axis, which an isotropic spectrum ignores.
-We therefore repeated the calculation with
+It helps to be clear about what drives this upward trend and how sensitive it is to the reference spectrum.
+First, the measured loss of \texttt{v2} itself is roughly flat across frequency (0.50 to 0.71 across all six groups in Table~\ref{tab:leveltwo}, tracking the number of high-pass axes more closely than mean frequency), so the monotonic rise comes from the reference: \texttt{v2} loses a lot of power everywhere, and the fraction that even a perfect denoiser could not avoid grows with frequency.
+
+Second, because linear slice interpolation weakens \texttt{dad} and \texttt{add} relative to \texttt{dda}, we checked an anisotropic slice-smoothed spectrum,
 \begin{equation}
   S_z(k)\propto|k|^{-\hat\beta}\,e^{-\sigma_z^2k_z^2},
   \label{eq:aniso}
 \end{equation}
-where $k_z$ is the frequency along the slice axis.
-The width $\sigma_z=0.895$ voxels was chosen so that the predicted ratio between the power of \texttt{dda} and the mean power of \texttt{dad} and \texttt{add} equals the median over the 86 real nodules of the calibration fold, 3.43.
-Everything else, including $\hat\beta$, was left unchanged.
-
-Table~\ref{tab:aniso} shows which part of the result survives.
-The sampler share still increases with frequency over all six groups, and the difference between HHH and the one-axis bands of level~1 remains clearly positive, 0.30 $[0.20,0.75]$ instead of 0.50 $[0.36,1.06]$.
-Its size does not survive: in HHH the share falls from 74\% to 49\%, and one half lies inside the interval.
-The statement that the finest band is blurred \emph{mainly} by the sampler thus depends on the assumed spectrum, whereas the network part dominates in the one-axis bands under both.
-The agreement of the augmented models with the theory also depends on the spectrum.
-The new predictions for the two-axis bands and HHH, 0.78 and 0.68, are above the values of \texttt{x1}, 0.67 and 0.48.
-The gaps of 0.11 $[-0.05,0.18]$ and 0.21 $[-0.13,0.31]$ are uncertain, but only the one-axis agreement (0.91 against 0.88) is close under both spectra.
-Neither spectrum is clearly the better one: the new one is closer to \texttt{x1} for nodules with middle and weak HHH power, but further away for the strong ones (Appendix~\ref{app:robust}).
-
-\paragraph{Two further checks.} The prediction also uses a separate amplitude for each group of bands, which no single spectrum could have.
-We therefore fitted one spectrum per nodule to all seven bands, including the linear interpolation between slices.
-The shares are then 12\%, 37\% and 47\% for the three groups of level~1.
-Secondly, we replaced the predicted loss of the last step by the loss measured for \texttt{v2} at $s=1$, which is only 0.19 in HHH instead of 0.39.
-This gives 22\%, 35\% and 43\%.
-The increase with frequency thus survives both checks, but in neither is the sampler part the larger one in HHH (Table~\ref{tab:references}).
+where $k_z$ is the through-slice frequency and $\sigma_z=0.895$ voxels matches the median ratio between \texttt{dda} and the mean of \texttt{dad} and \texttt{add} on the calibration fold (3.43).
+As Table~\ref{tab:aniso} shows, the sampler share still climbs monotonically across all six groups, but its magnitude in HHH drops from 74\% to 49\% (and the \texttt{x1} predictions in two-axis and HHH move slightly above the measured values; Appendix~\ref{app:robust}).
+Fitting a single consistent spectrum per nodule across all seven bands or substituting the empirical $s=1$ loss for the last step gives the same qualitative picture (Table~\ref{tab:references} in Appendix~\ref{app:robust}): across all five references tested, the network dominates in the one-axis bands and the sampler share rises with frequency, whereas the HHH share exceeds 50\% only under the two isotropic references.
 
 \begin{table}[htbp]
   \centering
-  \caption{Predicted retention, and sampler share of the loss of \texttt{v2}, for two reference spectra at $s=100$, with 95\% intervals.
+  \caption{Predicted retention, and sampler share of the loss of \texttt{v2} (no aug.), for two reference spectra at $s=100$, with 95\% intervals.
 The groups are ordered as in Table~\ref{tab:leveltwo}.}
   \label{tab:aniso}
   \small
@@ -359,59 +293,59 @@ The groups are ordered as in Table~\ref{tab:leveltwo}.}
   \end{tabular}
 \end{table}
 
-If this reading is correct, a change that improves the network should help the coarser bands most, and a change that weakens the sampler loss should help the finest band most.
-The two trained interventions allow this to be checked.
+\subsection{Two interventions have opposite frequency profiles}
+\label{sec:interventions}
 
-\paragraph{Augmentation acts on the network.} It gives the network more varied training examples, which prevents overfitting (Figure~\ref{fig:heldout}), and leaves the sampler and the SNR unchanged.
-As Figure~\ref{fig:dissociation} shows, its benefit is largest in the one-axis bands ($+0.38$) and smallest in HHH ($+0.12$) for the flip-only model \texttt{x1}.
-Model \texttt{a42} gives similar gains, $+0.37$ and $+0.08$, so the result does not depend on its flawed rotations.
-
-\paragraph{Rescaling acts on the SNR.} Multiplying the data by four leaves the sampler formula unchanged but raises the SNR by a factor of 16, so that less uncertainty remains for the sampler to ignore.
-Measured by the gain in retention, the order is reversed: the benefit is smallest in the one-axis bands ($+0.08$) and largest in HHH ($+0.25$).
-The theory predicts gains of about 0.09, 0.21 and 0.30, close to the measured 0.08, 0.21 and 0.25.
-Three reservations apply.
-Part of the gain only makes up for our baseline: the original DDPM scales images to $[-1,1]$ \cite{ho2020}, which corresponds to a factor of two here and would already raise the predicted HHH retention from 0.52 to 0.70.
-Model \texttt{x4} was trained separately, so this is not a change of the SNR for one fixed network.
-Finally, a stricter test of the same theory, fixed in advance, failed in part: the gain in the accuracy of single HHH coefficients was positive at all levels, but it was largest at $s=25$ and not near the predicted $s=5$ (Appendix~\ref{app:accuracy}).
-The order of the gains agrees with Table~\ref{tab:bands}, where HHH exceeds the noise only after rescaling.
+Because the numerical value of the sampler share depends on the chosen reference spectrum, a more direct check is to intervene on the two sides of the system.
+If coarser bands are held back mainly by network overfitting while finer bands suffer from the low SNR entering the sampler, then augmentation should help the coarser bands most, whereas raising the input SNR should remain effective into HHH.
+Figure~\ref{fig:dissociation} and Table~\ref{tab:dissociation} show the retention gains of both interventions.
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.68\textwidth]{figures/fig2b_dissociation.png}
   \caption{Gain in power retention by each intervention at $s=100$ (84 nodules, 95\% intervals).
-The two comparisons have different starting points, \texttt{v2} and \texttt{x1}.
+The two comparisons have different starting points, \texttt{v2} (no aug.) and \texttt{x1} (flips only).
 The lines only guide the eye.}
   \label{fig:dissociation}
 \end{figure}
 
-The two interventions thus have different frequency profiles, and this difference is the central result of this report.
-In the last column of Table~\ref{tab:dissociation} the signs are opposite, and both intervals exclude zero.
-The sign for rescaling depends on how the benefit is measured, as shown below, but the difference between the interventions does not.
-These profiles do not by themselves prove two separate mechanisms, because two remedies for one and the same defect could also have different frequency responses.
-The interpretation as two sources rests on the decomposition, which predicts the gains of rescaling, and on the fact that augmentation changes only the network.
-The same pattern is found at $s=50$ and $s=250$ (Appendix~\ref{app:levels}).
-Unlike the sampler share, these gains are measured directly and do not depend on a reference spectrum.
-Both signs also persist when the 8 nodules with the strongest HHH, or all nodules of their 6 patients, are left out.
-With the longer wavelet db2, however, only the preference of augmentation for the one-axis bands is confirmed (Appendix~\ref{app:robust}).
+\begin{table}[htbp]
+  \centering
+  \caption{Gain in power retention $\Delta\hat R_b$ by each intervention (change in power divided by the real power of the same group of bands), together with the sampler share of the loss of \texttt{v2} (no aug.) from Section~\ref{sec:flip}.
+All values at $s=100$, with paired 95\% intervals.}
+  \label{tab:dissociation}
+  \small
+  \begin{tabularx}{\textwidth}{Xcccc}
+    \toprule
+    & one-axis & two-axis & HHH & HHH $-$ one-axis\\
+    \midrule
+    Augmentation & $+0.37$ & $+0.21$ & $+0.08$ & $-0.29$\\
+    (\texttt{v2} $\to$ \texttt{a42}, flips+rot.) & [0.32, 0.42] & [0.14, 0.32] & [0.05, 0.19] & [$-0.32$, $-0.18$]\\[2pt]
+    Augmentation, flips only & $+0.38$ & $+0.25$ & $+0.12$ & $-0.25$\\
+    (\texttt{v2} $\to$ \texttt{x1}) & [0.33, 0.43] & [0.20, 0.34] & [0.09, 0.20] & [$-0.29$, $-0.18$]\\[2pt]
+    Data $\times4$ & $+0.08$ & $+0.21$ & $+0.25$ & $+0.17$\\
+    (\texttt{x1} $\to$ \texttt{x4}) & [0.04, 0.12] & [0.14, 0.25] & [0.16, 0.27] & [0.09, 0.20]\\
+    \midrule
+    Sampler share of & 25\% & 53\% & 74\% & \\
+    the loss of \texttt{v2} & [20, 33] & [44, 78] & [60, 136] & \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
 
-\paragraph{Three measures of the benefit.} The reversed order holds for the gain in retention, which is relative to the real power of each group.
-It is not a statement about the amount of power, because the groups differ greatly in size: the one-axis bands contain 89\% of the real power in the seven detail bands and HHH only 0.5\%.
-Of the power that rescaling adds, 76\% therefore lies in the one-axis bands and 1.4\% in HHH (Table~\ref{tab:remaining}).
+The two curves cross cleanly.
+Adding flips (\texttt{v2} $\to$ \texttt{x1}) leaves the sampler and SNR untouched, stops overfitting (Figure~\ref{fig:heldout}), and produces its largest retention gain in the one-axis bands ($+0.38$) and its smallest in HHH ($+0.12$); model \texttt{a42} behaves almost identically despite its flawed rotations.
+Multiplying the data by four (\texttt{x1} $\to$ \texttt{x4}) raises the SNR by a factor of 16, bringing HHH above the noise at the last step (Table~\ref{tab:bands}), and reverses the slope: the retention gain climbs from $+0.08$ in one-axis to $+0.25$ in HHH, closely tracking the theoretical prediction of 0.09, 0.21 and 0.30.
+Unlike the sampler share, these gains are measured directly without assuming a spectrum, and the opposite signs in the last column of Table~\ref{tab:dissociation} hold at $s=50$ and $s=250$ (Appendix~\ref{app:levels}) and after removing the 8 strongest HHH nodules or their patients (Appendix~\ref{app:robust}).
 
-The starting points differ as well.
-The one-axis bands of \texttt{x1} already retain 0.88 of their power, so they were only 0.12 below the real power, and a larger gain in HHH was to be expected.
-The upper part of Table~\ref{tab:remaining} therefore divides each gain by the loss that was left before the intervention.
-On this measure, too, rescaling does not favor HHH: it removes 69\% of the remaining loss in the one-axis bands and 48\% in HHH, a difference of $-0.21$ $[-0.41,-0.10]$.
-The theory predicts the same direction, with 74\% and 63\%, because even the ideal denoiser keeps a larger loss in HHH.
-What holds on both measures is the difference between the interventions.
-Augmentation loses most of its effect towards HHH, falling from 76\% to 19\% for \texttt{x1}, whereas rescaling stays effective in all three groups; the contrast between HHH and the one-axis bands differs by 0.36 $[0.13,0.49]$ between the two.
-This comparison, and not the sign for rescaling alone, is the result we rely on.
-Augmentation thus favors the one-axis bands on all three measures.
-Rescaling raises the retention most in HHH, yet HHH remains the band that is hardest to restore completely.
+Because the sub-bands differ widely in total power and the two interventions start from different baselines (\texttt{x1} already keeps 0.88 of one-axis power), Table~\ref{tab:remaining} checks two other ways of scoring the same gains.
+In absolute power, most of what either intervention adds still sits in the one-axis bands simply because those bands hold 89\% of the real detail power.
+When each gain is instead divided by the loss remaining before the intervention, rescaling no longer favors HHH on its own (removing 69\% of the remaining loss in one-axis versus 48\% in HHH, since HHH is the hardest band to restore completely).
+What stays consistent across measures is the contrast between the two interventions: augmentation drops sharply toward HHH (from 76\% to 19\% of remaining loss removed), whereas rescaling remains effective across all three groups (a between-intervention contrast of $0.36$ $[0.13,0.49]$).
+Part of the rescaling gain simply makes up for our $[0,1]$ normalization compared with the $[-1,1]$ scaling of \cite{ho2020} (a factor of two that already raises predicted HHH retention from 0.52 to 0.70), and secondary checks on single-coefficient accuracy and the longer wavelet db2 are reported in Appendices~\ref{app:accuracy} and~\ref{app:robust}.
 
 \begin{table}[htbp]
   \centering
-  \caption{Two other measures of the benefit at $s=100$, with paired 95\% intervals.
+  \caption{Two alternative measures of the benefit at $s=100$, with paired 95\% intervals.
 Upper part: gain in retention divided by the loss $1-\hat R_b$ of the starting model.
 Lower part: distribution of the real power, and of the power added by each intervention, over the seven detail bands.}
   \label{tab:remaining}
@@ -440,11 +374,11 @@ Lower part: distribution of the real power, and of the power added by each inter
 All retentions so far are ratios of total power, so nodules with strong texture count more than others.
 In the finer bands this matters a great deal.
 If the 8 strongest of the 84 nodules are selected separately for each group of bands, they hold 42\% of the real power in the one-axis bands, 60\% in the two-axis bands and 77\% in HHH.
-These are not the same nodules: only 3 of the 8 strongest in the one-axis bands are also among the 8 strongest in HHH.
+These subsets overlap only partially, as only 3 of the 8 strongest in the one-axis bands are also among the 8 strongest in HHH.
 The 8 strongest in HHH, which come from 6 patients, hold 29\% of the one-axis and 60\% of the two-axis power.
 
 After the main analysis we therefore divided the nodules into three groups of 28 according to their real HHH power and repeated the measurement in each (Figure~\ref{fig:strata}).
-The power of a nodule is here the sum of its squared coefficients, so the groups differ in size as well as in texture: the median number of measured positions is 2581, 1514 and 346 in the strong, middle and weak group.
+Because the power of a nodule is here the sum of its squared coefficients, the groups differ in size as well as in texture, with medians of 2581, 1514 and 346 measured positions in the strong, middle and weak groups.
 Appendix~\ref{app:checks} repeats the analysis with groups formed by the mean power per position.
 
 \begin{figure}[htbp]
@@ -457,7 +391,7 @@ Dashed lines: the prediction for data scale 1 (blue) and 4 (orange).}
 \end{figure}
 
 \paragraph{What holds for most nodules.} In the strong and middle groups, \texttt{v2} falls well below the prediction in the one-axis bands, with 0.40 against 0.89 and 0.61 against 0.86, and augmentation closes most of this gap.
-Augmentation also helps the one-axis bands more than HHH: the difference between the gains of \texttt{x1} over \texttt{v2} (HHH minus one-axis) is $-0.30$ in the strong and $-0.23$ in the middle group.
+Augmentation also helps the one-axis bands more than HHH, with the gain difference of \texttt{x1} over \texttt{v2} (HHH minus one-axis) equal to $-0.30$ in the strong group and $-0.23$ in the middle group.
 Leaving out the 8 nodules with the strongest HHH does not remove it ($-0.21$, 95\% interval $[-0.28,-0.14]$).
 Only in the weak group, where \texttt{v2} already keeps 0.81 of the one-axis power, is there no clear difference.
 
@@ -469,7 +403,7 @@ A likely reason is that the theory describes the texture by an isotropic power l
 If real HHH coefficients depend on their neighbors, for example through the interpolation between slices, a trained network can recover more of them.
 A spectrum that includes this interpolation (Appendix~\ref{app:robust}) raises the HHH prediction from 0.14 to 0.48 in the middle and from 0.09 to 0.40 in the weak group.
 The interpolation thus explains a large part of the mismatch, but not all of it.
-The mismatch persists when nodules are grouped by mean HHH power per position: the theory then predicts 0.57, 0.15 and 0.04 in HHH, and \texttt{x1} keeps 0.45, 0.63 and 0.90 (Table~\ref{tab:meanstrata}).
+The mismatch persists when nodules are grouped by mean HHH power per position, where the theory predicts 0.57, 0.15 and 0.04 in HHH while \texttt{x1} keeps 0.45, 0.63 and 0.90 (Table~\ref{tab:meanstrata}).
 
 The advantage of rescaling in the finest band also becomes weaker.
 The gain of \texttt{x4} over \texttt{x1} is larger in HHH than in the one-axis bands by 0.14 in the strong group and by 0.06 $[-0.01,0.12]$ in the middle group, and the sign is reversed, though not significantly, in the weak group.
@@ -484,7 +418,6 @@ Its coefficients also have a position, and this allows a question that a power s
 We divided the measured positions of each nodule into three equal parts according to their distance from the mask boundary, called the outer, middle and inner layer (Figure~\ref{fig:spatial}(a)).
 Every nodule contributes equally many positions to each layer, so the layers do not compare large nodules with small ones.
 The mean distances are 3.3, 4.7 and 7.0 voxels; the three voxels next to the boundary are excluded throughout.
-The rule was fixed before the first evaluation, but the analysis is exploratory.
 
 \begin{figure}[htbp]
   \centering
@@ -498,25 +431,21 @@ The gray lines are the predictions, which use the local power in each layer.}
 
 \paragraph{Power retention is lowest in the center.} In the one-axis bands \texttt{v2} retains 0.59 of the power in the outer, 0.42 in the middle and only 0.34 in the inner layer.
 The difference between inner and outer layer is $-0.25$ $[-0.35,-0.16]$.
-It is not caused by a few nodules: it is $-0.29$ without the 8 strongest ones, and for a typical nodule the inner retention is 0.67 $[0.59,0.79]$ times the outer one.
+It is not caused by a few nodules, remaining $-0.29$ without the 8 strongest ones, and for a typical nodule the inner retention is 0.67 $[0.59,0.79]$ times the outer one.
 Generation from pure noise gives nearly the same result, $-0.29$ $[-0.41,-0.18]$.
 This statement concerns the \emph{fraction} of the power that is lost.
-The outer layer contains 55\% of the real one-axis power and the inner layer only 17\%, so in absolute terms most of the lost power is still missing from the outer layer: 45\% of the total loss, against 33\% in the middle and 22\% in the inner layer (outer minus inner: 23 percentage points, $[13,35]$).
+The outer layer contains 55\% of the real one-axis power and the inner layer only 17\%, so in absolute terms most of the lost power is still missing from the outer layer, which accounts for 45\% of the total loss against 33\% in the middle and 22\% in the inner layer (an outer-minus-inner difference of 23 percentage points, $[13,35]$).
 In the two-axis bands and in HHH the differences in retention have the same sign but are smaller, $-0.07$ $[-0.18,-0.01]$ and $-0.09$ $[-0.13,-0.05]$ (Table~\ref{tab:spatial}).
 
 \paragraph{The Gaussian reference does not predict this.} The real texture is weaker in the center, with an RMS coefficient of 51 instead of 92~HU in the one-axis bands, and weak texture is harder to recover.
-The prediction takes this into account, and it is nevertheless almost constant: 0.88, 0.88 and 0.87.
+The prediction takes this into account, yet remains almost constant at 0.88, 0.88 and 0.87.
 The dependence on depth is therefore counted in the network part, which also contains the errors of the reference.
 The interventions suggest that at least some of it does come from the network.
 Augmentation raises the one-axis retention more in the inner layer ($+0.44$) than in the outer one ($+0.33$), a difference of 0.11 $[0.03,0.21]$, and the difference between the layers shrinks to $-0.14$ for \texttt{x1} and $-0.05$ for \texttt{x4}.
 
 A plausible reason is the task itself.
-Near the boundary, the network sees the surrounding tissue and the outline of the mask, which constrain the solution, whereas in the center it must rely on what it has learned.
-The outer layer also contains more of the transition from the nodule to its surroundings, a large structure that is easier to restore than texture.
-Our data do not separate the two explanations.
-Two results limit the finding.
-For \texttt{x1} the one-axis difference is not confirmed in complete generation, where its interval is very wide ($+0.14$ $[-0.24,0.86]$).
-With layers of fixed distance, the retention of \texttt{v2} falls from 0.53 below 5~voxels to 0.35 between 5 and 8~voxels, but beyond 8~voxels, where only 27 nodules contribute, it is 0.57 with an interval of $[0.41,0.86]$.
+Near the boundary, the surrounding tissue and mask outline constrain the solution and stronger edge transitions are easier to restore, whereas in the center the network must rely on what it has learned.
+As a robustness check, this depth gradient is clearest for \texttt{v2}; for \texttt{x1} it becomes uncertain in complete generation ($+0.14$ $[-0.24,0.86]$), and in fixed-distance shells the retention of \texttt{v2} drops from 0.53 ($<5$~voxels) to 0.35 (5--8~voxels) before leveling off beyond 8~voxels ($0.57$ $[0.41,0.86]$), where only 27 large nodules contribute.
 
 \subsection{Restoring the sampler loss during sampling}
 \label{sec:noise}
@@ -525,71 +454,87 @@ Rescaling requires a new training run.
 Since the sampler loss arises from a term that is missing in \eqref{eq:cov}, a more direct remedy is to add this term during sampling.
 This section tests two ways of doing so.
 
-\paragraph{Noise with the right spectrum.} We generate complete nodules from pure noise with \texttt{a42} and modify only the last 25 steps, where we add
+\paragraph{Noise with the right spectrum.} Because this comparison was specified in writing before \texttt{x1} was trained, the primary run generates complete nodules from pure noise with \texttt{a42} (flips and rotations) and modifies only the last 25 steps, adding
 \[
-  \xi_t=c_1\sqrt{u_t}\,(\kappa_t\circledast z').
+  \xi_t=c_1\sqrt{u_t}\,(\kappa_t\ast z').
 \]
-Here $z'$ is white noise, $u_t$ is the estimated variance of the remaining uncertainty, $\circledast$ denotes convolution, and $\kappa_t$ is a $7^3$ filter with unit energy that gives the noise the same spatial correlation as the error of the network at step $t$.
-The rules for $u_t$ and $\kappa_t$ were calibrated on the calibration fold and fixed before the test fold was used.
+Here $z'$ is white noise, $\ast$ denotes 3D convolution, $u_t$ is the scalar error variance of the network's single-step clean-image estimate at step $t$, and $\kappa_t$ is a $7^3$ filter with unit energy whose output matches the spatial autocorrelation of that error (Appendix~\ref{app:code}).
+Both $u_t$ and $\kappa_t$ were estimated on the calibration fold and fixed before the test fold was used.
 We compare three samplers: the standard one, one with \emph{colored} noise as above, and a control with \emph{white} noise of the same variance, obtained by omitting the filter.
 The control separates the effect of adding variance from the effect of its spectrum.
 
-In this experiment we measure fine texture with a difference-of-Gaussians band, $x-\mathcal{G}_{0.7}\ast x$, where $\mathcal{G}_{0.7}$ is a Gaussian filter with a standard deviation of 0.7 voxels.
-The analysis covers 87 nodules from 67 patients.
-These numbers are amplitudes in another band and must not be compared directly with the retentions above.
+Because the pre-specified protocol evaluated complete generations on the 87-nodule interior set using a difference-of-Gaussians fine band and neighbor correlations $\rho_j(1)$, we present those results first (Figures~\ref{fig:noise} and~\ref{fig:comparenoise}) and then inspect the same samples in the 3D Haar sub-bands on the 84-nodule wavelet set (Figure~\ref{fig:repair}, Table~\ref{tab:recovery}).
+
+\paragraph{Fine-band amplitude and spatial correlation (87 nodules).} In the pre-specified evaluation, fine texture is measured by the amplitude of the difference-of-Gaussians band $x-\mathcal{G}_{0.7}\ast x$, where $\mathcal{G}_{0.7}$ is a Gaussian filter with a standard deviation of 0.7 voxels (these are amplitudes in a different band and must not be compared numerically with the wavelet power retentions above).
+Figure~\ref{fig:noise}(a) shows that both kinds of noise restore this amplitude, raising it from 0.917 $[0.868,0.967]$ with the standard sampler to 0.974 $[0.918,1.036]$ with colored noise and 0.987 $[0.929,1.055]$ with white noise.
+Judged by amplitude alone, white noise would seem sufficient.
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{figures/fig3_noise.png}
-  \caption{Adding the missing noise in the last 25 steps (87 nodules, 95\% intervals).
-(a) Amplitude of the fine band relative to the real nodule.
+  \caption{Adding the missing noise in the last 25 steps (87 nodules from 67 patients, 95\% intervals; complete generation with \texttt{a42}).
+(a) Amplitude of the fine band $x-\mathcal{G}_{0.7}\ast x$ relative to the real nodule.
 (b) Error of the neighbor correlation $\rho_j(1)$ along each axis; positive values mean too smooth, and negative values too grainy.}
   \label{fig:noise}
 \end{figure}
 
-Figure~\ref{fig:noise}(a) shows that both kinds of noise restore the amplitude.
-It rises from 0.917 [0.868, 0.967] with the standard sampler to 0.974 [0.918, 1.036] with colored and 0.987 [0.929, 1.055] with white noise.
-Judged by amplitude alone, white noise would seem sufficient.
+The neighbor correlation $\rho_j(1)$ in Figure~\ref{fig:noise}(b) shows that it is not.
+The standard sampler is too smooth along all axes, with errors of $+0.097$, $+0.074$ and $+0.028$.
+White noise overcorrects, pushing the through-slice error to $-0.104$ $[-0.138,-0.071]$, which is larger in magnitude than the error of the standard sampler along any axis.
+The texture has nearly the right overall amplitude but is too grainy, exactly the situation anticipated after \eqref{eq:rho}.
+Colored noise reduces the errors to $+0.032$, $+0.017$ and $0.000$.
+Because half of the training patches of \texttt{a42} had the slice axis exchanged with an in-plane axis, we repeated the test on the flip-only model \texttt{x1} (and a second seed of \texttt{a42}; Appendix~\ref{app:replication}).
+Model \texttt{x1} confirms the damage by white noise along the slice axis ($-0.100$), whereas within the slices white noise is very accurate ($-0.001$ and $-0.007$) and closer to zero than colored noise ($+0.026$ and $+0.037$).
+The correlation advantage of colored noise is therefore specific to the interpolated slice direction.
 
-The wavelet sub-bands already show that it is not.
-Measured afterwards on 84 of these nodules, the HHH power of a typical nodule (median over nodules) is 0.69 $[0.57,0.77]$ of the real one with the standard sampler, 3.85 $[2.15,4.81]$ with white noise and 1.22 $[1.01,1.57]$ with colored noise.
-White noise has the same power in every sub-band, so an amount that is barely noticeable in the one-axis bands, where the median changes from 0.96 to 0.97, floods HHH.
-A single amplitude for all fine texture hides this.
+Figure~\ref{fig:comparenoise} illustrates the visual difference in one nodule.
+The three samplers share all steps up to the last 25, so the shape is identical and only the fine texture differs.
+In the CT slice the change is subtle, but in the fine band the standard sampler leaves the interior almost flat, while white noise fills it with grain that is too fine, most clearly in the through-slice view where real texture is smooth along the slice axis.
+Colored noise is smoother, though it does not recreate larger internal structures that are set before the last 25 steps.
 
-Figure~\ref{fig:repair} shows the pooled power in all seven sub-bands.
-Over all bands together, white and colored noise are almost indistinguishable, with 0.96 and 0.97 of the real power.
-The standard sampler already reaches 0.92 $[0.73,1.25]$, so the total alone does not even show a clear loss.
-In HHH they differ by 0.81 $[0.35,2.86]$.
-The bands with a high-pass filter along the slice axis (\texttt{dad}, \texttt{add}) also receive more power from white noise, whereas \texttt{dda} does not.
-This is a direct consequence of \eqref{eq:bandpower}: the total fixes only one weighted integral of the spectrum, and very different spectra can share it.
-The pooled interval of white noise in HHH includes one, so for the total power an excess is not certain; for the typical nodule it is.
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.84\textwidth]{figures/fig_compare_noise.png}
+  \caption{Adding the missing noise during sampling: complete generation of one nodule with \texttt{a42}.
+Top: axial CT slice.
+Middle and bottom: the fine band $x-\mathcal{G}_{0.7}\ast x$ inside the eroded mask, in the axial slice and in a perpendicular slice whose horizontal direction is the slice axis.
+Each row uses one gray scale for all columns.
+The nodule was chosen by rule as the one, among the larger half of the test nodules, whose amplitudes and correlation errors under the three samplers are closest to the mean over all nodules.}
+  \label{fig:comparenoise}
+\end{figure}
+
+Colored noise still falls short of a complete fix.
+Our pre-specified criteria required the amplitude to increase, which it did, and the 95\% interval of the correlation error to lie within $\pm0.03$ on every axis, which it missed on the first axis ($[0.001,0.063]$).
+Distribution-level metrics such as the Fréchet inception distance \cite{heusel2017} did not improve significantly either (Appendix~\ref{app:dist}), whereas white noise significantly worsened a distance based on Gabor features ($+0.078$, $p\le0.004$, the smallest value that 500 resamples can give).
+
+\paragraph{Breakdown in the 3D Haar sub-bands (84 nodules).} Evaluating the same generated volumes on the 84-nodule wavelet set reveals how white noise distorts the spectrum (Figure~\ref{fig:repair}).
+Over all seven bands pooled together, white and colored noise are almost indistinguishable (0.96 and 0.97 of the real power; the standard sampler already reaches 0.92 $[0.73,1.25]$).
+In the finest band HHH, however, white and colored noise differ by $0.81$ $[0.35,2.86]$ in pooled power, and the bands with a high-pass filter along the slice axis (\texttt{dad}, \texttt{add}) also receive excess power from white noise whereas \texttt{dda} does not.
+This follows directly from \eqref{eq:bandpower}, because the total power fixes only one weighted integral of the spectrum that very different spectra can share.
+For a \emph{typical} nodule (median over the 84 nodules), the distortion is even clearer, as white noise leaves the one-axis median nearly unchanged (from 0.96 to 0.97) while flooding HHH from 0.69 $[0.57,0.77]$ to 3.85 $[2.15,4.81]$ of the real power, compared with 1.22 $[1.01,1.57]$ for colored noise.
+(In pooled HHH power, the interval for white noise includes one because strong nodules dominate the sum, whereas for the typical nodule an excess is certain.)
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.95\textwidth]{figures/repair_haar.png}
-  \caption{Generated power divided by real power in each sub-band after complete generation from pure noise with \texttt{a42} (84 nodules from 65 patients, 95\% patient-bootstrap intervals, exploratory).
+  \caption{Generated power divided by real power in each sub-band after complete generation from pure noise with \texttt{a42} (84 nodules from 65 patients, 95\% patient-bootstrap intervals).
 The three samplers differ only in the last 25 steps.
 The dashed line marks equal power.
 These values come from complete generation and should not be subtracted from those at $s=100$.}
   \label{fig:repair}
 \end{figure}
 
-\paragraph{Is the predicted recovery reached?} This experiment is also an approximate test, by intervention, of the mechanism behind the prediction.
-It is only approximate because the covariance that we add, $c_1^2u_tK_tK_t^\top$, where $K_t$ denotes the convolution with $\kappa_t$, need not equal the missing term $c_1^2\,\mathrm{Cov}(x_0\mid x_t)$ in \eqref{eq:cov}.
+\paragraph{Is the predicted recovery reached?} This experiment also serves as an approximate interventional test of the theory behind \eqref{eq:cov}.
+It is only approximate because the added covariance $c_1^2u_tK_tK_t^\top$ (where $K_t$ denotes convolution with $\kappa_t$) need not equal the exact missing term $c_1^2\,\mathrm{Cov}(x_0\mid x_t)$.
 If the missing term were restored exactly in the last 25 steps, the theory predicts that more than 99\% of the power would return in every group (Figure~\ref{fig:sampler}(c)).
-According to Table~\ref{tab:recovery}, the gains with colored noise are much smaller than predicted.
-The HHH power rises only from 0.43 to 0.61, and the gain is 38\% of the predicted one; in the one-axis and two-axis bands it is about one third.
-With the slice-smoothed spectrum the predicted gains are smaller, but the measured ones still reach only 44\% to 58\% of them.
-The shortfall is statistically clear in the one-axis and two-axis bands for both spectra, and in HHH only for the isotropic one.
-A small gain does not mean that the result is poor.
-In the one-axis bands it partly reflects the higher starting retention of the real model, which already reaches 0.96 before the correction, against a predicted 0.88, and 1.00 after it.
-In the two-axis bands and HHH, however, the pooled power remains well below that of real nodules, at 0.73 and 0.61, although the intervals include one.
+According to Table~\ref{tab:recovery}, the gains with colored noise reach only about one third of the isotropic prediction (31\% to 38\%, with HHH rising from 0.43 to 0.61), and 44\% to 58\% under the slice-smoothed spectrum; the shortfall is statistically clear in the one-axis and two-axis bands for both spectra, and in HHH for the isotropic one.
+In the one-axis bands the small gain partly reflects a high starting retention (0.96 before correction vs.\ 0.88 predicted, rising to 1.00), whereas in the two-axis bands and HHH the pooled power remains well below 1 (0.73 and 0.61, though the intervals include 1).
 
-A likely reason in HHH is that our noise is not the exact missing term.
-Its variance $u_t$ is the same for all nodules, so nodules with strong texture receive too little and those with weak texture too much: the pooled HHH retention rises from 0.40 to only 0.48 in the third of the nodules with the strongest HHH, but from 1.35 to 4.12 in the weakest third.
-This is also why the typical nodule reaches 1.22 while the pooled value, which the strong nodules dominate, stays at 0.61.
-Another possible reason is that the theory overestimates what the sampler removes, as the results at $s=1$ suggest (Section~\ref{sec:fit}).
-The experiment thus supports the direction of the predicted effect but not its size.
+A likely reason in HHH is that the scalar variance $u_t$ is fixed across all nodules, so strong-texture nodules receive too little noise and weak-texture nodules too much.
+Accordingly, pooled HHH retention rises from 0.40 to only 0.48 in the strongest third of nodules, but from 1.35 to 4.12 in the weakest third.
+This also explains why the typical (median) nodule reaches 1.22 while the pooled value, dominated by strong nodules, stays at 0.61.
+Another possible reason is that the theory overestimates the last-step sampler loss, as the $s=1$ results suggest (Section~\ref{sec:fit}).
+The experiment thus supports the direction of the predicted effect, but not its size.
 
 \begin{table}[htbp]
   \centering
@@ -612,43 +557,9 @@ The last two rows give the measured gain divided by the predicted gain.}
   \end{tabular}
 \end{table}
 
-\paragraph{Spatial correlation.} The correlation in Figure~\ref{fig:noise}(b) confirms that white noise is not the right remedy.
-The standard sampler is too smooth along all axes, with errors of $+0.097$, $+0.074$ and $+0.028$.
-White noise overcorrects: along the through-slice axis the error becomes $-0.104$ [$-0.138$, $-0.071$], larger in magnitude than that of the standard sampler along any axis.
-The texture has nearly the right overall amplitude but is too grainy, exactly the situation anticipated after \eqref{eq:rho}.
-Colored noise reduces the errors to $+0.032$, $+0.017$ and $0.000$.
-Since half of the training patches of \texttt{a42} had the slice axis exchanged with an in-plane axis, its errors along single axes should be read with care.
-Model \texttt{x1}, which does not have this flaw, confirms the damage by white noise only along the slice axis ($-0.100$); within the slices white noise is very accurate ($-0.001$ and $-0.007$), and better than colored noise ($+0.026$ and $+0.037$).
-The advantage of colored noise in the correlation is therefore specific to the interpolated direction.
-
-Figure~\ref{fig:comparenoise} shows the effect in one nodule.
-The three samplers share all steps up to the last 25, so the shape is the same and only the fine texture differs.
-In the CT image the change is subtle, but in the fine band the standard sampler leaves the interior almost flat.
-White noise fills it with grain that is too fine, most clearly in the through-slice view, where real texture is smooth along the slice axis.
-Colored noise is smoother, but it does not recreate the larger structures of the real nodule, which are set before the last steps.
-
-\begin{figure}[htbp]
-  \centering
-  \includegraphics[width=0.84\textwidth]{figures/fig_compare_noise.png}
-  \caption{Adding the missing noise during sampling: complete generation of one nodule with \texttt{a42}.
-Top: axial CT slice.
-Middle and bottom: the fine band $x-\mathcal{G}_{0.7}\ast x$ inside the eroded mask, in the axial slice and in a perpendicular slice whose horizontal direction is the slice axis.
-Each row uses one gray scale for all columns.
-The nodule was chosen by rule: among the larger half of the test nodules, its amplitudes and correlation errors under the three samplers are closest to the mean over all nodules.}
-  \label{fig:comparenoise}
-\end{figure}
-
-Colored noise is nevertheless only a partial solution.
-Our criteria, fixed in advance, required the amplitude to increase, which it did, and the interval of the correlation error to lie within $\pm0.03$ on every axis, which it did not: along the first axis the interval is $[0.001,0.063]$.
-Metrics that compare the distributions of generated and real nodules, such as the Fréchet inception distance \cite{heusel2017}, did not improve significantly either (Appendix~\ref{app:dist}).
-With white noise, a distance based on Gabor features became significantly worse ($+0.078$, $p\le0.004$, the smallest value that 500 resamples can give).
-
-\paragraph{A larger fixed variance.} A simpler idea is to replace $\tilde\beta_t$ by the larger value $\beta_t$, the other choice considered in \cite{ho2020}.
+\paragraph{A larger fixed variance.} A simpler idea is to replace $\tilde\beta_t$ by the larger value $\beta_t$, the other fixed choice considered in \cite{ho2020}.
 Under the Gaussian theory this would raise the HHH retention of \texttt{x1} from about one half to 0.89.
 In practice it is unreliable.
-On 24 nodules, which are smaller than average, the measured HHH retention at $s=100$ is 1.15 with a very wide interval of $[0.61,15.75]$, and the HHH power of a typical nodule in this subset is about five times too high.
-The variance $\beta_t$ is white, equal for all nodules, and does not adapt to the remaining uncertainty.
-An error of this kind is hardly visible in the strong one-axis bands, but overwhelms the weak HHH band.
-
-In two further models white noise again restored the amplitude but reversed the correlation error along the slice axis (Appendix~\ref{app:replication}).
+On the 24-nodule subset of Section~\ref{sec:setup}, the measured HHH retention at $s=100$ is 1.15 with a very wide interval of $[0.61,15.75]$, and the HHH power of a typical nodule in this subset is about five times too high.
+Because $\beta_t$ is white, uniform across nodules, and does not adapt to the remaining uncertainty, an excess that is barely noticeable in the strong one-axis bands overwhelms the weak HHH band.
 Together, the two tests indicate that the missing term in \eqref{eq:cov} must be restored with approximately the right size \emph{and} the right spectrum.

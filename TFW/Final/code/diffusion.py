@@ -30,7 +30,7 @@ def training_loss(net, raw, mask, scale=1.0):
 
 # ---------- sampling ----------
 def reverse_step(net, x, background, mask, t, extra=None):
-    """Standard sampler; extra(t, shape) returns the additional noise xi_t of Section 5.5."""
+    """Standard sampler; extra(t, shape) returns the additional noise xi_t of Section 5.7."""
     steps = torch.full((len(x),), t, device=x.device)
     eps = predict_noise(net, x, background, mask, steps)
     mean = (x - beta[t] / (1 - abar[t]).sqrt() * eps) / (1 - beta[t]).sqrt()

@@ -27,9 +27,7 @@ Therefore
   \label{eq:mmse}
 \end{equation}
 For an ideal denoiser, the missing power equals the MMSE.
-Smoothness of a \emph{single estimate} is thus not a fault.
-It is the correct response to uncertainty.
-A blurred estimate becomes a blurred \emph{sample} only if the sampler fails to put the missing power back.
+A smooth \emph{single estimate} is therefore expected whenever noise hides the signal; the generated \emph{sample} turns blurry only if the sampler fails to put that missing variance back.
 
 \subsection{Why the standard sampler does not restore the power}
 The law of total variance states how much has to be put back:
@@ -39,10 +37,17 @@ The law of total variance states how much has to be put back:
 \end{equation}
 The first term is the power of the ideal estimate.
 The second is the remaining uncertainty, which a correct sampler must supply as randomness.
-For one reverse step, the exact covariance is (Appendix~\ref{app:cov}; see also \cite{bao2022a})
+Using the equivalence between $\hat\varepsilon$ and $\hat x_0$, one step of the standard sampler can be written as
 \begin{equation}
-  \mathrm{Cov}(x_{t-1}\mid x_t)=\tilde\beta_t I+c_1^2\,\mathrm{Cov}(x_0\mid x_t),\qquad
-  c_1=\frac{\sqrt{\bar\alpha_{t-1}}\,\beta_t}{1-\bar\alpha_t}.
+  x_{t-1}=c_1\hat x_0+c_2 x_t+\sqrt{\tilde\beta_t}\,z,\qquad
+  c_1=\frac{\sqrt{\bar\alpha_{t-1}}\,\beta_t}{1-\bar\alpha_t},\qquad
+  c_2=\frac{\sqrt{\alpha_t}\,(1-\bar\alpha_{t-1})}{1-\bar\alpha_t},
+  \label{eq:revx0}
+\end{equation}
+as derived in Appendix~\ref{app:cov}.
+For one reverse step, the exact conditional covariance is (Appendix~\ref{app:cov}; see also \cite{bao2022a})
+\begin{equation}
+  \mathrm{Cov}(x_{t-1}\mid x_t)=\tilde\beta_t I+c_1^2\,\mathrm{Cov}(x_0\mid x_t).
   \label{eq:cov}
 \end{equation}
 The standard sampler keeps the first term and drops the second.
@@ -50,7 +55,7 @@ It would be exact if $x_0$ were known, but in practice $x_0$ is only estimated.
 
 The dropped term has two important properties.
 First, it is most harmful near the end of the process.
-At $t=1$ we have $\tilde\beta_1=0$ and $c_1=1$, so the \emph{entire} remaining uncertainty is ignored, and no later step can compensate for it.
+At $t=1$, $\tilde\beta_1=0$ and $c_1=1$, so the \emph{entire} remaining uncertainty is ignored, and no later step can compensate for it.
 Second, it is not white.
 In the Gaussian case the posterior covariance $\mathrm{Cov}(x_0\mid x_t)$ has the spectrum $S\sigma_t^2/(S+\sigma_t^2)$, and the dropped term is $c_1^2$ times this.
 The factor $c_1^2$ depends on the step but not on frequency.
@@ -65,10 +70,9 @@ The ideal estimate is $\hat x_0=g_t x_t$ with
 \[
   g_t=\frac{\sqrt{\bar\alpha_t}\,S}{\bar\alpha_t S+1-\bar\alpha_t}.
 \]
-One reverse step multiplies $x_t$ by $c_1g_t+c_2$ and adds noise, so that
+Substituting $\hat x_0=g_t x_t$ into \eqref{eq:revx0} multiplies $x_t$ by $c_1g_t+c_2$ and adds independent noise of variance $\tilde\beta_t$, so that
 \begin{equation}
-  v_{t-1}=(c_1g_t+c_2)^2\,v_t+\tilde\beta_t,\qquad
-  c_2=\frac{\sqrt{\alpha_t}\,(1-\bar\alpha_{t-1})}{1-\bar\alpha_t}.
+  v_{t-1}=(c_1g_t+c_2)^2\,v_t+\tilde\beta_t.
   \label{eq:recursion}
 \end{equation}
 Starting from a real nodule noised to level $s$, the initial value is $v_s=\bar\alpha_sS+1-\bar\alpha_s$.
@@ -76,15 +80,15 @@ After $s$ steps, $v_0(k)$ is the power left at frequency $k$.
 An equivalent closed form for Gaussian data was given by Benita et al.\ \cite{benita2025}; we use the recursion because it is short and applies to any starting level.
 The \emph{predicted retention} of band $b$ is
 \begin{equation}
-  R_b=\frac{\sum_kH_b(k)\,v_0(k)}{\sum_kH_b(k)\,S(k)}.
+  R_b=\frac{\sum_kH_b(k)\,v_0(k)}{\sum_kH_b(k)\,S(k)},
   \label{eq:retention}
 \end{equation}
-A value of one means that the band keeps all of its power.
+where $R_b=1$ means that the band keeps all of its power.
 
 The prediction has two inputs, both taken from real nodules: the exponent $\hat\beta$ in \eqref{eq:powerlaw} and the local texture power.
-The latter varies strongly between and within nodules.
-We therefore evaluate \eqref{eq:retention} with the average power of the same group of sub-bands in a $5^3$ neighborhood of each position, and average the results with weights equal to the real power $w^2$ at that position.
-This matches the way in which the measured retention is pooled.
+Because the latter varies strongly between and within nodules, at each position $p$ and for each group of sub-bands $b$ we scale the reference spectrum $S(k)\propto|k|^{-\hat\beta}$ so that its theoretical band power \eqref{eq:bandpower} equals the mean real power of group $b$ in a $5^3$ neighborhood of $p$.
+This assigns a separate amplitude to each group of bands (alternatives fitting a single spectrum across all seven bands are tested in Section~\ref{sec:flip}).
+We evaluate \eqref{eq:retention} with this local spectrum at every position and average the results with weights equal to the real power $w^2$ at that position, matching the way in which the measured retention is pooled.
 No parameter is fitted to generated volumes.
 
 Equation~\eqref{eq:retention} also predicts the effect of rescaling.
@@ -93,11 +97,10 @@ The effect of input scaling on the SNR is well known \cite{chen2023}.
 Here it provides a way of weakening the sampler loss without touching the sampler.
 
 Figure~\ref{fig:sampler} illustrates these results.
-Panel~(a) shows how quickly the bands sink below the noise: with the original data HHH has an SNR below one at every step.
+Panel~(a) shows how quickly the bands sink below the noise, with HHH remaining at an SNR below one at every step for the original data.
 Panel~(b) shows the consequence for the power.
 Low frequencies pass almost unchanged, and the loss grows steadily with frequency; rescaling the data by four reduces it everywhere.
-Panel~(c) asks where in the process the loss arises.
-Here we restore the missing term of \eqref{eq:cov} in the last $n$ steps only and keep the standard sampler in all earlier steps.
+Panel~(c) shows where in the process the loss arises when the missing term of \eqref{eq:cov} is restored in only the last $n$ steps and the standard sampler is kept in all earlier steps.
 Correcting the very last step alone raises the predicted retention of HHH from 0.52 to 0.91, and correcting the last 25 steps recovers more than 99\% of the power in every group.
 The sampler loss is thus concentrated at the end of sampling.
 
@@ -106,7 +109,7 @@ The sampler loss is thus concentrated at the end of sampling.
   \includegraphics[width=\textwidth]{figures/fig_theory.png}
   \caption{The ideal denoiser with the standard sampler.
 (a)~SNR of each group of sub-bands during diffusion, computed from Table~\ref{tab:bands}; solid lines: original data, dashed lines: data $\times4$; colors as in~(c).
-(b)~Fraction of the power kept at each spatial frequency after starting from $s=100$, for a texture with an RMS detail coefficient of 57.3~HU, the median over the nodules of Table~\ref{tab:bands}.
+(b)~Fraction of the power kept at each spatial frequency (in cycles per voxel, where 0.5 corresponds to $\pi$ radians per voxel along one axis) after starting from $s=100$, for a texture with an RMS detail coefficient of 57.3~HU, the median over the nodules of Table~\ref{tab:bands}.
 (c)~Predicted retention at $s=100$ and data scale 1 when the missing covariance is restored in the last $n$ steps; $n=0$ is the standard sampler.}
   \label{fig:sampler}
 \end{figure}
@@ -127,10 +130,6 @@ We define
 \end{equation}
 For $\hat R_b<1$, a share below one half means that the network part is larger, and a share above one half means that the sampler part is.
 
-Equation~\eqref{eq:decomp} is an identity, but the names of its terms are an interpretation relative to a Gaussian reference.
-The ``network part'' is the gap between prediction and measurement.
-Besides the estimation error of the network, it contains the effects of a non-Gaussian and anisotropic texture, of the surrounding tissue that the network sees but the theory does not, and of the interaction between network and sampler, since an imperfect estimate at one step changes the input to later steps.
-A gap alone therefore does not prove a fault of the network.
-Stronger evidence comes from comparing two models with the same sampler and the same prediction, because their difference can only come from training.
-The share can exceed 100\% if a model retains more power than predicted.
-We use it to compare bands and do not interpret it as an exact causal fraction.
+Equation~\eqref{eq:decomp} is an identity whose terms are interpreted relative to the Gaussian reference.
+Besides network estimation error, the ``network part'' also absorbs departures from stationary isotropic Gaussianity, context from surrounding tissue, and step-to-step interaction with the sampler; comparing two models that share the same sampler and reference isolates training effects directly.
+Because the sampler share can exceed 100\% when a model outperforms the Gaussian reference, we use it as a relative comparison across bands and not as an exact causal percentage.

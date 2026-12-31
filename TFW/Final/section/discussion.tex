@@ -1,80 +1,40 @@
 \section{Discussion and Limitations}
 \label{sec:discussion}
 
-\paragraph{Implications.} The decomposition suggests a simple diagnostic procedure.
-Measure the retention in each sub-band and compare it with the prediction of \eqref{eq:retention}, which takes seconds to compute.
-If the coarser bands fall below the prediction, the network is the first suspect, and a comparison of its error on training and unseen data can confirm this; augmentation is then a natural remedy.
-If the measurements follow the prediction and only the finest bands are weak, further training for the same objective is unlikely to help much, and the SNR or the sampler should be changed.
-In our own test, concentrating the training on the last steps had almost no effect on fine texture (Appendix~\ref{app:lowt}).
-The prediction should be compared group by group, since for nodules with weak fine texture it was much too low in HHH (Section~\ref{sec:typical}), and a retention above the prediction does not mean that the texture is correct.
-A single global sharpness score would not distinguish between these cases.
-In our experiments augmentation raised the retention over all seven bands from 0.49 to 0.85, which might suggest that the problem was solved, although more than half of the HHH power was still missing.
+\paragraph{Diagnostic workflow.} The decomposition suggests a practical way to diagnose smooth generations before changing architectures or loss functions.
+One can measure sub-band retention and compare it with the prediction of \eqref{eq:retention}, which takes seconds to compute.
+If the coarser bands fall below the prediction, the network is the first suspect, and checking training versus held-out noise error confirms whether augmentation or stronger regularization is needed.
+If the measurements track the prediction and only the finest bands are weak, further training on the same objective is unlikely to help much, and the SNR or sampler needs to change; in our own follow-up test, focusing extra training on the last 25 steps had almost no effect on fine texture (Appendix~\ref{app:lowt}).
+Comparing group by group matters because a single global sharpness score hides fine-band deficits: augmentation raised seven-band retention from 0.49 to 0.85 while leaving more than half of the HHH power missing, and for weak-texture nodules the isotropic HHH prediction is too low (Section~\ref{sec:typical}).
 
-\paragraph{Is the finest texture tissue or noise?} The HHH coefficients have a typical size of only a few HU, so they may reflect the scanner more than the nodule.
-As a first test, we measured the same sub-bands in ordinary soft tissue next to the nodule, in the same real patch and with the same procedure (Appendix~\ref{app:tissue}).
-Such tissue was available for 45 of the 84 nodules.
-Its HHH power closely follows that of the nodule from scan to scan: the rank correlation is 0.95 $[0.87,0.97]$, and it stays at 0.85 after the influence of the reconstruction kernel, the slice thickness and the pixel size is removed.
-The amount of power depends on which part of the nodule is compared.
-Whole nodules have more power per position than the tissue in all bands, 4.9 times in the one-axis bands and 1.6 times in HHH.
-In their uniform cores, which could be measured in only 10 test nodules but in 72 of the others, we found no additional power in any band.
-The additional power therefore lies outside the uniform tissue, in inner edges and parts that contain air.
-The level of the finest texture thus varies mostly together with the scan, which suggests a substantial contribution from acquisition and reconstruction.
-This changes the meaning of our result in HHH: what the sampler removes there may to a large part be noise, and whether a generated nodule should reproduce it depends on whether it must blend into a given scan.
-The test is exploratory and does not prove that the power is noise, since tissue texture seen through the same scanner would also be correlated.
+\paragraph{Is the finest texture tissue or scanner noise?} Because the HHH coefficients are only a few HU wide, they may reflect the CT scanner as much as the nodule itself.
+To check this, we measured the same sub-bands in ordinary soft tissue next to the nodule (voxels outside the mask with smoothed intensity between 0 and 150~HU), available in 45 of the 84 test patches (Appendix~\ref{app:tissue}).
+Its HHH power closely follows that of the nodule from scan to scan, with a rank correlation of 0.95 $[0.87,0.97]$ that stays at 0.85 after removing the influence of reconstruction kernel, slice thickness and pixel size.
+Whole nodules still carry more power per position than neighboring tissue (4.9 times in one-axis and 1.6 times in HHH), but in their uniform cores (0--150~HU, measurable in 10 test nodules and 72 nodules from the other folds) we found no extra power in any band, so the excess lies in internal edges and air-containing regions.
+This changes how the HHH result should be interpreted, since much of what the sampler removes there may be acquisition and reconstruction noise, and whether a synthetic nodule ought to reproduce it depends on whether it needs to blend seamlessly into a given scan.
+Because genuine tissue texture imaged by the same scanner would also covary across scans, this correlation points to a substantial scanner contribution without ruling out anatomical fine texture.
 
-\paragraph{What does augmentation restore?} The previous comparison raises the same question for the one-axis bands, which contain 93\% of the power that augmentation adds.
-We divided the measured positions into uniform soft tissue, defined by the same intensity rule, and the rest.
-The uniform positions are one third of all positions but contain only 7\% $[2,14]$ of the real one-axis power, and 5\% $[2,10]$ of the power added by \texttt{x1} over \texttt{v2}.
-In terms of power, augmentation thus restores mostly structure inside the nodule, such as edges and air-containing parts, and not homogeneous texture.
-The uniform tissue nevertheless improves as well: its one-axis retention rises from 0.47 to 0.75, a gain of 0.28 $[0.24,0.35]$, compared with 0.38 $[0.33,0.44]$ elsewhere.
-The preference of augmentation for the one-axis bands over HHH also holds there ($-0.17$ $[-0.46,-0.11]$).
-The word \emph{texture} in this report therefore covers all fine variation inside the eroded mask, and the pooled one-axis values describe mainly its strongest structures.
+\paragraph{What does augmentation restore?} Splitting the measured positions inside the nodule by the same 0--150~HU rule shows that uniform soft tissue accounts for one third of all positions, yet holds only 7\% $[2,14]$ of the real one-axis power and 5\% $[2,10]$ of the power added by \texttt{x1} over \texttt{v2}.
+In absolute power, augmentation therefore restores mostly internal structure such as edges and air-containing parts rather than homogeneous soft tissue.
+The uniform tissue still improves, with its one-axis retention rising from 0.47 to 0.75 (a gain of 0.28 $[0.24,0.35]$, compared with 0.38 $[0.33,0.44]$ elsewhere), and augmentation still favors the one-axis bands over HHH there ($-0.17$ $[-0.46,-0.11]$).
+The word \emph{texture} in this report thus covers all fine spatial variation inside the eroded mask, with pooled one-axis numbers dominated by its strongest structures.
 
-\paragraph{Does the loss matter?} Whether the loss of HHH matters depends on the use of the generated volumes.
-An algorithm that relies on fine texture features may be sensitive to it.
-We have not tested this, nor whether human readers notice the loss.
-
-\paragraph{Correct power is not correct uncertainty.} Retention compares average power and does not show whether the model is appropriately uncertain about each nodule.
-We examined this by generating several samples per nodule and dividing the squared error of the logarithmic band energy by the variance expected from the spread of the samples, a ratio known from the verification of ensemble forecasts \cite{fortin2014}.
-A calibrated model would give a value of 1.
+\paragraph{Uncertainty calibration across samples.} Retention compares average power and does not show whether the model's sample-to-sample spread matches its actual error on individual nodules.
+Generating four samples per nodule and dividing the squared error of the logarithmic band energy by the variance expected from the sample spread gives the squared-error-to-spread ratio (SSR) used in ensemble forecast verification \cite{fortin2014}, where 1 indicates calibration.
 For \texttt{x1} at $s=100$ we obtained 2.6 in the one-axis bands, 6.1 in the two-axis bands and 9.0 in HHH (Appendix~\ref{app:ssr}).
-A ratio above 1 can mean that the samples are too similar to each other, but also that their mean is biased.
-Both contribute here.
-Without the average bias over all nodules, the ratios fall to 2.3, 2.8 and 6.3, and their intervals still exclude 1.
-The spread of the samples thus appears too small, most of all in HHH, although a bias that varies between nodules would have the same effect.
-A model can approach the correct average power and still be overconfident for individual nodules.
+Removing the average bias across nodules lowers these ratios to 2.3, 2.8 and 6.3, whose intervals still exclude 1, so the samples remain too tightly clustered around a nodule-specific mean, especially in HHH.
+Matching average power across a dataset therefore does not ensure well-calibrated uncertainty on individual nodules.
 
-\paragraph{Limitations.}
-\begin{itemize}
-  \item The analyses of Sections~\ref{sec:fit} to~\ref{sec:space} are post hoc and use one test fold, which had also been used for exploration.
-They should be confirmed on new data.
-  \item The theory assumes a stationary Gaussian texture with an isotropic power law.
-Real texture is anisotropic, as Table~\ref{tab:bands} shows, and any effect of this mismatch is counted in the network part.
-A spectrum with smoothing along the slices lowers the sampler share in HHH from 74\% to 49\% (Table~\ref{tab:aniso}), and two further references give 47\% and 43\% (Table~\ref{tab:references}).
-This part is therefore not a pure measure of the errors of the network, and in HHH it cannot be distinguished from zero.
-  \item The pooled results for HHH rest on few nodules.
-Weighted by power, the 84 nodules count only as much as 3.6 equally strong ones in this band, compared with 28 in the one-axis bands.
-The bootstrap intervals for HHH may therefore be too narrow, and the agreement with the theory in this band may not carry over to other data sets.
-  \item The rise of the sampler share with frequency comes from the reference, since the measured loss of \texttt{v2} does not follow frequency, and restoring the missing term recovered only about one third to somewhat more than one half of the predicted power (Table~\ref{tab:recovery}).
-  \item The sampler share \eqref{eq:share} assumes that losses add.
-For HHH the upper limit of its interval exceeds 100\%, so only the comparison between bands is meaningful.
-  \item The frequency axis is coarse.
-The Haar sub-bands overlap, the approximation coefficients are not analyzed, and frequencies are given per voxel although the pixel spacing varies between 0.51 and 0.98~mm.
-The second level reduces the first problem, but the longer wavelet db2, whose bands are better separated, confirms only part of the results (Appendix~\ref{app:robust}).
-Averaging over the sub-bands of a group also hides their anisotropy, which Table~\ref{tab:sevenbands} shows separately.
-  \item The two interventions were compared by the gain in retention.
-Measured by the loss that was left or by the amount of added power, rescaling does not favor HHH (Table~\ref{tab:remaining}).
-  \item The errors in Figure~\ref{fig:heldout} show that the network of \texttt{v2} is overfitted, but they are not resolved by sub-band and do not show how much of the lost power this explains.
-  \item Each model in the main comparison was trained once, with one random seed.
-The intervals describe the variation between patients, not between training runs.
-A second run of \texttt{x1} retained up to 0.05 less power but showed the same dependence on frequency (Appendix~\ref{app:seed}); \texttt{v2} and \texttt{x4} were not repeated.
-The one-axis difference of 0.38 between \texttt{v2} and \texttt{x1} is many times larger than this variation, but the results in HHH are not protected in the same way.
-  \item At data scale 4, the point estimate of the HHH retention lies below the prediction, but the paired interval of the gap, 0.09 $[-0.13,0.16]$, includes zero.
-Whether the theory misses part of the loss there remains open.
-  \item The data come from one public collection with several scanner types and slice thicknesses, and we separated anatomical texture from acquisition noise only indirectly, by comparison with neighboring tissue.
-All patches were interpolated along the slice direction.
-For some patients the voxels are not exactly cubic (Section~\ref{sec:setup}).
-The power in the finest sub-bands, and in HHH in particular, therefore depends partly on preprocessing.
-  \item The nodules were selected by the opinion of radiologists.
-The results should not be read as a statement about pathologically confirmed cancer.
-\end{itemize}
+\paragraph{Limitations.} Several limitations qualify these findings.
+On the modeling side, the theory assumes stationary isotropic Gaussian texture, so any departure from Gaussianity, isotropy or context independence is folded into the ``network part'' (which cannot be distinguished from zero in HHH).
+Under non-isotropic spectra or an empirical last-step correction, the HHH sampler share drops from 74\% to 43\%--49\% (Table~\ref{tab:references}).
+Because the sampler share \eqref{eq:share} assumes additive losses, its upper interval exceeds 100\% in HHH, making only comparisons across bands meaningful; its upward trend is also driven by the reference while the measured loss of \texttt{v2} stays nearly flat, and injecting colored noise recovered only one third to roughly half of the predicted gain (Table~\ref{tab:recovery}).
+
+On the statistical and experimental side, the analyses in Sections~\ref{sec:fit} to~\ref{sec:space} are post hoc on a single test fold also used during exploration and should be verified on new patients.
+Weighted by power, the 84 nodules have an effective sample size of only 3.6 equally strong nodules in HHH (versus 28 in the one-axis bands), so HHH bootstrap intervals may be too narrow, and at data scale 4 the HHH gap from theory ($0.09$ $[-0.13,0.16]$) remains inconclusive.
+Each model in the main comparison was trained with a single random seed; a second run of \texttt{x1} retained up to 0.05 less power while keeping the same frequency pattern (Appendix~\ref{app:seed}), which is small compared with the one-axis augmentation gain ($+0.38$) but comparable to smaller HHH differences.
+In addition, the Haar frequency axis is coarse (its sub-bands overlap, approximation coefficients are excluded, voxel frequencies span pixel spacings from 0.51 to 0.98~mm, and group averages hide single-band anisotropy; Table~\ref{tab:sevenbands}), while the longer wavelet db2 confirms only the preference of augmentation for the one-axis bands (Appendix~\ref{app:robust}).
+Finally, the held-out noise errors in Figure~\ref{fig:heldout} establish overfitting of \texttt{v2} globally rather than by sub-band.
+
+On the data and clinical side, all patches come from a single public collection (LIDC-IDRI) with mixed scanners, slice thicknesses and linear through-slice interpolation (with non-cubic voxels in 105 patients; Section~\ref{sec:setup}), so finest-band power depends partly on preprocessing and was separated from scanner noise only indirectly via neighboring tissue.
+Nodules were selected by radiologist suspicion ratings instead of pathological confirmation, and we did not test whether radiologists or downstream classifiers are sensitive to the loss of HHH power.

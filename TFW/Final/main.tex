@@ -20,7 +20,14 @@
 \usepackage{array}
 \usepackage{tabularx}
 \usepackage{float}
+\usepackage{xcolor}
+\usepackage{framed}
 \usepackage{minted}
+\newenvironment{authornote}{%
+  \def\FrameCommand{{\color{black!30}\vrule width 2pt}\hspace{10pt}}%
+  \MakeFramed{\advance\hsize-\width \FrameRestore}%
+  \setlength{\parindent}{0pt}\itshape\ignorespaces
+}{\endMakeFramed}
 \setlength{\parindent}{2em}
 \pagestyle{fancy}
 \fancyhf{}

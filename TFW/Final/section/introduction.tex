@@ -1,60 +1,50 @@
 \section{Introduction}
 \label{sec:intro}
 
-Look at the first two columns of Figure~\ref{fig:comparemodels}.
-On the left are real lung nodules.
-Next to them are the same nodules after a diffusion model has removed noise that we had added.
-The shape and the brightness are right, but the inside looks as if it had been wiped smooth.
-The measurement agrees with the eye: over 84 nodules, this model keeps only 49\% of the real texture power.
-When the same model generates nodules from pure noise, the figure is 51\%.
+\begin{authornote}
+\textup{\textbf{Author's note.}}
+In fact, this report is the reason I took this course.
+My undergraduate project focuses on generating CT images of lung nodules with realistic internal texture.
+At first, I was running around like a headless chicken, trying engineering tricks at random in the hope of sharpening the output.
+Eventually I realized that I needed to diagnose why the generated texture turns blurry before modifying my method.
+Reading the 3D Wavelet Diffusion Models (WDM) paper \cite{friedrich2024} gave me the idea of approaching the problem from a signal-analysis perspective, which led me to enroll in this course.
+\end{authornote}
 
-\begin{figure}[!htbp]
+The first two columns of Figure~\ref{fig:comparemodels} illustrate the problem.
+On the left are real lung nodules, and next to them are the same nodules after a baseline diffusion model has denoised them from an intermediate noise level.
+The overall shape and brightness look reasonable, but the interior appears wiped smooth.
+Measured across 84 test nodules, this model keeps only 49\% of the real texture power, and when it generates nodules from pure noise the fraction is almost the same (51\%).
+
+\begin{figure}[!htb]
   \centering
-  \includegraphics[width=0.8\textwidth]{figures/fig_compare_models.png}
-  \caption{The problem and two partial remedies.
+  \includegraphics[width=0.72\textwidth]{figures/fig_compare_models.png}
+  \caption{The problem and two remedies.
 Each row shows a real nodule and its reconstructions by three models after noise was added to it (level $s=100$ of 1000).
 The model without augmentation, \texttt{v2}, gives nodules of the right shape but with a smoothed interior.
 Augmentation (\texttt{x1}) and additional scaling of the data (\texttt{x4}) bring back part of the texture.
 The gray window of each row covers the 1st to 99th percentile of the real interior and is the same for all columns; the outline is the mask.
 From left to right, the models retain 0.46, 0.78 and 0.92 of the real texture power in the one-axis sub-bands (Section~\ref{sec:prelim}) in nodule 1, 0.60, 0.95 and 0.96 in nodule 2, and 0.63, 0.77 and 0.75 in nodule 3.
-The nodules were chosen by rule: among the larger half of the test nodules, they are the three, from different patients, whose retentions are closest to the pooled values.
+The nodules were chosen by rule as the three from different patients, among the larger half of the test nodules, whose retentions are closest to the pooled values.
 Fine detail differs in position from the real nodule because it is generated.}
   \label{fig:comparemodels}
 \end{figure}
 
-Where does the texture go?
-The obvious suspect is the trained network, and it is indeed guilty, but it is not the only culprit, and the obvious remedy has a trap.
-\begin{itemize}
-  \item \textbf{The model with the lowest training loss is the blurriest.}
-Of the three models trained on data of the same scale, the one with the lowest training loss retains the least texture (Section~\ref{sec:fit} and Appendix~\ref{app:training}).
-It has overfitted: at an intermediate noise level its error is 3.9 times larger on unseen nodules than on its training nodules.
-The training curve alone would have pointed to the wrong model.
-  \item \textbf{Even a perfect network can blur.}
-For Gaussian texture we can calculate what an ideal denoiser would achieve.
-With the standard sampler it still loses power, most of it in the very last step (Section~\ref{sec:theory}).
-How well this describes real nodules depends on their texture: it fits those with strong fine texture and overestimates the loss for the others (Section~\ref{sec:typical}).
-  \item \textbf{Putting the power back is not enough.}
-Adding white noise during sampling restores the overall amplitude of the fine texture almost completely, yet the result is wrong.
-The correlation between neighboring slices is further from reality than before, and in the finest sub-band a typical nodule ends up with almost four times the real power (Section~\ref{sec:noise}).
-\end{itemize}
+When asking where this texture goes, the obvious suspect is the trained neural network.
+It turns out to be guilty, though not in the way training curves would suggest: among the three models trained at the same data scale, the one with the lowest training loss actually produces the blurriest nodules, because it has overfitted and memorized part of the training set (Section~\ref{sec:fit} and Appendix~\ref{app:training}).
+Yet the network is not the only culprit.
+For Gaussian texture, we can calculate in closed form what a mathematically ideal denoiser would achieve, and under the standard diffusion sampler it still loses substantial high-frequency power, mostly in the final sampling steps (Section~\ref{sec:theory}).
+Nor does simply injecting extra noise fix the issue.
+Adding white noise during sampling brings the overall fine-texture amplitude close to that of real nodules, but it breaks the correlation between neighboring CT slices and inflates the finest sub-band to almost four times the real power for a typical nodule (Section~\ref{sec:noise}).
 
-To understand these results, two parts of the system must be told apart.
-A denoising diffusion probabilistic model (DDPM) \cite{ho2020} consists of a trained network, which estimates the clean image, and a sampler, which turns these estimates into a random sample.
-Both can remove power.
-The network can produce estimates that are poorer than necessary, for instance because it has memorized part of its training set \cite{carlini2023}.
-The sampler can inject too little randomness even if the network is perfect.
-It is well documented that fine detail has low power, is hidden first by the noise, and is therefore hard to recover \cite{falck2025, lupin2026}.
-This does not say, however, \emph{which part of the system} loses the power, and the two faults call for different remedies.
+To make sense of these findings, the two parts of a denoising diffusion probabilistic model (DDPM) \cite{ho2020} have to be separated: the trained network, which estimates the clean image, and the sampler, which turns those estimates into a random draw.
+Both can strip away texture power.
+The network can output poorer estimates than necessary when it memorizes training examples \cite{carlini2023}, while the sampler can inject too little randomness even if the network is perfect.
+Prior work has shown that fine detail has low power, gets buried first by noise, and is therefore hard to recover \cite{falck2025, lupin2026}, but that alone does not identify which part of the system is responsible or which remedy to apply.
 
-This report studies the two by using a time-frequency tool, the three-dimensional (3D) wavelet transform, on nodules in computed tomography (CT).
-A wavelet sub-band isolates one range of frequencies and one orientation while remaining local, so that it can be evaluated strictly inside an irregularly shaped nodule.
-This is difficult with a global Fourier transform, because the nodule boundary would leak into every frequency (Section~\ref{sec:why}).
-Within each sub-band we compare three quantities: the power in the real nodule, the power left by an ideal denoiser combined with the standard sampler, and the power left by the actual model.
-
-Figure~\ref{fig:method} illustrates the measurement.
-A real nodule is noised to an intermediate level $s$ and then denoised by the model.
-Because the starting point comes from a real nodule, each generated texture has a real counterpart at the same location, and the two powers can be compared directly.
-Section~\ref{sec:full} verifies that the retained power is nearly the same when the nodules are generated from pure noise.
+In this report we separate the two effects using a time-frequency tool, the three-dimensional (3D) Haar wavelet transform.
+Because a wavelet sub-band isolates a range of frequencies and an orientation while staying spatially localized, it can be evaluated strictly inside an irregularly shaped nodule without boundary leakage from the surrounding lung, which would contaminate a global Fourier spectrum (Section~\ref{sec:why}).
+Figure~\ref{fig:method} illustrates the basic measurement.
+A real nodule is noised to an intermediate step $s$ (which we call the \emph{splice level}) and then denoised by the model so that generated and real texture can be compared at the exact same locations; Section~\ref{sec:full} verifies that the retained power is nearly the same under complete generation from pure noise.
 
 \begin{figure}[!htb]
   \centering
@@ -68,13 +58,9 @@ Unless stated otherwise, the example images in this report show the same nodule,
   \label{fig:method}
 \end{figure}
 
-Our contributions are as follows.
-\begin{enumerate}
-  \item \textbf{A decomposition.} We use the closed-form behavior of an ideal denoiser as a reference that splits the power loss in every wavelet sub-band into a predicted sampler part and a remainder, called the network part (Section~\ref{sec:theory}).
-For models trained with augmentation, the prediction agrees with the measured loss of total power at $s=100$ in all three groups of sub-bands if the texture is assumed to be isotropic (Section~\ref{sec:fit}); with a more realistic anisotropic spectrum, close agreement remains only in the one-axis bands (Section~\ref{sec:flip}).
-  \item \textbf{A finding.} For a model trained without augmentation, the loss is large in every sub-band, while the part that the reference attributes to the sampler grows with frequency; in the one-axis bands the network part clearly dominates (Section~\ref{sec:flip}).
-The trend holds for two reference spectra; whether the sampler part exceeds one half in the finest sub-band depends on the spectrum and on a few nodules with strong texture (Section~\ref{sec:typical}).
-The wavelet coefficients also show \emph{where} retention is low: it decreases towards the center of the nodule, which the Gaussian reference does not predict (Section~\ref{sec:space}).
-  \item \textbf{A test by intervention.} Changes to the training, to the scale of the data and to the sampling noise act on different sub-bands.
-In particular, two kinds of noise that lead to the same total power give very different power in the finest sub-band (Section~\ref{sec:noise}).
-\end{enumerate}
+Using the ideal Gaussian denoiser as a reference, we split the power lost in every wavelet sub-band into a predicted sampler part and a remaining network part (Section~\ref{sec:theory}).
+On augmented models at the original data scale, this reference already tracks the frequency-dependent drop in retained power across all three sub-band groups (Section~\ref{sec:fit}).
+On the unaugmented baseline, power drops across every band, with the network accounting for most of the loss in the coarser one-axis bands and the predicted sampler share growing steadily with frequency across every reference spectrum tested (Section~\ref{sec:flip}).
+Wavelet localization also exposes a spatial pattern that a global spectrum misses: texture retention falls toward the center of the nodule, an effect absent from the Gaussian reference (Section~\ref{sec:space}).
+Finally, testing the diagnosis by intervention confirms that different remedies act on different scales.
+Data augmentation primarily repairs the coarser bands, whereas fourfold input scaling remains effective across all bands, producing opposite frequency profiles (Section~\ref{sec:interventions}), and injecting noise during sampling shows that matching total power is insufficient unless the noise also matches the spatial spectrum (Section~\ref{sec:noise}).

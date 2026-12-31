@@ -3,7 +3,7 @@ Diffusion models that synthesize lung nodules in computed tomography (CT) tend t
 In this report we measure how much power 84 test nodules retain in each sub-band of a three-dimensional (3D) Haar wavelet transform, and compare real models against an ideal denoiser of Gaussian texture.
 Even this ideal system blurs, increasingly so at high frequencies, because the standard sampler never restores the uncertainty that a single denoised estimate leaves out.
 A model trained without augmentation loses far more, roughly half of the power in the coarser sub-bands, and retains least near the center of the nodule.
-Data augmentation mainly repairs these coarser sub-bands, whereas scaling the input data by four helps across all of them.
+Data augmentation mainly repairs these coarser sub-bands, whereas scaling the input data by four helps in every sub-band.
 Adding noise during sampling can bring the overall texture amplitude close to real nodules and still produce the wrong texture if its spectrum is white.
 
 Sections~\ref{sec:intro}--\ref{sec:prelim} introduce the problem, related work and wavelet background; Section~\ref{sec:theory} derives the theoretical retention; Section~\ref{sec:experiments} tests it on trained models; and Sections~\ref{sec:discussion} and~\ref{sec:conclusion} discuss limitations and conclude.

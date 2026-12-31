@@ -100,7 +100,7 @@ Figure~\ref{fig:sampler} illustrates these results.
 Panel~(a) shows how quickly the bands sink below the noise, with HHH remaining at an SNR below one at every step for the original data.
 Panel~(b) shows the consequence for the power.
 Low frequencies pass almost unchanged, and the loss grows steadily with frequency; rescaling the data by four reduces it everywhere.
-Panel~(c) shows where in the process the loss arises when the missing term of \eqref{eq:cov} is restored in only the last $n$ steps and the standard sampler is kept in all earlier steps.
+Panel~(c) shows where in the process the loss arises when the dropped term of \eqref{eq:cov} is restored in only the last $n$ steps and the standard sampler is kept in all earlier steps.
 Correcting the very last step alone raises the predicted retention of HHH from 0.52 to 0.91, and correcting the last 25 steps recovers more than 99\% of the power in every group.
 The sampler loss is thus concentrated at the end of sampling.
 

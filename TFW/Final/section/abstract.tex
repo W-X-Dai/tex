@@ -1,11 +1,11 @@
 \begin{abstract}
 Diffusion models that synthesize lung nodules in computed tomography (CT) tend to produce texture that is too smooth.
-For 84 nodules from 65 patients, noised to step 100 of 1000 and denoised again, we measure how much power survives in each sub-band of a three-dimensional (3D) Haar wavelet transform, and compare it with a reference: a perfect denoiser of Gaussian texture with the standard sampler.
-Even this ideal system blurs, increasingly so at high frequencies, because the sampler never restores the uncertainty that a denoised image leaves out.
-A model trained without augmentation loses far more: in the sub-bands with one high-pass axis it keeps about half of the power where the reference allows 0.88.
-This fraction falls from 0.59 in the outer third of the nodule to 0.34 in the inner third.
-Two remedies have different frequency profiles.
-Augmentation by flips removes about three quarters of the loss in these sub-bands but less than one fifth in the finest one, whereas fourfold scaling of the data removes roughly one half to two thirds in every group.
-Adding noise during sampling shows that the total power can mislead: white and spectrally matched noise give almost the same total but very different power in the finest sub-band, and neither meets our preset criterion for spatial correlation.
-Across scans, the power in this sub-band is strongly correlated with that of neighboring soft tissue, which suggests a substantial contribution from acquisition and reconstruction.
+We measure how much power 84 nodules keep in each sub-band of a three-dimensional (3D) Haar wavelet transform, and compare it with an ideal denoiser of Gaussian texture.
+Even this ideal system blurs, increasingly so at high frequencies, because the standard sampler never restores the uncertainty that a denoised image leaves out.
+A model trained without augmentation loses far more, about half of the power in the coarser sub-bands, and it retains least in the center of the nodule.
+Augmentation mainly repairs these coarser sub-bands, whereas scaling the data by four helps in all of them.
+Adding noise during sampling can bring the total power close to the real one and still give the wrong texture.
+
+Sections~\ref{sec:intro}--\ref{sec:prelim} give the introduction, related work and background, Section~\ref{sec:theory} derives the predicted loss, Section~\ref{sec:experiments} tests it on real models, and Sections~\ref{sec:discussion} and~\ref{sec:conclusion} discuss the limitations and conclude.
+The appendices add derivations (\ref{app:cov}), additional results (\ref{app:results}), secondary and negative results (\ref{app:negative}), code (\ref{app:code}) and logs (\ref{app:logs}).
 \end{abstract}

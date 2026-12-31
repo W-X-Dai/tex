@@ -1,5 +1,6 @@
 import sys
 import time
+
 import matplotlib
 import matplotlib.pyplot as plt
 import numpy as np
@@ -68,8 +69,7 @@ def imread_double(filename):
 
 
 if __name__ == "__main__":
-    x = imread_double(sys.argv[1] if len(sys.argv) > 1 else "camera.png")
-
+    x = i   mread_double("tiger.jpg")
     t0 = time.perf_counter()
     bands = wavedbc6(x)
     t1 = time.perf_counter()

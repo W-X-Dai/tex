@@ -1,0 +1,391 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=2cm]{geometry}
+\usepackage{xeCJK}
+\usepackage{fontspec}
+\setCJKmainfont{Noto Serif CJK TC}[Script=CJK]
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{fancyhdr}
+\setlength{\headheight}{14.5pt}
+\addtolength{\topmargin}{-2.5pt}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{indentfirst}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{float}
+\usepackage{minted}
+\setlength{\parindent}{2em}
+\pagestyle{fancy}
+\fancyhf{}
+\cfoot{\thepage}
+\linespread{1.3}
+\setminted{
+    linenos,                % 行號
+    frame=lines,            % 上下框線
+    framesep=5pt,           % 程式碼與邊框距離
+    numbersep=8pt,          % 行號與程式碼距離
+    fontsize=\scriptsize,   % 字體大小
+    breaklines,             % 自動換行
+    tabsize=4,              % tab 寬度
+    rulecolor=\color{black},% 框線顏色
+    xleftmargin=1.5em       % 左側縮排
+}
+
+\title{Time Frequency Analysis and Wavelet Transforms Homework 5}
+\author{B12508026戴偉璿}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\lhead{TFW HW 5}
+\rhead{B12508026戴偉璿}
+
+\begin{enumerate}
+
+%=====================================================================
+\item
+\begin{enumerate}[label=(\alph*)]
+  \item \textbf{It guarantees that the continuous wavelet transform is reversible.} The criterion is
+  \[
+  C_\psi=\int_0^\infty\frac{|\Psi(f)|^2}{|f|}df<\infty,\qquad \Psi(f)=FT[\psi(t)].
+  \]
+  \textbf{Reason:} the inverse transform is
+  \[
+  y(t)=\frac1{C_\psi}\int_0^\infty\!\!\int_{-\infty}^\infty\frac1{b^{5/2}}X_w(a,b)\,\psi\Big(\frac{t-a}b\Big)da\,db .
+  \]
+  Since $X_w(a,b)=\frac1{\sqrt b}\,x(a)*\psi(-\frac ab)$, the integral over $a$ is also a convolution:
+  \[
+  y(t)=\frac1{C_\psi}\int_0^\infty x(t)*\psi\Big(\frac{-t}b\Big)*\psi\Big(\frac tb\Big)\frac{db}{b^3}.
+  \]
+  Take the FT with $FT[\psi(\frac tb)]=b\Psi(bf)$ and $FT[\psi(\frac{-t}b)]=b\Psi(-bf)=b\Psi^*(bf)$ (for real $\psi$), and then let $f_1=bf$:
+  \[
+  Y(f)=X(f)\,\frac1{C_\psi}\int_0^\infty|\Psi(bf)|^2\frac{db}b
+  =X(f)\,\frac1{C_\psi}\underbrace{\int_0^\infty\frac{|\Psi(f_1)|^2}{f_1}df_1}_{=C_\psi}=X(f).
+  \]
+  (For $f<0$, the result is the same because $|\Psi(-f)|=|\Psi(f)|$.) Therefore, $y(t)=x(t)$ holds only if $C_\psi$ is finite (and nonzero); if $C_\psi=\infty$, we cannot normalize the integral and $x(t)$ cannot be recovered.
+
+  \textbf{Constraint on the mother wavelet:} because of the factor $1/|f|$, a finite $C_\psi$ requires
+  \[
+  \Psi(0)=\int_{-\infty}^\infty\psi(t)dt=0,
+  \]
+  i.e., $\psi(t)$ has zero mean (at least 1 vanishing moment) and acts as a bandpass (not lowpass) filter.
+
+  \item \textbf{The generating function $G(f)$ determines the whole wavelet system.} It is the discrete-time Fourier transform of the coefficients $g_k$ in the dilation equation:
+  \[
+  \phi(t)=2\sum_kg_k\phi(2t-k),\qquad G(f)=\sum_kg_ke^{-j2\pi fk}\ \Rightarrow\ \Phi(f)=G\Big(\frac f2\Big)\Phi\Big(\frac f2\Big).
+  \]
+  Its roles are:
+  \begin{enumerate}
+    \item \textbf{It generates the scaling function.} Applying the relation above recursively with $\Phi(0)=1$,
+    \[
+    \Phi(f)=\prod_{q=1}^\infty G\Big(\frac f{2^q}\Big).
+    \]
+    \item \textbf{It generates the highpass filter and the mother wavelet.}
+    \[
+    H(f)=-e^{-j2\pi f}G^*\Big(f+\frac12\Big),\qquad
+    \Psi(f)=H\Big(\frac f2\Big)\prod_{q=2}^\infty G\Big(\frac f{2^q}\Big).
+    \]
+    \item \textbf{All the design constraints become constraints on $G(f)$:}
+    \begin{center}
+    \small
+    \begin{tabular}{ll}
+    \toprule
+    Requirement & Constraint on $G(f)$ \\
+    \midrule
+    Convergence of the product & $G(0)=1$ \\
+    Real $\phi(t)$, $\psi(t)$ & $G(f)=G^*(-f)$ \\
+    Orthogonality (easy inverse) & $|G(f)|^2+|G(f+\frac12)|^2=1$ \\
+    $p$ vanishing moments & $\frac{d^k}{df^k}G(f)\big|_{f=1/2}=0$, $k=0,1,\dots,p-1$ \\
+    \bottomrule
+    \end{tabular}
+    \end{center}
+    \item \textbf{It provides the fast algorithm.} The coefficients of the $m$-th layer are computed from those of the $(m+1)$-th layer by the digital convolution with $g_k$ (or $h_k$) and downsampling, without any integral.
+  \end{enumerate}
+  Hence, we only have to design $G(f)$ for $0\le f\le\frac14$. Then $G(f)$ for other $f$, $H(f)$, $\phi(t)$, and $\psi(t)$ are all determined.
+\end{enumerate}
+
+%=====================================================================
+\item From $\Psi(f)=H(\frac f2)\Phi(\frac f2)$ and $\Phi(0)=1$, the wavelet has $p$ vanishing moments if
+\[
+\frac{d^kH(f)}{df^k}\Big|_{f=0}=0\ \text{ for }k=0,1,\dots,p-1\quad\text{but}\quad\frac{d^pH(f)}{df^p}\Big|_{f=0}\neq0,
+\]
+i.e., $H(f)\approx cf^p$ near $f=0$ ($H(f)$ has a zero of order $p$ at $f=0$).
+\begin{enumerate}[label=(\alph*)]
+  \item \textbf{Sinc wavelet:} $G(f)=1$ for $|f|\le\frac14$ and $G(f)=0$ for $\frac14<|f|\le\frac12$. Then
+  \[
+  H(f)=-e^{-j2\pi f}G^*\Big(f+\frac12\Big)=\begin{cases}0,&|f|<\frac14\\-e^{-j2\pi f},&\frac14<|f|<\frac12\end{cases}.
+  \]
+  $H(f)$ is \textbf{exactly zero in a whole neighborhood of} $f=0$, so $\frac{d^kH(f)}{df^k}\big|_{f=0}=0$ for \textbf{every} $k=0,1,2,\dots$ Therefore,
+  \[
+  \boxed{\text{the vanishing moment is }\infty}.
+  \]
+
+  \item \textbf{12-point symlet:} the $2p$-point symlet has the same vanishing moments as the $2p$-point Daubechies wavelet. Both of them are designed from
+  \[
+  G_0(z)=(1+z)^pP_2(z),\qquad P(y)=\sum_{k=0}^{p-1}C^{p-1+k}_k\,y^k,\quad y=\frac{2-z-z^{-1}}4 ,
+  \]
+  where $P_2(z)$ consists of half of the roots of $z^{p-1}P(y)$ (one from each pair $z_i$, $z_i^{-1}$). The Daubechies wavelet always chooses the roots with $|z_i|<1$, while the symlet chooses the ones that make the filter most symmetric. This choice \textbf{does not change} the factor $(1+z)^p$.
+
+  At $f=\frac12$, $z=-1$ and $y=1$. Since $P(1)=\sum_kC^{p-1+k}_k>0$, $P_2(-1)\neq0$. Hence $G(f)$ has a zero of order exactly $p$ at $f=\frac12$, and $H(f)=-e^{-j2\pi f}G^*(f+\frac12)$ has a zero of order exactly $p$ at $f=0$. From $2p=12$,
+  \[
+  \boxed{\text{the vanishing moment is }p=6}.
+  \]
+
+  \item $h[n]=\frac18[1,-3,3,-1]$. By the binomial theorem,
+  \[
+  H(f)=\frac{1-3e^{-j2\pi f}+3e^{-j4\pi f}-e^{-j6\pi f}}8=\frac{\big[1-e^{-j2\pi f}\big]^3}{2^3},
+  \]
+  which matches the hint with $m=3$. Near $f=0$, $1-e^{-j2\pi f}\approx j2\pi f$, so
+  \[
+  H(f)\approx\frac{(j2\pi f)^3}8=-j\pi^3f^3\ \Rightarrow\ H(0)=H'(0)=H''(0)=0,\quad H'''(0)=-j6\pi^3\neq0 .
+  \]
+  Check by the discrete moments $\sum_nn^kh[n]$:
+  \begin{gather*}
+  k=0:\ \tfrac{1-3+3-1}8=0,\qquad k=1:\ \tfrac{-3+6-3}8=0,\\
+  k=2:\ \tfrac{-3+12-9}8=0,\qquad k=3:\ \tfrac{-3+24-27}8=-\tfrac34\neq0 .
+  \end{gather*}
+  Therefore, $\boxed{\text{the vanishing moment is }3}$.
+\end{enumerate}
+
+%=====================================================================
+\item \textbf{Because the filter length $L$ is short and fixed ($N\gg L$), the convolution can be done section by section, and the downsampling halves the data length at each stage.}
+
+\textbf{Step 1 (without sectioning):} the 1-D DWT is $x[n]*g[n]$ and $x[n]*h[n]$ followed by downsampling. Using the $(N+L-1)$-point DFT, we need one DFT for $x[n]$ and two IDFTs (the DFTs of $g[n]$ and $h[n]$ can be computed in advance):
+\[
+3(N+L-1)\log_2(N+L-1)\approx3N\log_2N ,
+\]
+which is not linear yet.
+
+\textbf{Step 2 (sectioned convolution):} divide $x[n]$ into $S=N/N_1$ sections $x_1[n],\dots,x_S[n]$, each with length $N_1$ ($N\gg N_1\gg L$). Since the convolution is linear,
+\[
+x[n]*g[n]=\sum_{s=1}^Sx_s[n]*g[n],\qquad x[n]*h[n]=\sum_{s=1}^Sx_s[n]*h[n].
+\]
+Each section only needs $(N_1+L-1)$-point DFTs, so the total complexity is
+\[
+3S(N_1+L-1)\log_2(N_1+L-1)\approx3SN_1\log_2N_1=3N\log_2N_1 .
+\]
+$N_1$ is chosen according to $L$, not $N$. Thus $\log_2N_1$ is a \textbf{constant}, and the complexity is $O(N)$.
+
+\textbf{Step 3 (multiple stages):} if only the lowpass part is decomposed further, the input length of each stage is half of that of the previous one:
+\[
+\Big(N+\frac N2+\frac N4+\cdots+2\Big)3\log_2N_1=(2N-2)\,3\log_2N_1\approx6N\log_2N_1 .
+\]
+The total complexity is still linear with $N$:
+\[
+\boxed{\text{complexity of the 1-D DWT}=O(N)}
+\]
+
+(The direct computation gives the same conclusion: each stage has about $N/2$ outputs for $x_{1,L}[n]$ and $N/2$ outputs for $x_{1,H}[n]$, and each output needs $L$ multiplications, so there are about $\frac N2L+\frac N2L=NL$ multiplications, where $L$ is a constant.)
+
+%=====================================================================
+\item
+\begin{enumerate}[label=(\alph*)]
+  \item \textbf{Directional edge detection: the 2-D DWT applies the lowpass / highpass filters along $m$ and $n$ separately, so edges with different directions appear in different subbands.}
+
+  An edge is a sudden change, i.e., a high-frequency component \textbf{across} the edge, but it is smooth (low-frequency) \textbf{along} the edge. For example, a horizontal edge is $x[m,n]=s[m]$, where $m$ is the row index and $s[m]$ has a jump. Since $\sum_kh[k]=0$,
+  \[
+  v_{1,H}[m,n]=\sum_ks[m]h[k]=0\ \Rightarrow\ x_{1,H2}=x_{1,H3}=0,
+  \]
+  \[
+  v_{1,L}[m,n]=s[m]\sum_kg[k]\ \Rightarrow\ x_{1,H1}[m,n]=\Big(\sum_kg[k]\Big)\sum_ks[2m-k]h[k],
+  \]
+  which is nonzero only near the jump.
+  Similarly, a vertical edge $x[m,n]=s[n]$ appears only in $x_{1,H2}$. Thus:
+  \begin{center}
+  \small
+  \begin{tabular}{llll}
+  \toprule
+  Subband & along $n$ & along $m$ & Detected feature \\
+  \midrule
+  $x_{1,H1}[m,n]$ & lowpass & highpass & horizontal edges \\
+  $x_{1,H2}[m,n]$ & highpass & lowpass & vertical edges \\
+  $x_{1,H3}[m,n]$ & highpass & highpass & corners and diagonal details \\
+  \bottomrule
+  \end{tabular}
+  \end{center}
+  We can preserve $x_{1,H1}$ (or $x_{1,H2}$) and discard the other parts to detect the edges with a certain direction. Moreover, because of the vanishing moments, smooth regions give nearly zero outputs, so only edges are left.
+
+  \item \textbf{Adaptive filter design: the wavelet coefficients show both the frequency and the \emph{location}, so the filter can be adjusted according to the local features of the signal.}
+
+  Insert the gains $a_1[n]$ and $a_2[n]$ between the analysis part and the synthesis part:
+  \[
+  x_0[n]=\sum_ia_1[i]\,x_{1,L}[i]\,g_1[n-2i]+\sum_ia_2[i]\,x_{1,H}[i]\,h_1[n-2i].
+  \]
+  A conventional lowpass filter removes the high-frequency part everywhere, so the edges are blurred together with the noise. In the wavelet domain, an edge leads to a few \textbf{large} $|x_{1,H}[n]|$ near the edge, while the noise leads to \textbf{small} $|x_{1,H}[n]|$ everywhere. Therefore, we can set
+  \[
+  a_1[n]=1,\qquad a_2[n]=\begin{cases}1,&|x_{1,H}[n]|>\text{threshold (edge region)}\\0,&|x_{1,H}[n]|\le\text{threshold (non-edge region)}\end{cases}.
+  \]
+  It is a lowpass filter in the smooth region and an all-pass filter near the edges, i.e., it \textbf{removes the noise without destroying the edges}. If $a_1[n]=a_2[n]=1$, $x_0[n]=x[n]$ (perfect reconstruction), so no other distortion is introduced. We can also use two or more stages and choose a different threshold for each scale.
+
+  \item \textbf{Pattern recognition: the wavelet transform provides good features and reduces the computation time.}
+  \begin{enumerate}
+    \item \textbf{Feature extraction.} The subbands describe the pattern at different scales, locations, and directions: the lowpass part gives the rough shape, and the highpass parts give the edges, corners, and texture. For example, the energies of the subbands
+    \[
+    E_{a,Hi}=\sum_m\sum_n\big|x_{a,Hi}[m,n]\big|^2,\qquad i=1,2,3,\ a=1,2,\dots
+    \]
+    form a short feature vector for classification. Since most highpass coefficients are near zero, a few large coefficients are enough to represent the pattern.
+    \item \textbf{Computation time (coarse-to-fine matching).} After $a$ stages, $x_{a,L}[m,n]$ is a reduced image whose size is about $\frac M{2^a}\times\frac N{2^a}$. If the pattern of size $P\times Q$ is also reduced by the same way, the complexity of direct matching becomes
+    \[
+    MNPQ\ \longrightarrow\ \frac M{2^a}\cdot\frac N{2^a}\cdot\frac P{2^a}\cdot\frac Q{2^a}=\frac{MNPQ}{16^a}.
+    \]
+    We can find the candidates at the coarse scale first, and then use the finer scales to verify only these candidates.
+  \end{enumerate}
+\end{enumerate}
+
+%=====================================================================
+\item
+\begin{enumerate}[label=(\alph*)]
+  \item \textbf{Not only the wavelet function but also the scaling function has vanishing moments:}
+  \[
+  \int_{-\infty}^\infty t^k\psi(t)dt=0\ \text{ for }0\le k\le p-1,
+  \]
+  \[
+  \int_{-\infty}^\infty\phi(t)dt=1,\qquad\int_{-\infty}^\infty t^k\phi(t)dt=0\ \text{ for }1\le k\le p,
+  \]
+  where $t=0$ is chosen at the center of $\phi(t)$.
+
+  \textbf{Advantage 1: the initial (lowpass) coefficients can be approximated by the samples of $x(t)$ accurately.} Let $t_n=n2^{-m}$ and $s=2^mt-n$, i.e., $t=t_n+2^{-m}s$:
+  \[
+  \chi_w(n,m)=2^{m/2}\int x(t)\phi(2^mt-n)dt=2^{-m/2}\int x(t_n+2^{-m}s)\phi(s)ds .
+  \]
+  Using the Taylor series $x(t_n+2^{-m}s)=\sum_k\frac{x^{(k)}(t_n)}{k!}2^{-mk}s^k$,
+  \[
+  \chi_w(n,m)=2^{-m/2}\Big[x(t_n)\underbrace{\int\phi(s)ds}_{1}+\sum_{k=1}^p\frac{x^{(k)}(t_n)}{k!}2^{-mk}\underbrace{\int s^k\phi(s)ds}_{0}+O\big(2^{-m(p+1)}\big)\Big].
+  \]
+  Therefore,
+  \[
+  \boxed{\chi_w(n,m)\approx2^{-m/2}x(n2^{-m}),\quad\text{with relative error only }O\big(2^{-m(p+1)}\big)}
+  \]
+  This solves the ``problem of the initial'': we can directly use $x[n]$ as the input of the DWT without computing any integral. For a general wavelet, the $k=1$ term remains and the error is $O(2^{-m})$.
+
+  \textbf{Advantage 2:} the lowpass output preserves the smooth (polynomial) part of the signal well, and the filter is more symmetric than the Daubechies filter, so the phase distortion is less.
+
+  (The cost is a longer filter: for $p$ vanishing moments, the coiflet needs $3p$ points, but the Daubechies wavelet only needs $2p$ points.)
+
+  \item \textbf{The curvelet can analyze edges in any direction, while the original 2-D wavelet only analyzes the horizontal and the vertical directions.}
+  \[
+  \text{wavelet: }F_w(a,b)=\frac1{\sqrt b}\int f(x)\psi\Big(\frac{x-a}b\Big)dx,
+  \]
+  \[
+  \text{curvelet: }F_w(a,b,\varphi)=\frac1{\sqrt b}\int f(r\cos\varphi,r\sin\varphi)\,\psi\Big(\frac{r-a}b\Big)dr .
+  \]
+  Compared to the wavelet, the curvelet has one more parameter $\varphi$ (rotation). The advantages are:
+  \begin{enumerate}
+    \item \textbf{Directional selectivity.} The original 2-D wavelet is the combination of the 1-D wavelets along the $x$-axis and the $y$-axis, so there are only three highpass subbands, and the edges with $45^\circ$ and $-45^\circ$ are mixed in $x_{1,H3}$. The curvelet separates the high-frequency part into many directions, and the output is the largest when $\varphi$ is perpendicular to the edge.
+    \item \textbf{Sparser representation of curved and tilted edges.} The basis of the wavelet is isotropic (like a square), so many coefficients are required to cover a curve. The basis of the curvelet is long and narrow (width $\approx$ length$^2$) and can be aligned with the edge, so only a few large coefficients are required. For an image that is smooth except for smooth curved edges, the squared error when preserving the $K$ largest coefficients decays as $K^{-1}$ for the wavelet, but as $K^{-2}(\log K)^3$ for the curvelet.
+    \item \textbf{Better performance for edges in applications}, such as denoising, edge detection, and feature extraction for images with many curves and textures.
+  \end{enumerate}
+\end{enumerate}
+
+%=====================================================================
+\item
+\begin{enumerate}[label=(\alph*)]
+  \item The spectrum of $g_k$ is $G(f)=\sum_kg_ke^{-j2\pi fk}$. Since $k$ is an integer, $e^{-j2\pi k}=1$ and
+  \[
+  G(f+1)=\sum_kg_ke^{-j2\pi fk}e^{-j2\pi k}=G(f).
+  \]
+  $G(f)$ is periodic with period 1, so all the information is within $-\frac12<f\le\frac12$; a frequency outside this range is the same as (aliased to) one inside it. Therefore,
+  \[
+  \boxed{\text{the maximal possible frequency is }|f|=\frac12\ \text{(cycle per sample)}}
+  \]
+  The corresponding sequence is $e^{j2\pi\frac12k}=(-1)^k$, which changes sign at every sample and is the fastest possible oscillation. (If the sampling interval is $\Delta_t$, it is $\frac1{2\Delta_t}$ Hz.)
+
+  \item \textbf{(iii) is a bandpass filter.} Suppose that the passband of $g_k$ is $|f|<B$, where $B<\frac14$. From (a), low frequency means $f\approx0$ and high frequency means $f\approx\pm\frac12$. We use the modulation property
+  \[
+  \sum_k\big(e^{j2\pi f_0k}g_k\big)e^{-j2\pi fk}=G(f-f_0).
+  \]
+  \begin{enumerate}[label=(\roman*)]
+    \item $(-1)^kg_k=e^{j2\pi\frac12k}g_k\ \Rightarrow\ G(f-\frac12)$. The passband is moved to $f=\pm\frac12$, the highest frequency, so it is a \textbf{highpass} filter.
+    \item $g_k^2=g_k\cdot g_k\ \Rightarrow$ the periodic convolution $\int_{-1/2}^{1/2}G(\nu)G(f-\nu)d\nu$. The center of the passband is still $0+0=0$ (only the width becomes $|f|<2B$), and its value at $f=0$ is $\sum_kg_k^2>0$. It is still a \textbf{lowpass} filter.
+    \item $j^kg_k=e^{j2\pi\frac14k}g_k\ \Rightarrow\ G(f-\frac14)$. The passband becomes
+    \[
+    \frac14-B<f<\frac14+B ,
+    \]
+    which contains neither $f=0$ nor $f=\frac12$. It is a \textbf{bandpass} filter with the center frequency $\frac14$.
+  \end{enumerate}
+  \[
+  \boxed{\text{Only (iii) }j^kg_k\text{ is the impulse response of a bandpass filter.}}
+  \]
+\end{enumerate}
+
+%=====================================================================
+\item The code (i.e., \texttt{wavedbc6.py}) is uploaded to NTU Cool. It contains \texttt{wavedbc6} for (a) and \texttt{iwavedbc6} for (b).
+
+\begin{itemize}
+  \item \textbf{Filters:} the 6-point Daubechies filter is orthonormal, so all filters are determined by $g[n]$:
+  \begin{align*}
+  g[n]&=[0.0352,\,-0.0854,\,-0.1350,\,0.4599,\,0.8069,\,0.3327],\quad n=0\sim5,\\
+  h[n]&=(-1)^ng[5-n]\\&=[0.3327,\,-0.8069,\,0.4599,\,0.1350,\,-0.0854,\,-0.0352],\quad n=0\sim5,\\
+  g_1[n]&=g[-n],\qquad h_1[n]=h[-n],\quad n=-5\sim0.
+  \end{align*}
+  The closed form of $g[n]$ is used in the code, since the values with only 4 decimals would limit the accuracy of the reconstruction.
+  \item \textbf{Forward transform (a):} first along $n$ and then along $m$, e.g.,
+  \[
+  v_{1,L}[m,n]=\sum_{k=0}^5x[m,2n-k]g[k],\qquad x_{1,H1}[m,n]=\sum_{k=0}^5v_{1,L}[2m-k,n]h[k].
+  \]
+  Only the samples preserved by the downsampling are computed, so the complexity is $O(MN)$.
+  \item \textbf{Inverse transform (b):} upsampling and filtering first along $m$ and then along $n$, e.g.,
+  \[
+  v_{1,L}[m,n]=\sum_ix_{1,L}[i,n]\,g_1[m-2i]+\sum_ix_{1,H1}[i,n]\,h_1[m-2i].
+  \]
+  \item \textbf{Boundary:} $x[m,n]=0$ is assumed outside the image and all the nonzero outputs are preserved. For even $M$ and $N$, the size of each subband is $(\frac M2+3)\times(\frac N2+3)$, and the reconstruction is perfect, including the boundary. For odd $M$ or $N$, the original size should be given by the optional input \texttt{shape}, because an even length $N$ and the odd length $N+1$ have the same subband size.
+\end{itemize}
+
+Using the $512\times512$ gray-level image \texttt{camera.png}, the size of each subband is $259\times259$:
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\textwidth]{DWT_result.png}
+\caption{2-D discrete 6-point Daubechies wavelet transform of \texttt{camera.png} and its reconstruction (the absolute values of the highpass parts are shown).}
+\end{figure}
+
+$x_{1,L}$ is a reduced version of the input, $x_{1,H1}$ shows the horizontal edges, $x_{1,H2}$ shows the vertical edges, and $x_{1,H3}$ contains the least information. Their energy ratios are $99.63\%$, $0.14\%$, $0.19\%$, and $0.04\%$, respectively.
+
+The maximal reconstruction error is $\max|x-x_{rec}|\approx1.4\times10^{-13}$, i.e., the inverse transform is perfect except for the rounding error. The running time is about 0.01 s for the forward transform and 0.01 s for the inverse transform.
+
+%=====================================================================
+\item (extra)
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.55\textwidth]{extra.png}
+\end{figure}
+
+The vanishing moment of the Haar wavelet is \textbf{1}.
+
+$\psi(t)$ has $p$ vanishing moments if $m_0=m_1=\cdots=m_{p-1}=0$ but $m_p\neq0$, where $m_k=\int_{-\infty}^\infty t^k\psi(t)dt$. The mother wavelet of the Haar wavelet is
+\[
+\psi(t)=\begin{cases}1,&0\le t<\frac12\\-1,&\frac12\le t<1\\0,&\text{otherwise}\end{cases}.
+\]
+The 0th moment is
+\[
+m_0=\int_0^{1/2}1\,dt-\int_{1/2}^11\,dt=\frac12-\frac12=0 ,
+\]
+and the 1st moment is
+\[
+m_1=\int_0^{1/2}t\,dt-\int_{1/2}^1t\,dt=\Big[\frac{t^2}2\Big]_0^{1/2}-\Big[\frac{t^2}2\Big]_{1/2}^1=\frac18-\Big(\frac12-\frac18\Big)=-\frac14\neq0 .
+\]
+Since $m_0=0$ but $m_1\neq0$,
+\[
+\boxed{\text{the vanishing moment of the Haar wavelet is }1}.
+\]
+
+We can check it by the method in Problem 2. For $h[0]=\frac12$ and $h[1]=-\frac12$,
+\[
+H(f)=\frac{1-e^{-j2\pi f}}2\approx j\pi f\quad\text{near }f=0,
+\]
+so $H(f)$ has a zero of order 1 at $f=0$. It also matches the fact that the $2p$-point Daubechies wavelet has $p$ vanishing moments, since the Haar wavelet is the 2-point Daubechies wavelet ($p=1$).
+
+This is the \textbf{disadvantage} of the Haar wavelet: only the constant part of a signal gives zero wavelet coefficients. Even a linear signal $x(t)=t$ leads to nonzero coefficients, so the highpass outputs in smooth regions are not sparse enough.
+
+\end{enumerate}
+
+\end{document}
